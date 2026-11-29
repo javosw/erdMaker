@@ -10,6 +10,7 @@ This repository contains two things:
 - **Understanding the old editor:** [`analysis/editor-visual-logic.md`](analysis/editor-visual-logic.md)
 - **Old code structure:** [`analysis/current-architecture.md`](analysis/current-architecture.md)
 - **UX findings:** [`analysis/ux-findings.md`](analysis/ux-findings.md)
+- **Dark-mode canvas bug:** [`analysis/dark-mode-canvas.md`](analysis/dark-mode-canvas.md)
 - **New interaction model:** [`design/interaction-spec.md`](design/interaction-spec.md)
 - **Native YAML format:** [`design/file-format.md`](design/file-format.md)
 - **New architecture:** [`design/architecture.md`](design/architecture.md)

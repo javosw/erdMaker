@@ -274,6 +274,7 @@ export function Canvas() {
           gap={22}
           size={1.4}
           color="var(--erd-grid)"
+          bgColor={document.meta.theme.canvas}
         />
         <Controls showInteractive={false} />
         <MiniMap

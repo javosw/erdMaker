@@ -102,6 +102,14 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
 
+### Canvas painting
+
+The React Flow `Background` SVG must receive `bgColor={document.meta.theme.canvas}`.
+Without it, React Flow 13 falls back to
+`--xy-background-color-default: light-dark(transparent, #141414)`, which paints
+`#141414` over the diagram in a dark OS colour scheme. The app theme must never
+be used for this prop. See [`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
+
 ## 7. Bundled themes
 
 The app ships six app themes and five diagram themes: the Aero pair, the two

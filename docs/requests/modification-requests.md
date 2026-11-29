@@ -172,7 +172,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-11 | Whole canvas flashed while box-selecting | Done | Reproduced in WebKitGTK: native text selection painted the canvas. Canvas now uses `user-select: none`. |
 | B-12 | Extension splines were missing | Done | Specialization uses child-line splines; union uses the parent-line spline. |
 | B-13 | Adding an extension closed the inspector | Done | The parent stays selected and the new extension pulses. |
-| B-14 | Dark/black diagram canvas after switching themes | Done | Canvas uses a white fallback when a theme variable is unresolved; embedded themes offer an explicit “Use default theme” action. |
+| B-14 | Diagram canvas stayed black in system dark mode | Done | React Flow's Background SVG defaulted to `light-dark(transparent, #141414)` and covered the theme. The SVG now receives `bgColor={meta.theme.canvas}`; white fallback and embedded-theme reset remain as safeguards. See `docs/analysis/dark-mode-canvas.md`. |
 
 ## 11. Decisions
 
@@ -205,3 +205,4 @@ This document consolidates every product, UX, technical, theme, packaging and do
 17. High Contrast Colorful and Reserved are available as light/dark pairs for app and diagram themes.
 18. Dark high-contrast diagram themes use non-black canvases and semantic shape colours.
 19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.
+20. With the OS in dark mode, Classic Compact and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.

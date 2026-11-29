@@ -20,6 +20,7 @@ app/
 │   ├── smoke-theme-tabs.mjs
 │   ├── smoke-theme-matrix.mjs
 │   ├── smoke-theme-reset.mjs
+│   ├── smoke-dark-canvas.mjs
 │   ├── smoke-label.mjs
 │   ├── smoke-pinch-selection.mjs
 │   ├── smoke-halo-connections.mjs

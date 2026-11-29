@@ -49,6 +49,7 @@ npm run smoke:export
 npm run smoke:theme
 npm run smoke:theme-matrix
 npm run smoke:theme-reset
+npm run smoke:dark-canvas
 npm run smoke:label
 npm run smoke:pinch
 npm run smoke:halo
@@ -115,6 +116,18 @@ npm run smoke:inspector
 - a document with an embedded legacy black theme,
 - the embedded-theme banner and its **Use default theme** action,
 - the canvas repainting white and persisting after reload.
+
+`npm run smoke:dark-canvas` runs Chromium with `colorScheme: "dark"` and covers:
+
+- Classic starting on a white `.react-flow__background` SVG,
+- a dark diagram theme painting its own canvas,
+- app theme changes not altering the diagram canvas,
+- returning to Classic restoring white,
+- the light high-contrast canvas token.
+
+This test exists because the default light colour scheme hid the React Flow
+`light-dark()` background overlay. See
+[`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
 
 `npm run smoke:label` covers:
 

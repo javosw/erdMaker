@@ -17,6 +17,7 @@
     "smoke:theme": "node scripts/smoke-theme-tabs.mjs",
     "smoke:theme-matrix": "node scripts/smoke-theme-matrix.mjs",
     "smoke:theme-reset": "node scripts/smoke-theme-reset.mjs",
+    "smoke:dark-canvas": "node scripts/smoke-dark-canvas.mjs",
     "smoke:label": "node scripts/smoke-label.mjs",
     "smoke:halo": "node scripts/smoke-halo-connections.mjs",
     "smoke:pinch": "node scripts/smoke-pinch-selection.mjs",
