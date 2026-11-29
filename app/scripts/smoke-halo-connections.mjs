@@ -155,11 +155,28 @@ try {
     .locator("input")
     .check();
   await page.waitForTimeout(200);
-  const associative = await node("entity-1").locator(".eer-entity").evaluate((element) => ({
-    outerRect: element.querySelectorAll('rect[fill^="url("]').length,
-    innerDiamond: element.querySelectorAll("polygon").length,
-  }));
-  if (associative.outerRect < 1 || associative.innerDiamond < 1) {
+  const associative = await node("entity-1").locator(".eer-entity").evaluate((element) => {
+    const rect = element.querySelector('svg rect[fill^="url("]');
+    const diamond = element.querySelector("svg polygon");
+    const rectBox = rect?.getBBox();
+    const diamondBox = diamond?.getBBox();
+    const diamondTouchesRect =
+      Boolean(rectBox && diamondBox) &&
+      Math.abs(rectBox.x - diamondBox.x) < 0.01 &&
+      Math.abs(rectBox.y - diamondBox.y) < 0.01 &&
+      Math.abs(rectBox.width - diamondBox.width) < 0.01 &&
+      Math.abs(rectBox.height - diamondBox.height) < 0.01;
+    return {
+      outerRect: element.querySelectorAll('rect[fill^="url("]').length,
+      innerDiamond: element.querySelectorAll("polygon").length,
+      diamondTouchesRect,
+    };
+  });
+  if (
+    associative.outerRect < 1 ||
+    associative.innerDiamond < 1 ||
+    !associative.diamondTouchesRect
+  ) {
     throw new Error(`Associative shape is incomplete: ${JSON.stringify(associative)}`);
   }
 

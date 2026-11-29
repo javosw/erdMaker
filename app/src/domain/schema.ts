@@ -65,6 +65,7 @@ const labelSchema = baseNodeSchema.extend({
   text: z.string().default("Label"),
   width: z.number().default(160),
   height: z.number().default(60),
+  wrapText: z.boolean().default(true),
 });
 
 const diagramNodeSchema = z.discriminatedUnion("kind", [
@@ -244,6 +245,7 @@ function canonicalNode(node: DiagramNode): DiagramNode {
     text: node.text,
     width: node.width,
     height: node.height,
+    wrapText: node.wrapText !== false,
     x: node.x,
     y: node.y,
   };

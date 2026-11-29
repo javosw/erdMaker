@@ -18,6 +18,9 @@ app/
 │   ├── smoke-export-selection.mjs
 │   ├── smoke-inspector.mjs
 │   ├── smoke-theme-tabs.mjs
+│   ├── smoke-theme-matrix.mjs
+│   ├── smoke-theme-reset.mjs
+│   ├── smoke-label.mjs
 │   ├── smoke-pinch-selection.mjs
 │   ├── smoke-halo-connections.mjs
 │   └── release.mjs

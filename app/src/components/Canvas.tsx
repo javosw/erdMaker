@@ -16,7 +16,12 @@ import {
 } from "@xyflow/react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
-import { buildFlowEdges, buildFlowNodes, type EerFlowNode } from "../lib/flowMapping";
+import {
+  buildFlowEdges,
+  buildFlowNodes,
+  type EerFlowNode,
+  type FlowNodeCache,
+} from "../lib/flowMapping";
 import { getCoherentDragIds } from "../domain/neighbors";
 import { canConnectNodes } from "../domain/connections";
 import { staggeredSpawn } from "../lib/spawn";
@@ -68,6 +73,7 @@ export function Canvas() {
   const updateNodePositionTransient = useDiagramStore(
     (state) => state.updateNodePositionTransient,
   );
+  const updateNodeTransient = useDiagramStore((state) => state.updateNodeTransient);
   const beginTransaction = useDiagramStore((state) => state.beginTransaction);
   const endTransaction = useDiagramStore((state) => state.endTransaction);
   const addConnection = useDiagramStore((state) => state.addConnection);
@@ -80,7 +86,11 @@ export function Canvas() {
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
 
-  const nodes = useMemo(() => buildFlowNodes(document, selectedIds), [document, selectedIds]);
+  const nodeCache = useRef<FlowNodeCache>(new Map());
+  const nodes = useMemo(
+    () => buildFlowNodes(document, selectedIds, nodeCache.current),
+    [document, selectedIds],
+  );
   const edges = useMemo(() => buildFlowEdges(document, selectedIds), [document, selectedIds]);
   const dragContext = useRef<DragContext | null>(null);
 
@@ -125,6 +135,18 @@ export function Canvas() {
     for (const change of changes) {
       if (change.type === "position" && change.position) {
         updateNodePositionTransient(change.id, change.position.x, change.position.y);
+      }
+      if (change.type === "dimensions" && change.resizing && change.dimensions) {
+        const node = document.nodes.find((item) => item.id === change.id);
+        if (
+          node?.kind === "label" &&
+          (node.width !== change.dimensions.width || node.height !== change.dimensions.height)
+        ) {
+          updateNodeTransient(change.id, {
+            width: change.dimensions.width,
+            height: change.dimensions.height,
+          });
+        }
       }
       if (change.type === "select") {
         selectionChanged = true;

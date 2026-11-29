@@ -18,14 +18,16 @@ app/src/themes/
 ├── app/
 │   ├── aero-compact.json
 │   ├── aero-compact-dark.json
-│   ├── classic-compact.json
-│   └── paper-compact.json
+│   ├── high-contrast-colorful.json
+│   ├── high-contrast-colorful-dark.json
+│   ├── high-contrast-reserved.json
+│   └── high-contrast-reserved-dark.json
 ├── diagram/
-│   ├── aero-compact.json
-│   ├── aero-compact-dark.json
 │   ├── classic-compact.json
-│   ├── paper-compact.json
-│   └── mono-compact.json
+│   ├── high-contrast-colorful.json
+│   ├── high-contrast-colorful-dark.json
+│   ├── high-contrast-reserved.json
+│   └── high-contrast-reserved-dark.json
 ├── schema.ts
 └── registry.ts
 ```
@@ -38,13 +40,14 @@ app/src/themes/
 {
   "version": 1,
   "scope": "diagram",
-  "id": "aero-compact-dark",
-  "name": "Aero Compact Dark",
+  "id": "classic-compact",
+  "name": "Classic Compact",
   "tokens": {
     "revision": 3,
-    "canvas": "#0e1c22",
-    "entityFill": "#3b3418",
-    "entityFillAlt": "#5c4c1f",
+    "canvas": "#ffffff",
+    "entityFill": "#ffdd91",
+    "relationshipFill": "#94dfea",
+    "attributeFill": "#ff9b8e",
     "nodeRadius": 0,
     "nodeBorderWidth": 1.5,
     "nodePadding": 4,
@@ -99,21 +102,53 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
 
-## 7. Aero Compact
+## 7. Bundled themes
 
-The default app and diagram theme is **Aero Compact**:
+The app ships six app themes and five diagram themes: the Aero pair, the two
+high-contrast light/dark families and the Classic diagram baseline.
+
+**Aero Compact** is the default app theme:
 
 - glossy light gradients;
 - cyan/teal accent lines;
 - glassy panels with a light blur;
 - sharp corners (`radius: 0`);
 - 4–8 px spacing;
-- 48 px toolbar, 28 px controls;
-- diagram elements with a subtle vertical gradient;
-- thin, dark strokes;
-- short internal padding.
+- 48 px toolbar, 28 px controls.
 
 **Aero Compact Dark** mirrors the same metrics with a dark glass palette.
+
+**Classic Compact** is the default diagram theme. It restores the flat legacy
+palette (`#ffdd91` entities, `#94dfea` relationships and `#ff9b8e` attributes)
+with sharp corners, thin dark strokes and short internal padding. Users can
+still import or build additional diagram themes in the Custom tab.
+
+### High contrast pairs
+
+Two extra theme families ship as light/dark pairs:
+
+- **High Contrast Colorful** uses saturated, clearly different hues:
+  entities are yellow, relationships cyan, attributes pink and extensions green.
+- **High Contrast Reserved** uses a formal office/technical palette:
+  entities blue, relationships amber, attributes violet and extensions green.
+
+Both families use a zero radius, 2 px diagram borders, 2.5 px lines, 700-weight
+labels and solid panels (no blur). The dark diagram canvases are `#0b1020` and
+`#0f172a`, never pure black, so light strokes and labels remain readable.
+
+### Semantic diagram colours
+
+| Element | Colorful | Reserved |
+|---|---|---|
+| Entity | Yellow | Blue |
+| Relationship | Cyan | Amber |
+| Attribute | Pink | Violet |
+| Extension | Green | Green/slate |
+| Label | Neutral surface | Neutral surface |
+
+The semantic hue is kept across the light/dark pair; only the fill lightness,
+stroke brightness and text colour change. This keeps the meaning of each shape
+stable when switching appearances.
 
 ## 7.1 Theme revisions and updates
 
@@ -123,7 +158,7 @@ Each theme has a `revision` number. The diagram YAML stores the full snapshot, i
 - If the library has a newer revision of the same theme id, the editor shows a non-blocking banner:
   **“Theme update available”** with **Apply update** and **Keep current**.
 - Applying is explicit and undoable. The diagram then stores the new revision and tokens.
-- If the library theme is removed, the diagram still renders from its embedded snapshot. The banner offers **Save to my themes**.
+- If the library theme is removed, the diagram still renders from its embedded snapshot. The banner offers **Use default theme** (Classic Compact) and **Save to my themes**.
 - If the embedded tokens differ from the library at the same revision, the banner calls it a customized theme and offers **Save as theme** or **Reset to library**.
 
 The toolbar exposes one **Theme** button. The dialog has three tabs:

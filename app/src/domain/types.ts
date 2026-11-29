@@ -54,6 +54,7 @@ export interface LabelNode extends BaseNode {
   text: string;
   width: number;
   height: number;
+  wrapText: boolean;
 }
 
 export type DiagramNode =

@@ -31,8 +31,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-05 | User can load their own diagram themes | Done | Import `.erd-theme.json` from the Custom tab of the Theme dialog. |
 | T-06 | User can export/remove diagram themes | Done | Export current, save current, remove custom theme. |
 | T-07 | App and diagram themes must be compact | Done | Zod enforces compact radii, spacing, padding and border ranges. |
-| T-08 | Aero Compact default | Done | Glossy light palette, accent lines, radius 0, compact spacing. |
-| T-09 | Aero Compact Dark | Done | App and diagram variants. |
+| T-08 | Aero Compact default | Done | Glossy light app palette; Classic Compact is the default diagram theme. |
+| T-09 | Aero Compact Dark | Done | App variant only; the bundled diagram theme is Classic Compact. |
 | T-10 | Diagram theme discoverability | Done | One Theme button opens a dialog with App, Diagram and Custom tabs. |
 | T-11 | Theme revisioning | Done | Every theme has a `revision`; newer library revisions produce a manual update banner. |
 | T-12 | Never update themes automatically | Done | Opening and saving preserve the embedded snapshot; applying is explicit. |
@@ -43,6 +43,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
+| T-20 | Reduce bundled themes | Done | Bundled set is now Aero Compact and Aero Compact Dark (app) plus Classic Compact (diagram). |
+| T-21 | High contrast theme pairs | Done | Colorful and Reserved light/dark pairs for app and diagram, with semantic shape colours and non-black dark canvases. |
 
 ### Theme update policy
 
@@ -69,6 +71,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-10 | Associative entity shape | Done | Outer rectangle plus inset diamond; edges attach to the rectangle. |
 | C-11 | Extension visual parity | Done | Specialization/union splines restored; inspector stays open on add; circle size kept at 56 px. |
 | C-12 | Extension child linking by halo | Done | Extension halo adds child entities only; parent remains fixed. |
+| C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
 
 ## 4. Selection and movement
 
@@ -85,6 +88,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-09 | Selection remains after move | Done | Model only changes positions. |
 | S-10 | No native text selection on the canvas | Done | `user-select: none` on the canvas prevents WebKitGTK from painting a text-selection flash during box selection. |
 | S-11 | Coherent Ctrl+drag | Done | Entity/relationship + recursive attributes; attribute + descendants; extension/label alone. |
+| S-12 | Label resize UX | Done | Eight larger handles, live dimensions while dragging, one undo entry per resize. |
 
 ## 5. Inspector and popups
 
@@ -100,6 +104,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-08 | Complex forms in dialogs | Done | Source, theme and confirmation dialogs. |
 | I-09 | Keep popup open when adding child elements | Done | Attributes, child attributes and extensions keep the parent inspector open. |
 | I-10 | Subtle add feedback | Done | The add button turns accent and swaps `+` for a check for 900 ms; the popup does not reflow. |
+| I-11 | Label text overflow | Done | Scrollbars when content overflows; optional Wrap text controls horizontal scrolling. |
 
 ## 6. Persistence, files and code
 
@@ -167,6 +172,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-11 | Whole canvas flashed while box-selecting | Done | Reproduced in WebKitGTK: native text selection painted the canvas. Canvas now uses `user-select: none`. |
 | B-12 | Extension splines were missing | Done | Specialization uses child-line splines; union uses the parent-line spline. |
 | B-13 | Adding an extension closed the inspector | Done | The parent stays selected and the new extension pulses. |
+| B-14 | Dark/black diagram canvas after switching themes | Done | Canvas uses a white fallback when a theme variable is unresolved; embedded themes offer an explicit “Use default theme” action. |
 
 ## 11. Decisions
 
@@ -196,3 +202,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 14. Ctrl/Cmd+drag moves only the coherent attribute cluster.
 15. Associative entities render a rectangle with an inset diamond and edges use the rectangle.
 16. Extension child and union/specialization markers match the reference notation.
+17. High Contrast Colorful and Reserved are available as light/dark pairs for app and diagram themes.
+18. Dark high-contrast diagram themes use non-black canvases and semantic shape colours.
+19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.

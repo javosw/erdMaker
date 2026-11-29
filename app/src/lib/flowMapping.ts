@@ -48,26 +48,53 @@ export function nodeSize(node: DiagramNode): { width: number; height: number } {
   return NODE_SIZE[node.kind];
 }
 
+export interface FlowNodeCacheEntry {
+  node: DiagramNode;
+  selected: boolean;
+  flowNode: EerFlowNode;
+}
+
+export type FlowNodeCache = Map<string, FlowNodeCacheEntry>;
+
 export function buildFlowNodes(
   document: DiagramDocument,
   selectedIds: string[],
+  cache?: FlowNodeCache,
 ): EerFlowNode[] {
   const selected = new Set(selectedIds);
-  return document.nodes.map((node) => {
+  const seen = new Set<string>();
+  const flowNodes = document.nodes.map((node) => {
+    seen.add(node.id);
+    const isSelected = selected.has(node.id);
+    const cached = cache?.get(node.id);
+    if (cached && cached.node === node && cached.selected === isSelected) {
+      return cached.flowNode;
+    }
+
     const size = nodeSize(node);
-    return {
+    const flowNode: EerFlowNode = {
       id: node.id,
       type: node.kind,
       position: { x: node.x, y: node.y },
       data: { node },
-      selected: selected.has(node.id),
+      selected: isSelected,
       draggable: true,
       selectable: true,
       width: size.width,
       height: size.height,
       className: `eer-flow-node eer-flow-node-${node.kind}`,
     };
+    cache?.set(node.id, { node, selected: isSelected, flowNode });
+    return flowNode;
   });
+
+  if (cache) {
+    for (const id of cache.keys()) {
+      if (!seen.has(id)) cache.delete(id);
+    }
+  }
+
+  return flowNodes;
 }
 
 export function buildFlowEdges(

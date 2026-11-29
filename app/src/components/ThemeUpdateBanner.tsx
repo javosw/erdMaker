@@ -3,7 +3,12 @@ import { RefreshCw, Save, X } from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useThemeStore } from "../store/useThemeStore";
 import { useUiStore } from "../store/useUiStore";
-import { DIAGRAM_THEMES, uniqueThemeId } from "../themes/registry";
+import {
+  DEFAULT_DIAGRAM_THEME_ID,
+  DIAGRAM_THEMES,
+  getDiagramTheme,
+  uniqueThemeId,
+} from "../themes/registry";
 import {
   getThemeUpdateStatus,
   themeUpdateKey,
@@ -38,6 +43,12 @@ export function ThemeUpdateBanner() {
     if (!status.libraryTheme) return;
     setTheme(status.libraryTheme);
     showToast(`Applied ${status.libraryTheme.name} revision ${status.libraryTheme.revision}.`, "success");
+  };
+
+  const applyDefaultTheme = () => {
+    const theme = getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID);
+    setTheme(theme);
+    showToast(`Applied ${theme.name}.`, "success");
   };
 
   const saveCurrentAsTheme = () => {
@@ -101,9 +112,14 @@ export function ThemeUpdateBanner() {
           </>
         )}
         {status.kind === "embedded" && (
-          <button type="button" className="button secondary" onClick={saveCurrentAsTheme}>
-            <Save size={14} /> Save to my themes
-          </button>
+          <>
+            <button type="button" className="button primary" onClick={applyDefaultTheme}>
+              <RefreshCw size={14} /> Use default theme
+            </button>
+            <button type="button" className="button secondary" onClick={saveCurrentAsTheme}>
+              <Save size={14} /> Save to my themes
+            </button>
+          </>
         )}
         <button
           type="button"

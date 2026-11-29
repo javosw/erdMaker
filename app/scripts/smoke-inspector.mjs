@@ -48,11 +48,11 @@ try {
   }
 
   await page.getByRole("button", { name: "Theme" }).click();
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
   const canvas = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
   );
-  if (canvas !== "#0e1c22") throw new Error(`Diagram theme failed: ${canvas}.`);
+  if (canvas !== "#ffffff") throw new Error(`Diagram theme failed: ${canvas}.`);
   await page.locator(".theme-dialog button", { hasText: "Done" }).click();
 
   if (errors.length) throw new Error(errors.join("\n"));

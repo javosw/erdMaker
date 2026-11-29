@@ -47,7 +47,7 @@ Required shape:
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can import additional diagram themes at runtime.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram theme is **Classic Compact**; users can import additional themes at runtime.
 
 ```json
 {
@@ -57,28 +57,28 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can impor
   "name": "My Diagram Theme",
   "tokens": {
     "revision": 3,
-    "canvas": "#f7fdff",
-    "grid": "#bfeaf3",
-    "entityFill": "#fff6c9",
-    "entityFillAlt": "#ffd86b",
-    "entityStroke": "#3b351a",
-    "entityText": "#2a250d",
-    "relationshipFill": "#e5fcff",
-    "relationshipFillAlt": "#8fe3f0",
-    "relationshipStroke": "#153d46",
-    "attributeFill": "#ffe9e3",
+    "canvas": "#ffffff",
+    "grid": "#e5e9f0",
+    "entityFill": "#ffdd91",
+    "entityFillAlt": "#ffdd91",
+    "entityStroke": "#1f2430",
+    "entityText": "#1f2430",
+    "relationshipFill": "#94dfea",
+    "relationshipFillAlt": "#94dfea",
+    "relationshipStroke": "#1f2430",
+    "attributeFill": "#ff9b8e",
     "attributeFillAlt": "#ff9b8e",
-    "attributeStroke": "#5b1f1b",
+    "attributeStroke": "#1f2430",
     "extensionFill": "#ffffff",
-    "extensionFillAlt": "#e8fbff",
-    "extensionStroke": "#24454c",
-    "edge": "#24454c",
-    "edgeSelected": "#0891b2",
+    "extensionFillAlt": "#ffffff",
+    "extensionStroke": "#1f2430",
+    "edge": "#252b36",
+    "edgeSelected": "#2563eb",
     "labelFill": "#ffffff",
-    "labelText": "#12323b",
+    "labelText": "#1f2430",
     "selection": "#d62839",
-    "connectionHalo": "#0ea5e9",
-    "accentLine": "#7dd3e5",
+    "connectionHalo": "#2563eb",
+    "accentLine": "#93c5fd",
     "nodeRadius": 0,
     "nodeBorderWidth": 1.5,
     "connectionHaloWidth": 4,
@@ -144,7 +144,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- Aero Compact and Aero Compact Dark exist;
+- the Aero Compact/Aero Compact Dark, high-contrast light/dark pairs and Classic Compact themes exist;
 - every bundled theme respects compact metrics;
 - diagram theme file round-trip;
 - invalid themes are rejected;

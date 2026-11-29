@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { ExtensionNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
@@ -5,7 +6,7 @@ import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 
-export function ExtensionNodeView({ data, selected }: NodeProps) {
+export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: ExtensionNode }).node;
   const theme = useDiagramTheme();
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
@@ -47,4 +48,4 @@ export function ExtensionNodeView({ data, selected }: NodeProps) {
       <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
-}
+});

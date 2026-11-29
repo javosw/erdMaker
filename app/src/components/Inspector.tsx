@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useReactFlow, useViewport } from "@xyflow/react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
-import { getNode } from "../domain/document";
+import { clampLabelSize, getNode } from "../domain/document";
 import type {
   AttributeNode,
   CardinalityMax,
@@ -470,7 +470,11 @@ function LabelInspector({ node }: { node: LabelNode }) {
           <CommitInput
             type="number"
             value={String(node.width)}
-            onCommit={(value) => updateNode(node.id, { width: Number(value) || 160 })}
+            onCommit={(value) => {
+              const next = { ...node, width: Number(value) || 160 };
+              clampLabelSize(next);
+              updateNode(node.id, { width: next.width });
+            }}
           />
         </label>
         <label>
@@ -478,10 +482,22 @@ function LabelInspector({ node }: { node: LabelNode }) {
           <CommitInput
             type="number"
             value={String(node.height)}
-            onCommit={(value) => updateNode(node.id, { height: Number(value) || 60 })}
+            onCommit={(value) => {
+              const next = { ...node, height: Number(value) || 60 };
+              clampLabelSize(next);
+              updateNode(node.id, { height: next.height });
+            }}
           />
         </label>
       </div>
+      <label className="inline-check">
+        <input
+          type="checkbox"
+          checked={node.wrapText !== false}
+          onChange={(event) => updateNode(node.id, { wrapText: event.target.checked })}
+        />
+        Wrap text
+      </label>
       <div className="button-row wrap">
         <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
           Duplicate

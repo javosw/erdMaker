@@ -1,5 +1,8 @@
 :root {
   color-scheme: light dark;
+  /* Defensive default: an unresolved theme variable must never turn the
+     diagram canvas black (WebKitGTK/Safari can inherit the dark color-scheme). */
+  --erd-canvas: #ffffff;
 }
 
 * {
@@ -261,13 +264,13 @@ button:disabled {
   position: relative;
   width: 100%;
   height: 100%;
-  background: var(--erd-canvas);
+  background-color: var(--erd-canvas, #ffffff);
   -webkit-user-select: none;
   user-select: none;
 }
 
 .react-flow {
-  background: var(--erd-canvas);
+  background-color: var(--erd-canvas, #ffffff);
   -webkit-user-select: none;
   user-select: none;
 }
@@ -335,8 +338,8 @@ button:disabled {
 
 .eer-label {
   display: flex;
-  align-items: center;
-  justify-content: center;
+  align-items: stretch;
+  justify-content: stretch;
   padding: var(--erd-label-padding);
   border: var(--ui-border-width) solid transparent;
   border-radius: var(--erd-label-radius);
@@ -346,15 +349,62 @@ button:disabled {
 }
 
 .eer-label-text {
+  position: relative;
+  z-index: 1;
   width: 100%;
   height: 100%;
-  overflow: hidden;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
   font-size: var(--erd-font-size);
   font-weight: var(--erd-font-weight);
   line-height: 1.3;
   text-align: left;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+}
+
+.eer-label-text.is-nowrap {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.eer-label-text::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+.eer-label-text::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: var(--ui-border);
+}
+
+.eer-label-text::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/*
+ * The built-in handles are only 5 px. Give every edge and corner a larger
+ * transparent hit area so resizing does not depend on pixel-perfect clicks.
+ */
+.react-flow__resize-control.handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  z-index: 8;
+}
+
+.react-flow__resize-control.line {
+  z-index: 7;
+}
+
+.react-flow__resize-control.handle::after,
+.react-flow__resize-control.line::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
 }
 
 .eer-halo-visual,
@@ -433,7 +483,7 @@ button:disabled {
   max-width: 220px;
   padding: 1px var(--ui-space-xs);
   border-radius: var(--ui-radius);
-  background: var(--erd-canvas);
+  background-color: var(--erd-canvas, #ffffff);
   color: var(--ui-text);
   font-size: calc(var(--erd-font-size) - 1.5px);
   font-weight: 600;

@@ -95,6 +95,41 @@ describe("YAML document codec", () => {
     expect(parsed).toEqual(document);
   });
 
+  it("round-trips label wrapping", () => {
+    const document = createEmptyDocument("Labels");
+    document.nodes.push({
+      id: "label-a",
+      kind: "label",
+      text: "A long label",
+      width: 240,
+      height: 120,
+      wrapText: false,
+      x: 10,
+      y: 20,
+    });
+
+    const parsed = parseDiagramYaml(serializeDiagramYaml(document));
+    expect(parsed.nodes[0]).toMatchObject({ kind: "label", wrapText: false });
+  });
+
+  it("defaults older labels to wrapping", () => {
+    const parsed = parseDiagramYaml(`
+version: 1
+meta:
+  title: Older label
+nodes:
+  - id: label-a
+    kind: label
+    text: Legacy
+    width: 160
+    height: 60
+    x: 0
+    y: 0
+connections: []
+`);
+    expect(parsed.nodes[0]).toMatchObject({ kind: "label", wrapText: true });
+  });
+
   it("preserves manual connection sides", () => {
     const document = createSampleDocument();
     document.connections[0].sourceSide = "n";

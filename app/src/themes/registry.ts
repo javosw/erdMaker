@@ -49,31 +49,31 @@ export const FALLBACK_APP_THEME: AppTheme = {
 };
 
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
-  id: "aero-compact",
-  name: "Aero Compact",
+  id: "classic-compact",
+  name: "Classic Compact",
   revision: 3,
-  canvas: "#f7fdff",
-  grid: "#bfeaf3",
-  entityFill: "#fff6c9",
-  entityFillAlt: "#ffd86b",
-  entityStroke: "#3b351a",
-  entityText: "#2a250d",
-  relationshipFill: "#e5fcff",
-  relationshipFillAlt: "#8fe3f0",
-  relationshipStroke: "#153d46",
-  attributeFill: "#ffe9e3",
+  canvas: "#ffffff",
+  grid: "#e5e9f0",
+  entityFill: "#ffdd91",
+  entityFillAlt: "#ffdd91",
+  entityStroke: "#1f2430",
+  entityText: "#1f2430",
+  relationshipFill: "#94dfea",
+  relationshipFillAlt: "#94dfea",
+  relationshipStroke: "#1f2430",
+  attributeFill: "#ff9b8e",
   attributeFillAlt: "#ff9b8e",
-  attributeStroke: "#5b1f1b",
+  attributeStroke: "#1f2430",
   extensionFill: "#ffffff",
-  extensionFillAlt: "#e8fbff",
-  extensionStroke: "#24454c",
-  edge: "#24454c",
-  edgeSelected: "#0891b2",
+  extensionFillAlt: "#ffffff",
+  extensionStroke: "#1f2430",
+  edge: "#252b36",
+  edgeSelected: "#2563eb",
   labelFill: "#ffffff",
-  labelText: "#12323b",
+  labelText: "#1f2430",
   selection: "#d62839",
-  connectionHalo: "#0ea5e9",
-  accentLine: "#7dd3e5",
+  connectionHalo: "#2563eb",
+  accentLine: "#93c5fd",
   nodeRadius: 0,
   nodeBorderWidth: 1.5,
   connectionHaloWidth: 4,
@@ -114,22 +114,20 @@ function loadDiagramThemes(): DiagramTheme[] {
   return themes.length ? themes : [FALLBACK_DIAGRAM_THEME];
 }
 
-export const APP_THEMES: AppTheme[] = loadAppThemes();
-export const DIAGRAM_THEMES: DiagramTheme[] = loadDiagramThemes();
+export const APP_THEMES: AppTheme[] = loadAppThemes().sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
+export const DIAGRAM_THEMES: DiagramTheme[] = loadDiagramThemes().sort((a, b) =>
+  a.name.localeCompare(b.name),
+);
 
 export const DEFAULT_APP_THEME_ID = "aero-compact";
-export const DEFAULT_DIAGRAM_THEME_ID = "aero-compact";
+export const DEFAULT_DIAGRAM_THEME_ID = "classic-compact";
 
-const APP_THEME_ALIASES: Record<string, string> = {
-  classic: "classic-compact",
-  paper: "paper-compact",
-};
+const APP_THEME_ALIASES: Record<string, string> = {};
 
 const DIAGRAM_THEME_ALIASES: Record<string, string> = {
   classic: "classic-compact",
-  paper: "paper-compact",
-  mono: "mono-compact",
-  dark: "aero-compact-dark",
 };
 
 export function getAppTheme(id: string): AppTheme {

@@ -9,7 +9,7 @@ import type {
   LabelNode,
   RelationshipNode,
 } from "./types";
-import { getDiagramTheme } from "./theme";
+import { DEFAULT_DIAGRAM_THEME_ID, getDiagramTheme } from "./theme";
 
 export const ATTRIBUTE_DEFAULT_FLAGS: AttributeFlags = {
   unique: false,
@@ -25,7 +25,7 @@ export function createEmptyDocument(title = "Untitled diagram"): DiagramDocument
     meta: {
       title,
       description: "",
-      theme: getDiagramTheme("aero-compact"),
+      theme: getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID),
     },
     nodes: [],
     connections: [],

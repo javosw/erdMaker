@@ -15,25 +15,129 @@ import { createEmptyDocument } from "../domain/document";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
+const HIGH_CONTRAST_IDS = [
+  "high-contrast-colorful",
+  "high-contrast-colorful-dark",
+  "high-contrast-reserved",
+  "high-contrast-reserved-dark",
+];
+
+function relativeLuminance(hex: string): number {
+  const value = hex.replace("#", "");
+  const channels = [0, 2, 4].map((offset) => {
+    const channel = Number.parseInt(value.slice(offset, offset + 2), 16) / 255;
+    return channel <= 0.03928
+      ? channel / 12.92
+      : ((channel + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+}
+
+function contrastRatio(foreground: string, background: string): number {
+  const foregroundLuminance = relativeLuminance(foreground);
+  const backgroundLuminance = relativeLuminance(background);
+  const lighter = Math.max(foregroundLuminance, backgroundLuminance);
+  const darker = Math.min(foregroundLuminance, backgroundLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 describe("theme registry", () => {
+  it("ships the Aero pair, the high-contrast pairs and the Classic diagram theme", () => {
+    expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
+      "aero-compact",
+      "aero-compact-dark",
+      "high-contrast-colorful",
+      "high-contrast-colorful-dark",
+      "high-contrast-reserved",
+      "high-contrast-reserved-dark",
+    ]);
+    expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
+      "classic-compact",
+      "high-contrast-colorful",
+      "high-contrast-colorful-dark",
+      "high-contrast-reserved",
+      "high-contrast-reserved-dark",
+    ]);
+  });
+
   it("loads the bundled app themes", () => {
-    expect(APP_THEMES.length).toBeGreaterThanOrEqual(4);
+    expect(APP_THEMES.length).toBeGreaterThanOrEqual(6);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact-dark")).toBe(true);
     expect(getAppTheme("aero-compact-dark").mode).toBe("dark");
   });
 
-  it("loads the bundled diagram themes", () => {
+  it("loads the bundled diagram theme", () => {
     expect(DIAGRAM_THEMES.length).toBeGreaterThanOrEqual(5);
-    expect(DIAGRAM_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);
-    expect(DIAGRAM_THEMES.some((theme) => theme.id === "aero-compact-dark")).toBe(true);
-    expect(getDiagramTheme("aero-compact-dark").canvas).toBe("#0e1c22");
+    expect(getDiagramTheme("classic-compact").canvas).toBe("#ffffff");
+    expect(getDiagramTheme("classic-compact").entityFill).toBe("#ffdd91");
+  });
+
+  it("loads the high-contrast app pairs with solid, compact chrome", () => {
+    for (const id of HIGH_CONTRAST_IDS) {
+      const theme = getAppTheme(id);
+      expect(theme.id).toBe(id);
+      expect(theme.uiRadius).toBe(0);
+      expect(theme.uiBorderWidth).toBeGreaterThanOrEqual(1.5);
+      expect(theme.uiAccentLineWidth).toBeGreaterThanOrEqual(2);
+      expect(theme.uiPanelBlur).toBe(0);
+    }
+    expect(getAppTheme("high-contrast-colorful").mode).toBe("light");
+    expect(getAppTheme("high-contrast-colorful-dark").mode).toBe("dark");
+    expect(getAppTheme("high-contrast-reserved").mode).toBe("light");
+    expect(getAppTheme("high-contrast-reserved-dark").mode).toBe("dark");
+  });
+
+  it("loads high-contrast diagram pairs with semantic colours", () => {
+    for (const id of HIGH_CONTRAST_IDS) {
+      const theme = getDiagramTheme(id);
+      const fills = [
+        theme.entityFill,
+        theme.relationshipFill,
+        theme.attributeFill,
+        theme.extensionFill,
+      ].map((colour) => colour.toLowerCase());
+      expect(theme.id).toBe(id);
+      expect(theme.nodeRadius).toBe(0);
+      expect(theme.nodeBorderWidth).toBeGreaterThanOrEqual(2);
+      expect(theme.edgeWidth).toBeGreaterThanOrEqual(2);
+      expect(theme.fontWeight).toBeGreaterThanOrEqual(700);
+      expect(new Set(fills).size).toBe(4);
+    }
+
+    // Dark high-contrast themes deliberately avoid pure black so the diagram
+    // stays legible even with a dark application theme.
+    expect(getDiagramTheme("high-contrast-colorful-dark").canvas).not.toBe("#000000");
+    expect(getDiagramTheme("high-contrast-reserved-dark").canvas).not.toBe("#000000");
+  });
+
+  it("keeps high-contrast text readable on every node surface", () => {
+    for (const id of HIGH_CONTRAST_IDS) {
+      const theme = getDiagramTheme(id);
+      const pairs: Array<[string, string]> = [
+        [theme.entityText, theme.entityFill],
+        [theme.relationshipStroke, theme.relationshipFill],
+        [theme.attributeStroke, theme.attributeFill],
+        [theme.extensionStroke, theme.extensionFill],
+        [theme.labelText, theme.labelFill],
+        [theme.edge, theme.canvas],
+      ];
+      for (const [foreground, background] of pairs) {
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    for (const id of HIGH_CONTRAST_IDS) {
+      const theme = getAppTheme(id);
+      expect(contrastRatio(theme.uiText, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(theme.uiMuted, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("normalizes older themes with the connection-halo defaults", () => {
-    const { connectionHalo, connectionHaloWidth, ...older } = getDiagramTheme("aero-compact");
+    const { connectionHalo, connectionHaloWidth, ...older } = getDiagramTheme("classic-compact");
     const normalized = normalizeDiagramTheme(older);
-    expect(normalized.connectionHalo).toBe("#0ea5e9");
+    expect(normalized.connectionHalo).toBe("#2563eb");
     expect(normalized.connectionHaloWidth).toBe(4);
     expect(connectionHalo.length).toBeGreaterThan(0);
     expect(connectionHaloWidth).toBeGreaterThan(0);
@@ -60,7 +164,7 @@ describe("theme registry", () => {
 
 describe("theme file codec", () => {
   it("round-trips a diagram theme with its compact metrics", () => {
-    const theme = getDiagramTheme("aero-compact-dark");
+    const theme = getDiagramTheme("classic-compact");
     const file = diagramThemeToFile(theme);
     const parsed = parseThemeFile(JSON.stringify(file));
     expect(parsed.scope).toBe("diagram");
@@ -101,12 +205,12 @@ describe("theme file codec", () => {
 
 describe("diagram theme updates", () => {
   it("reports the current theme when revision and tokens match", () => {
-    const theme = getDiagramTheme("aero-compact");
+    const theme = getDiagramTheme("classic-compact");
     expect(getThemeUpdateStatus(theme, [theme]).kind).toBe("current");
   });
 
   it("reports an update when the library revision is newer", () => {
-    const current = getDiagramTheme("aero-compact");
+    const current = getDiagramTheme("classic-compact");
     const updated = { ...current, revision: current.revision + 1 };
     const status = getThemeUpdateStatus(current, [updated]);
     expect(status.kind).toBe("update-available");
@@ -114,12 +218,12 @@ describe("diagram theme updates", () => {
   });
 
   it("reports an embedded theme when the id is not in the library", () => {
-    const theme = { ...getDiagramTheme("aero-compact"), id: "private-theme" };
+    const theme = { ...getDiagramTheme("classic-compact"), id: "private-theme" };
     expect(getThemeUpdateStatus(theme, DIAGRAM_THEMES).kind).toBe("embedded");
   });
 
   it("reports a modified snapshot when tokens differ at the same revision", () => {
-    const theme = getDiagramTheme("aero-compact");
+    const theme = getDiagramTheme("classic-compact");
     const modified = { ...theme, entityFill: "#000000" };
     expect(getThemeUpdateStatus(modified, [theme]).kind).toBe("modified");
   });
@@ -128,7 +232,7 @@ describe("diagram theme updates", () => {
     const document = createEmptyDocument("Update test");
     const embeddedRevision = document.meta.theme.revision;
     const updatedLibraryTheme = {
-      ...getDiagramTheme("aero-compact"),
+      ...getDiagramTheme("classic-compact"),
       revision: embeddedRevision + 1,
       entityFill: "#fefefe",
     };
@@ -153,7 +257,7 @@ describe("diagram theme updates", () => {
   });
 
   it("becomes current after an explicit manual apply", () => {
-    const current = getDiagramTheme("aero-compact");
+    const current = getDiagramTheme("classic-compact");
     const updated = { ...current, revision: current.revision + 1 };
     expect(getThemeUpdateStatus(current, [updated]).kind).toBe("update-available");
     expect(getThemeUpdateStatus(updated, [updated]).kind).toBe("current");

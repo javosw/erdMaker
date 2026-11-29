@@ -20,7 +20,7 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact and Aero Compact Dark presence.
+- Aero Compact/Aero Compact Dark, the high-contrast light/dark pairs and the Classic Compact diagram theme.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
 - Invalid theme rejection.
@@ -47,6 +47,9 @@ npm run smoke
 npm run smoke:neighbors
 npm run smoke:export
 npm run smoke:theme
+npm run smoke:theme-matrix
+npm run smoke:theme-reset
+npm run smoke:label
 npm run smoke:pinch
 npm run smoke:halo
 npm run smoke:inspector
@@ -96,7 +99,30 @@ npm run smoke:inspector
 - diagram theme changes not affecting the app theme,
 - import/export/save controls in the Custom tab,
 - theme search and live preview,
-- the two-pane workbench layout.
+- the two-pane workbench layout,
+- a canvas colour edit repainting the real React Flow surface,
+- switching from a dark/custom canvas back to Classic repainting the canvas,
+- the High Contrast Colorful and Reserved pairs applying independently in app and diagram scopes.
+
+`npm run smoke:theme-matrix` covers:
+
+- every bundled app theme applying its expected `--ui-background-top`,
+- every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
+- app and diagram scopes remaining independent for every pair.
+
+`npm run smoke:theme-reset` covers:
+
+- a document with an embedded legacy black theme,
+- the embedded-theme banner and its **Use default theme** action,
+- the canvas repainting white and persisting after reload.
+
+`npm run smoke:label` covers:
+
+- live resize from the bottom-right handle,
+- undo after a resize,
+- vertical overflow with wrapped text,
+- horizontal overflow when wrapping is disabled,
+- wheel scrolling inside the label without panning the canvas.
 
 `npm run smoke:pinch` covers:
 
@@ -120,9 +146,9 @@ npm run smoke:inspector
 ## WebKitGTK rendering check
 
 Chromium does not reproduce the selection flash. The fix was verified against
-WebKitGTK (the AppImage engine) by loading the production build, switching to
-Aero Compact Dark, and recording a box selection at 30 fps. Before the fix the
-canvas turned blue for several frames; with `user-select: none` it stays stable.
+WebKitGTK (the AppImage engine) by loading the production build and recording a
+box selection at 30 fps. Before the fix the canvas turned blue for several
+frames; with `user-select: none` it stays stable.
 Repeat this check after changing canvas selection code.
 
 ## Manual checks

@@ -1,24 +1,28 @@
 # Visual Language
 
-The rewrite keeps the EER notation of the legacy editor. The default diagram theme is **Aero Compact**: sharp corners, compact padding, subtle gradients and accent lines. The classic palette remains available as **Classic Compact**. All colours and visual geometry are CSS variables.
+The rewrite keeps the EER notation of the legacy editor. The default diagram theme is **Classic Compact**, which restores the flat legacy palette with sharp corners and compact padding. The Aero palette remains available for the application chrome. All colours and visual geometry are CSS variables.
 
 ## Shapes
 
 | Element | Shape | Default fill | Default stroke |
 |---|---|---|---|
-| Entity | Rectangle | `#fff6c9` → `#ffd86b` | `#3b351a` |
-| Weak entity | Rectangle + inner rectangle | `#fff6c9` → `#ffd86b` | `#3b351a` |
-| Associative entity | Diamond | `#fff6c9` → `#ffd86b` | `#3b351a` |
-| Relationship | Diamond | `#e5fcff` → `#8fe3f0` | `#153d46` |
-| Identifying relationship | Diamond + inner diamond | `#e5fcff` → `#8fe3f0` | `#153d46` |
-| Attribute | Ellipse | `#ffe9e3` → `#ff9b8e` | `#5b1f1b` |
-| Extension | Circle | `#ffffff` → `#e8fbff` | `#24454c` |
-| Associative entity | Rectangle with an inset diamond | Entity gradient | Entity stroke |
+| Entity | Rectangle | `#ffdd91` | `#1f2430` |
+| Weak entity | Rectangle + inner rectangle | `#ffdd91` | `#1f2430` |
+| Associative entity | Rectangle with an inscribed diamond | `#ffdd91` | `#1f2430` |
+| Relationship | Diamond | `#94dfea` | `#1f2430` |
+| Identifying relationship | Diamond + inner diamond | `#94dfea` | `#1f2430` |
+| Attribute | Ellipse | `#ff9b8e` | `#1f2430` |
+| Extension | Circle | `#ffffff` | `#1f2430` |
 | Label | Rectangle | `#ffffff` | transparent until selected |
 
-The gradients are vertical and subtle. The `Classic Compact` theme uses flat legacy colours (`#ffdd91`, `#94dfea`, `#ff9b8e`). Accent lines belong to the application chrome, not to the inside of diagram shapes.
+The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
-Selection uses the theme’s `selection` token. In Aero Compact it is `#d62839`; Aero Compact Dark uses `#ff6b81`.
+Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`.
+
+The high-contrast families keep the same semantic mapping with stronger borders
+and solid fills: **Colorful** uses yellow entities, cyan relationships, pink
+attributes and green extensions; **Reserved** uses blue, amber, violet and
+green. Their dark canvases are `#0b1020` and `#0f172a` rather than pure black.
 
 ## Attribute decorations
 

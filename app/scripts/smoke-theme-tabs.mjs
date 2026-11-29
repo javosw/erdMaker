@@ -51,7 +51,7 @@ try {
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
     throw new Error("The app theme did not change.");
   }
-  if ((await cssVar("--erd-canvas")) !== "#f7fdff") {
+  if ((await cssVar("--erd-canvas")) !== "#ffffff") {
     throw new Error("Changing the app theme changed the diagram theme.");
   }
 
@@ -60,13 +60,13 @@ try {
     throw new Error("The diagram theme preview is missing.");
   }
   const search = page.locator(".theme-search input");
-  await search.fill("Mono");
+  await search.fill("Classic");
   if ((await page.locator(".theme-card").count()) !== 1) {
     throw new Error("Theme search did not filter the diagram library.");
   }
   await search.fill("");
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
-  if ((await cssVar("--erd-canvas")) !== "#0e1c22") {
+  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
+  if ((await cssVar("--erd-canvas")) !== "#ffffff") {
     throw new Error("The diagram theme did not change.");
   }
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
@@ -81,15 +81,69 @@ try {
     }
   }
   const currentTheme = await page.locator(".theme-detail-title").textContent();
-  if (currentTheme !== "Aero Compact Dark") {
+  if (currentTheme !== "Classic Compact") {
     throw new Error(`Unexpected current theme: ${currentTheme}`);
+  }
+
+  // Editing the canvas token must repaint the real React Flow surface, not
+  // only the CSS variable or the small preview inside the dialog.
+  const canvasInput = page.locator(".theme-color-grid input[type=color]").first();
+  await canvasInput.fill("#123456");
+  await page.waitForTimeout(150);
+  const flowBackground = await page
+    .locator(".react-flow")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  if (flowBackground !== "rgb(18, 52, 86)") {
+    throw new Error(`The diagram canvas did not repaint: ${flowBackground}`);
+  }
+
+  // Switching from a dark/custom canvas back to the bundled theme must repaint
+  // the real canvas, not leave the old background behind.
+  await page.getByRole("tab", { name: "Diagram", exact: true }).click();
+  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
+  await page.waitForTimeout(150);
+  const restoredBackground = await page
+    .locator(".react-flow")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  if (restoredBackground !== "rgb(255, 255, 255)") {
+    throw new Error(`The diagram canvas did not return to the default: ${restoredBackground}`);
+  }
+
+  await search.fill("High Contrast");
+  if ((await page.locator(".theme-card").count()) !== 4) {
+    throw new Error("The high-contrast diagram themes are not all listed.");
+  }
+  await search.fill("");
+
+  await page.getByRole("tab", { name: "App", exact: true }).click();
+  await page.getByRole("button", { name: /High Contrast Colorful Dark/ }).first().click();
+  if ((await cssVar("--ui-background-top")) !== "#121a2e") {
+    throw new Error("The high-contrast app theme did not apply.");
+  }
+  if ((await cssVar("--erd-canvas")) !== "#ffffff") {
+    throw new Error("Changing the high-contrast app theme changed the diagram theme.");
+  }
+
+  await page.getByRole("tab", { name: "Diagram", exact: true }).click();
+  await page.getByRole("button", { name: /High Contrast Colorful Dark/ }).first().click();
+  if ((await cssVar("--erd-canvas")) !== "#0b1020") {
+    throw new Error("The high-contrast diagram theme did not apply.");
+  }
+  if ((await cssVar("--ui-background-top")) !== "#121a2e") {
+    throw new Error("Changing the high-contrast diagram theme changed the app theme.");
+  }
+  const highContrastBackground = await page
+    .locator(".react-flow")
+    .evaluate((element) => getComputedStyle(element).backgroundColor);
+  if (highContrastBackground !== "rgb(11, 16, 32)") {
+    throw new Error(`The high-contrast canvas did not repaint: ${highContrastBackground}`);
   }
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Theme tabs smoke passed", {
     tabs: 3,
-    appTheme: "Aero Compact Dark",
-    diagramTheme: currentTheme,
+    appTheme: "High Contrast Colorful Dark",
+    diagramTheme: "High Contrast Colorful Dark",
   });
 } finally {
   await browser.close();

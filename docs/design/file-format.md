@@ -28,10 +28,10 @@ meta:
   title: Library
   description: A small EER example
   theme:
-    id: aero-compact
-    revision: 2
+    id: classic-compact
+    revision: 3
     # The exporter writes the full diagram-theme token set, including compact
-    # geometry. On import, a partial theme is merged with the Aero Compact base.
+    # geometry. On import, a partial theme is merged with the Classic Compact base.
 
 nodes:
   - id: entity-1
@@ -83,6 +83,7 @@ nodes:
     text: "Books are written by authors"
     width: 220
     height: 60
+    wrapText: true            # false keeps lines unwrapped and scrolls horizontally
     x: 300
     y: 400
 

@@ -46,6 +46,7 @@ export interface NodePatch {
   text?: string;
   width?: number;
   height?: number;
+  wrapText?: boolean;
 }
 
 interface PersistedWorkspace {
@@ -139,6 +140,9 @@ function loadPersistedWorkspace(): PersistedWorkspace | null {
           ...document.meta,
           theme: normalizeDiagramTheme(document.meta.theme),
         },
+        nodes: document.nodes.map((node) =>
+          node.kind === "label" ? { ...node, wrapText: node.wrapText ?? true } : node,
+        ),
       },
       viewport: parsed.viewport ?? DEFAULT_VIEWPORT,
       fileName: parsed.fileName || "untitled.erd.yaml",
@@ -157,6 +161,7 @@ function defaultLabel(x: number, y: number, nodes: DiagramNode[]): LabelNode {
     y,
     width: 160,
     height: 60,
+    wrapText: true,
   };
 }
 
@@ -255,17 +260,21 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           : { transactionStart: state.document, transactionDirty: false },
       ),
     updateNodePositionTransient: (id, x, y) =>
-      set((state) => ({
-        document: produce(state.document, (draft) => {
-          const node = getNode(draft, id);
-          if (node) {
-            node.x = x;
-            node.y = y;
-          }
-        }),
-        transactionDirty: true,
-        fileDirty: true,
-      })),
+      set((state) => {
+        const node = getNode(state.document, id);
+        if (!node || (node.x === x && node.y === y)) return state;
+        return {
+          document: produce(state.document, (draft) => {
+            const next = getNode(draft, id);
+            if (next) {
+              next.x = x;
+              next.y = y;
+            }
+          }),
+          transactionDirty: true,
+          fileDirty: true,
+        };
+      }),
     endTransaction: () =>
       set((state) => {
         if (!state.transactionStart) return state;

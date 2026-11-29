@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "high-contrast-colorful-dark",
+  "name": "High Contrast Colorful Dark",
+  "tokens": {
+    "revision": 1,
+    "mode": "dark",
+    "uiBackground": "#0b1020",
+    "uiBackgroundTop": "#121a2e",
+    "uiBackgroundBottom": "#070b14",
+    "uiPanel": "#121a2e",
+    "uiPanelTop": "rgba(18,26,46,0.98)",
+    "uiPanelBottom": "rgba(10,15,28,0.98)",
+    "uiText": "#f8fafc",
+    "uiMuted": "#a5b4c8",
+    "uiBorder": "#93c5fd",
+    "uiAccent": "#60a5fa",
+    "uiAccentText": "#07111f",
+    "uiAccentLine": "#fbbf24",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

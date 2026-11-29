@@ -83,11 +83,11 @@ try {
   await page.waitForSelector(".eer-entity");
 
   await page.getByRole("button", { name: "Theme" }).click();
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
   const diagramBackground = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
   );
-  if (diagramBackground !== "#0e1c22") {
+  if (diagramBackground !== "#ffffff") {
     throw new Error(`Diagram theme did not apply: ${diagramBackground}`);
   }
   await page.getByRole("tab", { name: "App" }).click();
@@ -99,7 +99,7 @@ try {
   const canvasColor = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
   );
-  if (canvasColor !== "#0e1c22") {
+  if (canvasColor !== "#ffffff") {
     throw new Error(`App theme changed the diagram theme: ${canvasColor}`);
   }
   await page.locator(".theme-dialog button", { hasText: "Done" }).click();

@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { EntityNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
@@ -5,7 +6,7 @@ import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 
-export function EntityNodeView({ data, selected }: NodeProps) {
+export const EntityNodeView = memo(function EntityNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: EntityNode }).node;
   const theme = useDiagramTheme();
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
@@ -37,7 +38,7 @@ export function EntityNodeView({ data, selected }: NodeProps) {
         />
         {isAssociative && (
           <polygon
-            points={`${width / 2},10 ${width - 10},${height / 2} ${width / 2},${height - 10} 10,${height / 2}`}
+            points={`${width / 2},1 ${width - 1},${height / 2} ${width / 2},${height - 1} 1,${height / 2}`}
             fill="none"
             stroke={stroke}
             strokeWidth={Math.max(1, theme.nodeBorderWidth - 0.5)}
@@ -63,4 +64,4 @@ export function EntityNodeView({ data, selected }: NodeProps) {
       <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
-}
+});

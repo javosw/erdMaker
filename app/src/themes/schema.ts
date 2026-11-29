@@ -53,7 +53,7 @@ export const diagramThemeTokensSchema = z.object({
   labelFill: color,
   labelText: color,
   selection: color,
-  connectionHalo: color.default("#0ea5e9"),
+  connectionHalo: color.default("#2563eb"),
   accentLine: color,
   nodeRadius: z.number().min(0).max(2),
   nodeBorderWidth: z.number().min(0.5).max(3),

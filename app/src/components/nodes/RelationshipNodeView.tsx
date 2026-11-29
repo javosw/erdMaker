@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { RelationshipNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
@@ -5,7 +6,7 @@ import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 
-export function RelationshipNodeView({ data, selected }: NodeProps) {
+export const RelationshipNodeView = memo(function RelationshipNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: RelationshipNode }).node;
   const theme = useDiagramTheme();
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
@@ -48,4 +49,4 @@ export function RelationshipNodeView({ data, selected }: NodeProps) {
       <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
-}
+});

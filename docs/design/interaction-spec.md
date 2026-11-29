@@ -89,6 +89,18 @@ selectors persist in the YAML. Lines are drawn from the real shape boundary
 (rectangle, diamond, ellipse or circle), so they touch the element. The extension
 parent is fixed; a drag only adds children.
 
+## Labels
+
+- Labels expose eight resize handles (four edges and four corners); the box
+  follows the pointer while dragging and the whole resize is one undo entry.
+- Text that exceeds the box scrolls inside it with thin scrollbars. The wheel
+  over an overflowing label scrolls the label instead of panning the canvas.
+- **Wrap text** is enabled by default. With wrapping on, text wraps to the box
+  width and only a vertical scrollbar appears when needed. With wrapping off,
+  lines are preserved and a horizontal scrollbar appears for long text.
+- Labels remain draggable by their surface; resizing never changes the diagram
+  geometry other than the label box.
+
 ## History
 
 - `Ctrl/Cmd+Z`: undo.

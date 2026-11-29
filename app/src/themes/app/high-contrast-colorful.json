@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "high-contrast-colorful",
+  "name": "High Contrast Colorful",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#fffdf7",
+    "uiBackgroundTop": "#ffffff",
+    "uiBackgroundBottom": "#f5f0e1",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "rgba(255,255,255,0.98)",
+    "uiPanelBottom": "rgba(255,251,235,0.98)",
+    "uiText": "#1c1917",
+    "uiMuted": "#57534e",
+    "uiBorder": "#292524",
+    "uiAccent": "#2563eb",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#f59e0b",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

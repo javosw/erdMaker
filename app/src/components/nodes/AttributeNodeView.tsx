@@ -1,3 +1,4 @@
+import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { AttributeNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
@@ -5,7 +6,7 @@ import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle } from "../NodeHalo";
 
-export function AttributeNodeView({ data, selected }: NodeProps) {
+export const AttributeNodeView = memo(function AttributeNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: AttributeNode }).node;
   const theme = useDiagramTheme();
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
@@ -58,4 +59,4 @@ export function AttributeNodeView({ data, selected }: NodeProps) {
       <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
-}
+});

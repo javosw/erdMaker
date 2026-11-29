@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "high-contrast-reserved",
+  "name": "High Contrast Reserved",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#f8fafc",
+    "uiBackgroundTop": "#ffffff",
+    "uiBackgroundBottom": "#eef2f7",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "rgba(255,255,255,0.98)",
+    "uiPanelBottom": "rgba(248,250,252,0.98)",
+    "uiText": "#0f172a",
+    "uiMuted": "#475569",
+    "uiBorder": "#64748b",
+    "uiAccent": "#1d4ed8",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#1e40af",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}
