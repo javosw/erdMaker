@@ -1,0 +1,197 @@
+# Modification Requests
+
+This document consolidates every product, UX, technical, theme, packaging and documentation request made for ERD Maker. Status values:
+
+- **Done** — implemented and covered by the current build.
+- **Implemented, pending verification** — code changed but the user should test it in the running app.
+- **Pending** — planned, not implemented.
+- **Decision needed** — requires a product decision.
+
+## 1. Product scope and platform
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| P-01 | Offline local app | Done | PWA plus Tauri desktop shell; no runtime backend. |
+| P-02 | Remove backend and API code | Done | No axios, auth, profile, cloud save or server codec. |
+| P-03 | Modern technology stack | Done | React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, CodeMirror, Tauri. |
+| P-04 | Open-source, free technologies only | Done | See `docs/dev/stack.md`. |
+| P-05 | Linux executable | Done | AppImage, deb and rpm in `release/linux/`. |
+| P-06 | Double-click launch | Done | Use the AppImage; the deb creates a desktop entry. |
+| P-07 | Executable build instructions | Done | `docs/install/linux-executable.md`. |
+| P-08 | Keep the legacy editor as reference | Done | Legacy code remains in the repository root; documented in `docs/analysis/`. |
+
+## 2. Themes and visual system
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| T-01 | Themes controlled by CSS | Done | App and diagram tokens map to CSS variables. |
+| T-02 | Separate app theme from diagram theme | Done | App theme in `localStorage`; diagram theme in YAML. |
+| T-03 | Theme files for the whole app | Done | `src/themes/app/*.json`, loaded by `import.meta.glob`. |
+| T-04 | Bundled diagram themes | Done | `src/themes/diagram/*.json`. |
+| T-05 | User can load their own diagram themes | Done | Import `.erd-theme.json` from the Custom tab of the Theme dialog. |
+| T-06 | User can export/remove diagram themes | Done | Export current, save current, remove custom theme. |
+| T-07 | App and diagram themes must be compact | Done | Zod enforces compact radii, spacing, padding and border ranges. |
+| T-08 | Aero Compact default | Done | Glossy light palette, accent lines, radius 0, compact spacing. |
+| T-09 | Aero Compact Dark | Done | App and diagram variants. |
+| T-10 | Diagram theme discoverability | Done | One Theme button opens a dialog with App, Diagram and Custom tabs. |
+| T-11 | Theme revisioning | Done | Every theme has a `revision`; newer library revisions produce a manual update banner. |
+| T-12 | Never update themes automatically | Done | Opening and saving preserve the embedded snapshot; applying is explicit. |
+| T-13 | Theme update tests | Done | Tests cover current, update available, embedded, modified and save/reopen behavior. |
+| T-14 | Solid theme-aware popups/modals | Done | Theme variables are mirrored on `:root`, so portals inherit the app theme; dialog surfaces are solid and the overlay has no blur. |
+| T-15 | Customizable borders, radii, padding and spacing | Done | Visual tokens exposed in the Custom tab theme editor and theme files. |
+| T-16 | One theme button and three tabs | Done | Toolbar shows only **Theme**. The dialog has App, Diagram and Custom tabs. |
+| T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
+| T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
+
+### Theme update policy
+
+- The diagram YAML stores the full diagram-theme snapshot plus its revision.
+- App theme updates do not affect saved diagrams.
+- Bundled/custom diagram-theme updates do not affect existing diagrams.
+- A non-blocking banner offers **Apply update** or **Keep current**.
+- If a theme is missing from the library, the diagram still renders from its snapshot and offers **Save to my themes**.
+- Node positions and node dimensions are not changed by themes; layout remains stable.
+
+## 3. Canvas, connections and geometry
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| C-01 | Infinite canvas | Done | React Flow, zoom/pan, no bounds. |
+| C-02 | Fit view | Done | Toolbar and React Flow controls. |
+| C-03 | Adjustable line endpoints | Done | Connection inspector exposes relationship and entity side: Auto/Right/Bottom/Left/Top. |
+| C-04 | Lines must touch the elements | Done | Edge path now intersects the actual rectangle, diamond, ellipse or circle. |
+| C-05 | Lines can be moved to another side | Done | Manual side selectors persist in the connection. Drag-reconnect can be added later. |
+| C-06 | Relationship/attribute/extension lines follow movement | Done | Derived from the model on every render. |
+| C-07 | Connection role and exact min/max | Done | Editable in the relationship inspector. |
+| C-08 | Visible connection handles | Replaced | Handles were replaced by a shape-aware connection halo. |
+| C-09 | Connection border instead of handles | Done | Hover/connection halo; drag from the shape border; valid targets light up. |
+| C-10 | Associative entity shape | Done | Outer rectangle plus inset diamond; edges attach to the rectangle. |
+| C-11 | Extension visual parity | Done | Specialization/union splines restored; inspector stays open on add; circle size kept at 56 px. |
+| C-12 | Extension child linking by halo | Done | Extension halo adds child entities only; parent remains fixed. |
+
+## 4. Selection and movement
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| S-01 | Select one element | Done | Click. |
+| S-02 | Multi-select | Done | Shift+click and drag selection box. |
+| S-03 | Move one element without breaking relations | Done | Drag a single element; edges follow. |
+| S-04 | Move a multi-selection | Done | Drag any selected node. |
+| S-05 | Move neighbours with a modifier | Done | Ctrl/Cmd+drag moves the coherent attribute cluster, not the whole EER neighbourhood. |
+| S-06 | Neighbours are easy to understand | Done | Direct-neighbour set; status bar hint. |
+| S-07 | Undo/redo of moves | Done | Drag grouped into one history entry. |
+| S-08 | Selection flicker/larger selection | Done | The redundant React Flow multi-selection rectangle is hidden; individual node outlines and selection count remain. |
+| S-09 | Selection remains after move | Done | Model only changes positions. |
+| S-10 | No native text selection on the canvas | Done | `user-select: none` on the canvas prevents WebKitGTK from painting a text-selection flash during box selection. |
+| S-11 | Coherent Ctrl+drag | Done | Entity/relationship + recursive attributes; attribute + descendants; extension/label alone. |
+
+## 5. Inspector and popups
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| I-01 | Popups instead of sidebars | Done | Floating inspector on double-click. |
+| I-02 | Popup opens near the element | Done | Anchored from node screen position with viewport clamping. |
+| I-03 | Popup can be moved | Done | Drag the inspector header; tested in browser. |
+| I-04 | Popup inherits app theme | Done | Solid panel, root-level theme variables and accent styling. |
+| I-05 | Add multiple attributes without closing | Done | Parent stays selected; browser test added two attributes without closing. |
+| I-06 | Add multiple child attributes without closing | Done | Same path for composite attributes. |
+| I-07 | Remove “offline” from the title | Done | Toolbar badge removed; document and Tauri window title use “ERD Maker”. |
+| I-08 | Complex forms in dialogs | Done | Source, theme and confirmation dialogs. |
+| I-09 | Keep popup open when adding child elements | Done | Attributes, child attributes and extensions keep the parent inspector open. |
+| I-10 | Subtle add feedback | Done | New element halo pulse plus a short `✓ Added` chip with `aria-live`. |
+
+## 6. Persistence, files and code
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| F-01 | Local import/export | Done | YAML open/save via File System Access API, download/upload and Tauri dialogs. |
+| F-02 | Portable code format | Done | `.erd.yaml` is human-readable, versioned and Git-friendly. |
+| F-03 | Exact restoration | Done | Node order, positions, flags, connections and theme snapshot. |
+| F-04 | Create diagram by code | Done | Source panel with YAML + validation + Apply. |
+| F-05 | Export by code | Done | Save/Save As and Download YAML copy; source copy. |
+| F-06 | Save/Open vs Export terminology | Done | Save is the native document; Export is for derived formats. |
+| F-07 | Autosave/recovery | Done | Debounced localStorage, flushed on unload; viewport included. |
+| F-08 | Theme file separate from diagram structure | Done | `meta.theme` is a standalone token object; not mixed with nodes/connections. |
+| F-09 | Theme update without breaking files | Done | Snapshot + revision; manual update only. |
+
+## 7. Export
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| E-01 | Export image | Done | PNG via `html-to-image`. |
+| E-02 | Export selected elements only | Done | Export menu item; disabled with no selection. |
+| E-03 | Ignore blank/unused space | Done | Bounds + 48 px padding. |
+| E-04 | Theme-aware image background | Done | Uses the diagram canvas token. |
+| E-05 | Future SVG/PDF/Mermaid/DBML | Pending | Not part of the current build. |
+
+## 8. Desktop and packaging
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| D-01 | Tauri desktop app | Done | `app/src-tauri`. |
+| D-02 | Linux AppImage | Done | `release/linux/erdmaker-offline_0.1.0_amd64.AppImage`. |
+| D-03 | Linux deb | Done | `release/linux/erdmaker-offline_0.1.0_amd64.deb`. |
+| D-04 | Linux rpm | Done | `release/linux/erdmaker-offline-0.1.0-1.x86_64.rpm`. |
+| D-05 | Native file dialogs | Done | Tauri dialog + fs plugins; renderer detects Tauri. |
+| D-06 | Build without sudo / local sysroot | Done | Documented in `docs/install/linux-executable.md`. |
+| D-07 | AppImage linuxdeploy workaround | Done | Manual appimagetool packaging documented. |
+| D-08 | Touchpad pinch must zoom only the diagram | Done | WebKitGTK page zoom is disabled and a GTK gesture forwards scale to React Flow; the browser build blocks Ctrl+wheel page zoom. |
+| D-09 | AppImage-only release and development server | Done | `npm run release` selects targets; `npm run release:appimage` builds only AppImage; `npm run dev:server` provides fast preview. |
+
+## 9. Documentation
+
+| ID | Request | Status | Notes |
+|---|---|---|---|
+| DOC-01 | Document legacy visual logic before changes | Done | `docs/analysis/editor-visual-logic.md`. |
+| DOC-02 | Docs folders `analysis`, `design`, `dev`, `install` | Done | See `docs/README.md`. |
+| DOC-03 | English documentation | Done | All docs in English. |
+| DOC-04 | Theme authoring instructions | Done | `docs/dev/theme-authoring.md`. |
+| DOC-05 | Linux executable instructions | Done | `docs/install/linux-executable.md`. |
+| DOC-06 | This modification-request log | Done | This file. |
+
+## 10. Bugs and regressions
+
+| ID | Bug | Status | Fix / next step |
+|---|---|---|---|
+| B-01 | Popup was not movable | Done | Header drag with pointer capture and clamping. |
+| B-02 | Adding an attribute closed the inspector | Done | Parent selection preserved when adding. |
+| B-03 | Some modals looked transparent/blurred | Done | Root-level theme variables; solid modal surface; overlay has no blur. |
+| B-04 | Diagram themes were hard to find | Done | One Theme button and a Diagram tab in the theme dialog. |
+| B-05 | Larger blinking selection | Done | Removed React Flow’s duplicate node-selection rectangle; node outlines remain. |
+| B-06 | Lines had a gap near nodes | Done | Shape-aware edge endpoints replace handle coordinates. |
+| B-07 | Connection endpoints could not be moved | Done | Side selectors in the connection editor. |
+| B-08 | Old diagram themes could lose colors | Done | `normalizeDiagramTheme` merges defaults and preserves known tokens. |
+| B-09 | App update could overwrite diagram theme | Done | Impossible by design; app theme is separate, diagram snapshot is preserved. |
+| B-10 | Theme update could overwrite a diagram | Done | Manual update banner only. |
+| B-11 | Whole canvas flashed while box-selecting | Done | Reproduced in WebKitGTK: native text selection painted the canvas. Canvas now uses `user-select: none`. |
+| B-12 | Extension splines were missing | Done | Specialization uses child-line splines; union uses the parent-line spline. |
+| B-13 | Adding an extension closed the inspector | Done | The parent stays selected and the new extension pulses. |
+
+## 11. Decisions
+
+| ID | Decision | Recommendation |
+|---|---|---|
+| DEC-01 | Diagram theme storage | Keep the full snapshot inside the YAML, plus optional `.erd-theme.json` export. |
+| DEC-02 | Theme update behavior | Manual only. Never auto-apply on open or save. |
+| DEC-03 | User themes | Users can import/export/remove diagram themes. App themes are bundled. |
+| DEC-04 | Theme revisions | Bump `revision` when tokens change; show an update banner only when the library revision is newer. |
+| DEC-05 | Layout stability | Themes do not change node width/height or positions. |
+
+## 12. Acceptance criteria
+
+1. Opening an old diagram after a theme revision bump keeps its colors and revision.
+2. Editing and saving that diagram still keeps the old snapshot.
+3. The update banner only appears when a newer revision exists.
+4. “Apply update” is the only path that changes the diagram theme to the newer revision.
+5. “Keep current” does not modify the YAML.
+6. A missing theme still renders from the embedded snapshot.
+7. A diagram theme can be selected from the toolbar without editing YAML.
+8. Popups are draggable, solid, themed and remain open while adding multiple attributes.
+9. Connection sides can be changed and persisted; lines touch the node boundary.
+10. Unit tests and browser smoke tests pass.
+11. The theme dialog opens with App, Diagram and Custom tabs, and changing one scope never changes the other.
+12. Touchpad pinch changes the diagram viewport, not the application UI.
+13. Dragging a node border starts a connection; valid targets show the halo.
+14. Ctrl/Cmd+drag moves only the coherent attribute cluster.
+15. Associative entities render a rectangle with an inset diamond and edges use the rectangle.
+16. Extension child and union/specialization markers match the reference notation.

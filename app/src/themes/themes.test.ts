@@ -10,6 +10,10 @@ import {
   diagramThemeToFile,
   parseThemeFile,
 } from "./schema";
+import { getThemeUpdateStatus } from "./updates";
+import { createEmptyDocument } from "../domain/document";
+import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
+import { produce } from "immer";
 
 describe("theme registry", () => {
   it("loads the bundled app themes", () => {
@@ -26,6 +30,15 @@ describe("theme registry", () => {
     expect(getDiagramTheme("aero-compact-dark").canvas).toBe("#0e1c22");
   });
 
+  it("normalizes older themes with the connection-halo defaults", () => {
+    const { connectionHalo, connectionHaloWidth, ...older } = getDiagramTheme("aero-compact");
+    const normalized = normalizeDiagramTheme(older);
+    expect(normalized.connectionHalo).toBe("#0ea5e9");
+    expect(normalized.connectionHaloWidth).toBe(4);
+    expect(connectionHalo.length).toBeGreaterThan(0);
+    expect(connectionHaloWidth).toBeGreaterThan(0);
+  });
+
   it("enforces the compact layout on every bundled theme", () => {
     for (const theme of APP_THEMES) {
       expect(theme.uiRadius).toBeLessThanOrEqual(2);
@@ -34,6 +47,9 @@ describe("theme registry", () => {
       expect(theme.uiToolbarHeight).toBeLessThanOrEqual(56);
     }
     for (const theme of DIAGRAM_THEMES) {
+      expect(theme.connectionHalo.length).toBeGreaterThan(0);
+      expect(theme.connectionHaloWidth).toBeGreaterThanOrEqual(1);
+      expect(theme.connectionHaloWidth).toBeLessThanOrEqual(6);
       expect(theme.nodeRadius).toBeLessThanOrEqual(2);
       expect(theme.labelRadius).toBeLessThanOrEqual(2);
       expect(theme.nodeBorderWidth).toBeLessThanOrEqual(3);
@@ -79,5 +95,67 @@ describe("theme file codec", () => {
     expect(migrated.attributeFill).toBe("#ff9b8e");
     expect(migrated.nodeRadius).toBe(0);
     expect(migrated.labelPadding).toBeGreaterThan(0);
+  });
+});
+
+
+describe("diagram theme updates", () => {
+  it("reports the current theme when revision and tokens match", () => {
+    const theme = getDiagramTheme("aero-compact");
+    expect(getThemeUpdateStatus(theme, [theme]).kind).toBe("current");
+  });
+
+  it("reports an update when the library revision is newer", () => {
+    const current = getDiagramTheme("aero-compact");
+    const updated = { ...current, revision: current.revision + 1 };
+    const status = getThemeUpdateStatus(current, [updated]);
+    expect(status.kind).toBe("update-available");
+    expect(status.libraryTheme?.revision).toBe(updated.revision);
+  });
+
+  it("reports an embedded theme when the id is not in the library", () => {
+    const theme = { ...getDiagramTheme("aero-compact"), id: "private-theme" };
+    expect(getThemeUpdateStatus(theme, DIAGRAM_THEMES).kind).toBe("embedded");
+  });
+
+  it("reports a modified snapshot when tokens differ at the same revision", () => {
+    const theme = getDiagramTheme("aero-compact");
+    const modified = { ...theme, entityFill: "#000000" };
+    expect(getThemeUpdateStatus(modified, [theme]).kind).toBe("modified");
+  });
+
+  it("keeps the document theme revision when saving after a library update", () => {
+    const document = createEmptyDocument("Update test");
+    const embeddedRevision = document.meta.theme.revision;
+    const updatedLibraryTheme = {
+      ...getDiagramTheme("aero-compact"),
+      revision: embeddedRevision + 1,
+      entityFill: "#fefefe",
+    };
+
+    const afterNodeEdit = produce(document, (draft) => {
+      draft.nodes.push({
+        id: "entity-1",
+        kind: "entity",
+        name: "Untitled",
+        entityKind: "regular",
+        x: 10,
+        y: 10,
+      });
+    });
+
+    const reopened = parseDiagramYaml(serializeDiagramYaml(afterNodeEdit));
+    expect(reopened.meta.theme.revision).toBe(embeddedRevision);
+    expect(reopened.meta.theme.entityFill).toBe(document.meta.theme.entityFill);
+    expect(getThemeUpdateStatus(reopened.meta.theme, [updatedLibraryTheme]).kind).toBe(
+      "update-available",
+    );
+  });
+
+  it("becomes current after an explicit manual apply", () => {
+    const current = getDiagramTheme("aero-compact");
+    const updated = { ...current, revision: current.revision + 1 };
+    expect(getThemeUpdateStatus(current, [updated]).kind).toBe("update-available");
+    expect(getThemeUpdateStatus(updated, [updated]).kind).toBe("current");
   });
 });

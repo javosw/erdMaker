@@ -4,6 +4,7 @@
   "id": "aero-compact-dark",
   "name": "Aero Compact Dark",
   "tokens": {
+    "revision": 1,
     "mode": "dark",
     "uiBackground": "#0c2028",
     "uiBackgroundTop": "#0c2028",

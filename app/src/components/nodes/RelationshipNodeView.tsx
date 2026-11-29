@@ -2,11 +2,13 @@ import type { NodeProps } from "@xyflow/react";
 import type { RelationshipNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
-import { RelationshipHandles } from "../Handles";
+import { useUiStore } from "../../store/useUiStore";
+import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 
 export function RelationshipNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: RelationshipNode }).node;
   const theme = useDiagramTheme();
+  const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.relationship;
   const stroke = selected ? "var(--erd-selection)" : theme.relationshipStroke;
   const gradientId = `relationship-gradient-${node.id}`;
@@ -14,7 +16,8 @@ export function RelationshipNodeView({ data, selected }: NodeProps) {
   const innerPoints = `${width / 2},10 ${width - 12},${height / 2} ${width / 2},${height - 10} 12,${height / 2}`;
 
   return (
-    <div className="eer-node eer-relationship" style={{ width, height }}>
+    <div className={`eer-node eer-relationship${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
+      <NodeHaloVisual node={node} width={width} height={height} />
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -38,20 +41,11 @@ export function RelationshipNodeView({ data, selected }: NodeProps) {
             strokeLinejoin="round"
           />
         )}
-        <line
-          x1={width / 2}
-          y1={8}
-          x2={width / 2}
-          y2={height - 8}
-          stroke={theme.accentLine}
-          strokeWidth={1}
-          opacity={0.6}
-        />
       </svg>
       <div className="eer-node-title" style={{ color: theme.relationshipStroke }}>
         {node.name}
       </div>
-      <RelationshipHandles />
+      <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
 }

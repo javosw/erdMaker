@@ -25,6 +25,10 @@ Covered:
 - Diagram theme file round-trip.
 - Invalid theme rejection.
 - Old theme migration preserving colours.
+- Theme revision update detection: current, update available, embedded, modified.
+- Saving a diagram after a library revision bump preserves the embedded revision and tokens.
+- Manual apply becomes current.
+- Manual connection sides survive YAML round-trip.
 
 ## Browser smoke tests
 
@@ -32,7 +36,7 @@ Start the dev server first:
 
 ```bash
 cd app
-npm run dev -- --host 127.0.0.1 --port 4173
+npm run dev:server
 ```
 
 Then:
@@ -42,6 +46,10 @@ cd app
 npm run smoke
 npm run smoke:neighbors
 npm run smoke:export
+npm run smoke:theme
+npm run smoke:pinch
+npm run smoke:halo
+npm run smoke:inspector
 ```
 
 `npm run smoke` covers:
@@ -60,15 +68,59 @@ npm run smoke:export
 `npm run smoke:neighbors` covers:
 
 - connection and attribute creation,
-- clearing selection,
-- `Ctrl+drag` of a relationship moving its entity and attribute neighbours,
-- undo restoring the neighbours.
+- entity and relationship attributes, including a nested composite attribute,
+- `Ctrl+drag` of an entity moving only its attribute cluster,
+- `Ctrl+drag` of a relationship moving only its attributes,
+- connected entities/relationships staying put,
+- undo restoring the cluster.
 
 `npm run smoke:export` covers:
 
 - multi-selection,
 - Export → PNG selection,
 - PNG signature and dimensions.
+
+`npm run smoke:inspector` covers:
+
+- inspector double-click,
+- draggable popup header,
+- adding two attributes without closing the parent inspector,
+- the Theme dialog and diagram theme selection.
+
+`npm run smoke:theme` covers:
+
+- exactly one Theme button,
+- App, Diagram and Custom tabs,
+- the modal opening on Diagram,
+- app theme changes not affecting the diagram theme,
+- diagram theme changes not affecting the app theme,
+- import/export/save controls in the Custom tab.
+
+`npm run smoke:pinch` covers:
+
+- `user-select: none` on the canvas (WebKitGTK selection-flash guard),
+- the `__erdPinchZoom` canvas bridge,
+- blocking `Ctrl+wheel` page zoom outside the canvas,
+- box selection and the hidden duplicate selection rectangle.
+
+`npm run smoke:halo` covers:
+
+- shape-aware halo handles replacing the old dots,
+- hover halos,
+- relationship/entity connection via the halo border,
+- valid target halos during a drag,
+- extension-to-entity child creation,
+- the extension inspector staying open and announcing the add,
+- the rectangle-plus-diamond associative entity,
+- the halo being hidden while the export class is active.
+
+## WebKitGTK rendering check
+
+Chromium does not reproduce the selection flash. The fix was verified against
+WebKitGTK (the AppImage engine) by loading the production build, switching to
+Aero Compact Dark, and recording a box selection at 30 fps. Before the fix the
+canvas turned blue for several frames; with `user-select: none` it stays stable.
+Repeat this check after changing canvas selection code.
 
 ## Manual checks
 
@@ -80,6 +132,8 @@ Use the checklist in `docs/design/parity-checklist.md`.
 - Add an accessibility audit (axe-core).
 - Add a CI workflow that runs typecheck, unit tests and browser smoke tests.
 - Add a Tauri packaging smoke test that launches the AppImage.
+- Add browser tests for the theme update banner and inspector drag.
+- Add a repeatable WebKitGTK screenshot check for the selection flash.
 - Add visual snapshots for Aero Compact and Aero Compact Dark.
 - Add fuzz/property tests for YAML parser robustness.
 - Add a large-document performance test (500+ nodes).

@@ -21,6 +21,7 @@ const diagramModules = import.meta.glob("./diagram/*.json", {
 export const FALLBACK_APP_THEME: AppTheme = {
   id: "aero-compact",
   name: "Aero Compact",
+  revision: 1,
   mode: "light",
   uiBackground: "#e9f8fc",
   uiBackgroundTop: "#f4fdff",
@@ -50,6 +51,7 @@ export const FALLBACK_APP_THEME: AppTheme = {
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   id: "aero-compact",
   name: "Aero Compact",
+  revision: 3,
   canvas: "#f7fdff",
   grid: "#bfeaf3",
   entityFill: "#fff6c9",
@@ -70,9 +72,11 @@ export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   labelFill: "#ffffff",
   labelText: "#12323b",
   selection: "#d62839",
+  connectionHalo: "#0ea5e9",
   accentLine: "#7dd3e5",
   nodeRadius: 0,
   nodeBorderWidth: 1.5,
+  connectionHaloWidth: 4,
   nodePadding: 4,
   labelRadius: 0,
   labelPadding: 6,
@@ -156,6 +160,8 @@ export function normalizeAppTheme(value: unknown): AppTheme {
     ...parsed.data,
     id: typeof input.id === "string" ? input.id : FALLBACK_APP_THEME.id,
     name: typeof input.name === "string" ? input.name : FALLBACK_APP_THEME.name,
+    revision:
+      typeof input.revision === "number" ? input.revision : FALLBACK_APP_THEME.revision,
   };
 }
 
@@ -169,6 +175,10 @@ export function normalizeDiagramTheme(value: unknown): DiagramTheme {
     ...parsed.data,
     id: typeof input.id === "string" ? input.id : FALLBACK_DIAGRAM_THEME.id,
     name: typeof input.name === "string" ? input.name : FALLBACK_DIAGRAM_THEME.name,
+    revision:
+      typeof input.revision === "number"
+        ? input.revision
+        : FALLBACK_DIAGRAM_THEME.revision,
   };
 }
 

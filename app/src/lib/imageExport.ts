@@ -43,6 +43,7 @@ export async function exportDiagramImage({
     throw new Error("Canvas is not ready for export.");
   }
 
+  flowElement.classList.add("exporting");
   if (selectionOnly) flowElement.classList.add("exporting-selection");
   await nextFrame();
 
@@ -65,6 +66,7 @@ export async function exportDiagramImage({
     const base = sanitizeFileName(fileName).replace(/\.erd\.yaml$/i, "");
     await downloadDataUrl(dataUrl, `${base}${selectionOnly ? "-selection" : ""}.png`);
   } finally {
+    flowElement.classList.remove("exporting");
     flowElement.classList.remove("exporting-selection");
   }
 }

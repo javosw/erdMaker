@@ -56,6 +56,7 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can impor
   "id": "my-diagram-theme",
   "name": "My Diagram Theme",
   "tokens": {
+    "revision": 3,
     "canvas": "#f7fdff",
     "grid": "#bfeaf3",
     "entityFill": "#fff6c9",
@@ -76,9 +77,11 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can impor
     "labelFill": "#ffffff",
     "labelText": "#12323b",
     "selection": "#d62839",
+    "connectionHalo": "#0ea5e9",
     "accentLine": "#7dd3e5",
     "nodeRadius": 0,
     "nodeBorderWidth": 1.5,
+    "connectionHaloWidth": 4,
     "nodePadding": 4,
     "labelRadius": 0,
     "labelPadding": 6,
@@ -91,6 +94,15 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can impor
   }
 }
 ```
+
+## Revisions
+
+Every theme has an integer `revision`. Bump it whenever the visual tokens change in a way users should be able to adopt.
+
+- Existing diagrams keep their embedded snapshot.
+- A newer library revision produces a manual “Theme update available” banner.
+- The editor never applies it automatically.
+- Tests in `src/themes/themes.test.ts` verify that saving a diagram after a library revision bump preserves the document revision and tokens.
 
 ## Validation
 

@@ -16,6 +16,10 @@ This repository contains two things:
 - **Themes:** [`design/theme-system.md`](design/theme-system.md)
 - **Parity checklist:** [`design/parity-checklist.md`](design/parity-checklist.md)
 
+## Requests
+
+- [Modification requests](requests/modification-requests.md)
+
 ## Developer
 
 - [Setup](dev/setup.md)

@@ -13,9 +13,10 @@ The rewrite keeps the EER notation of the legacy editor. The default diagram the
 | Identifying relationship | Diamond + inner diamond | `#e5fcff` → `#8fe3f0` | `#153d46` |
 | Attribute | Ellipse | `#ffe9e3` → `#ff9b8e` | `#5b1f1b` |
 | Extension | Circle | `#ffffff` → `#e8fbff` | `#24454c` |
+| Associative entity | Rectangle with an inset diamond | Entity gradient | Entity stroke |
 | Label | Rectangle | `#ffffff` | transparent until selected |
 
-The gradients are vertical and subtle. The `Classic Compact` theme uses flat legacy colours (`#ffdd91`, `#94dfea`, `#ff9b8e`).
+The gradients are vertical and subtle. The `Classic Compact` theme uses flat legacy colours (`#ffdd91`, `#94dfea`, `#ff9b8e`). Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
 Selection uses the theme’s `selection` token. In Aero Compact it is `#d62839`; Aero Compact Dark uses `#ff6b81`.
 
@@ -38,7 +39,26 @@ Selection uses the theme’s `selection` token. In Aero Compact it is `#d62839`;
 | Union | `U` inside the circle |
 | Total participation | Thick parent line with a canvas-coloured inner line |
 | Partial participation | Thin parent line |
-| Specialization/union | Small curved marker near the midpoint of the relevant line |
+| Specialization | Small curved marker at the midpoint of each child line |
+| Union | Small curved marker at the midpoint of the parent line |
+
+The marker is perpendicular to the line and uses the theme edge colour/width.
+The extension circle keeps its current 56 px size in the rewrite; the legacy
+reference used a 40 px circle.
+
+## Connection halo
+
+Entities, relationships and extensions expose a connection halo:
+
+- visible on hover and during a connection;
+- valid targets light up in the theme `connectionHalo` colour;
+- the halo follows the actual shape, not the rectangular bounding box;
+- width is theme-controlled (`connectionHaloWidth`);
+- hidden in PNG export;
+- the interior remains selectable/draggable.
+
+Attributes keep only an invisible edge anchor because their links are managed
+from the inspector.
 
 ## Connection decorations
 

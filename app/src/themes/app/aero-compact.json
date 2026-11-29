@@ -4,6 +4,7 @@
   "id": "aero-compact",
   "name": "Aero Compact",
   "tokens": {
+    "revision": 1,
     "mode": "light",
     "uiBackground": "#e9f8fc",
     "uiBackgroundTop": "#f4fdff",

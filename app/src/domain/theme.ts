@@ -75,9 +75,11 @@ export function diagramThemeToCssVars(theme: DiagramTheme): Record<string, strin
     "--erd-label-fill": theme.labelFill,
     "--erd-label-text": theme.labelText,
     "--erd-selection": theme.selection,
+    "--erd-connection-halo": theme.connectionHalo,
     "--erd-accent-line": theme.accentLine,
     "--erd-node-radius": `${theme.nodeRadius}px`,
     "--erd-node-border-width": `${theme.nodeBorderWidth}px`,
+    "--erd-connection-halo-width": `${theme.connectionHaloWidth}px`,
     "--erd-node-padding": `${theme.nodePadding}px`,
     "--erd-label-radius": `${theme.labelRadius}px`,
     "--erd-label-padding": `${theme.labelPadding}px`,
@@ -114,6 +116,7 @@ export const DIAGRAM_COLOR_FIELDS: Array<{
   { key: "labelFill", label: "Label fill" },
   { key: "labelText", label: "Label text" },
   { key: "selection", label: "Selection outline" },
+  { key: "connectionHalo", label: "Connection halo" },
   { key: "accentLine", label: "Accent line" },
 ];
 
@@ -126,6 +129,7 @@ export const DIAGRAM_METRIC_FIELDS: Array<{
 }> = [
   { key: "nodeRadius", label: "Node radius", min: 0, max: 2, step: 0.5 },
   { key: "nodeBorderWidth", label: "Node border", min: 0.5, max: 3, step: 0.5 },
+  { key: "connectionHaloWidth", label: "Connection halo width", min: 1, max: 6, step: 0.5 },
   { key: "nodePadding", label: "Node padding", min: 2, max: 8, step: 1 },
   { key: "labelRadius", label: "Label radius", min: 0, max: 2, step: 0.5 },
   { key: "labelPadding", label: "Label padding", min: 2, max: 10, step: 1 },

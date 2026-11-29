@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect, useMemo } from "react";
 import { ReactFlowProvider } from "@xyflow/react";
 import { Toolbar } from "./components/Toolbar";
 import { Canvas } from "./components/Canvas";
@@ -10,6 +10,7 @@ const ThemePanel = lazy(() =>
 );
 import { Toast } from "./components/Toast";
 import { StatusBar } from "./components/StatusBar";
+import { ThemeUpdateBanner } from "./components/ThemeUpdateBanner";
 import { useDiagramStore } from "./store/useDiagramStore";
 import { appThemeToCssVars, diagramThemeToCssVars, getAppTheme } from "./domain/theme";
 import { useThemeStore } from "./store/useThemeStore";
@@ -58,9 +59,54 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [clearSelection, deleteSelected, redo, selectedIds.length, undo]);
 
+  useEffect(() => {
+    const onWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      // React Flow already handles pinch over the canvas. Everywhere else this
+      // stops WebKit/Chromium from scaling the whole application UI.
+      event.preventDefault();
+    };
+    const onZoomKey = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      if (!["+", "-", "=", "0"].includes(event.key)) return;
+      const target = event.target as HTMLElement | null;
+      const editing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable;
+      if (editing) return;
+      event.preventDefault();
+    };
+    window.addEventListener("wheel", onWheel, { passive: false });
+    window.addEventListener("keydown", onZoomKey);
+    return () => {
+      window.removeEventListener("wheel", onWheel);
+      window.removeEventListener("keydown", onZoomKey);
+    };
+  }, []);
+
+  const themeVars = useMemo(
+    () => ({
+      ...appThemeToCssVars(appTheme),
+      ...diagramThemeToCssVars(diagramTheme),
+    }),
+    [appTheme, diagramTheme],
+  );
+
+  // Portals (Radix dialogs/menus) render under document.body, outside .app.
+  // Mirror the theme variables on the root so every popup inherits the theme.
+  useEffect(() => {
+    const root = document.documentElement;
+    for (const [name, value] of Object.entries(themeVars)) {
+      root.style.setProperty(name, value);
+    }
+    root.style.colorScheme = appTheme.mode;
+    root.dataset.theme = appTheme.id;
+  }, [appTheme, diagramTheme, themeVars]);
+
   const style = {
-    ...appThemeToCssVars(appTheme),
-    ...diagramThemeToCssVars(diagramTheme),
+    ...themeVars,
     colorScheme: appTheme.mode,
   } as CSSProperties;
 
@@ -68,6 +114,7 @@ export default function App() {
     <div className="app" style={style}>
       <ReactFlowProvider>
         <Toolbar />
+        <ThemeUpdateBanner />
         <main className="workspace">
           <Canvas />
         </main>

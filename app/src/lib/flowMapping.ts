@@ -14,8 +14,6 @@ import type {
 import { getNode } from "../domain/document";
 import { connectionLabel } from "../domain/schema";
 
-export type Direction = "e" | "se" | "s" | "sw" | "w" | "nw" | "n" | "ne";
-
 export const NODE_SIZE: Record<DiagramNode["kind"], { width: number; height: number }> = {
   entity: { width: 150, height: 76 },
   relationship: { width: 150, height: 86 },
@@ -48,50 +46,6 @@ export function nodeSize(node: DiagramNode): { width: number; height: number } {
     return { width: node.width, height: node.height };
   }
   return NODE_SIZE[node.kind];
-}
-
-export function nodeCenter(node: DiagramNode): { x: number; y: number } {
-  const size = nodeSize(node);
-  return { x: node.x + size.width / 2, y: node.y + size.height / 2 };
-}
-
-export function directionBetween(source: DiagramNode, target: DiagramNode): Direction {
-  const a = nodeCenter(source);
-  const b = nodeCenter(target);
-  const angle = Math.atan2(b.y - a.y, b.x - a.x);
-  const directions: Direction[] = ["e", "se", "s", "sw", "w", "nw", "n", "ne"];
-  const index = (Math.round(angle / (Math.PI / 4)) + 8) % 8;
-  return directions[index];
-}
-
-export function oppositeDirection(direction: Direction): Direction {
-  const opposites: Record<Direction, Direction> = {
-    e: "w",
-    se: "nw",
-    s: "n",
-    sw: "ne",
-    w: "e",
-    nw: "se",
-    n: "s",
-    ne: "sw",
-  };
-  return opposites[direction];
-}
-
-export function entityTargetHandle(direction: Direction): string {
-  return `t-${direction}`;
-}
-
-export function relationshipSourceHandle(direction: Direction): string {
-  return `s-${direction}`;
-}
-
-export function extensionSourceHandle(direction: Direction): string {
-  return `ext-${direction}`;
-}
-
-export function attributeTargetHandle(direction: Direction): string {
-  return `t-${direction}`;
 }
 
 export function buildFlowNodes(
@@ -135,18 +89,13 @@ export function buildFlowEdges(
     ) {
       continue;
     }
-    const direction = directionBetween(relationship, entity);
-    const targetDirection = oppositeDirection(direction);
     edges.push({
       id: `relationship-${connection.id}`,
       type: "eer",
       source: relationship.id,
       target: entity.id,
-      sourceHandle: relationshipSourceHandle(direction),
-      targetHandle:
-        entity.kind === "entity"
-          ? entityTargetHandle(targetDirection)
-          : "rel-in",
+      sourceHandle: "halo",
+      targetHandle: "halo",
       data: {
         kind: "relationship",
         connection,
@@ -162,20 +111,13 @@ export function buildFlowEdges(
     if (node.kind === "attribute" && node.parentId) {
       const parent = getNode(document, node.parentId);
       if (!parent) continue;
-      const direction = directionBetween(node, parent);
-      const targetDirection = oppositeDirection(direction);
       edges.push({
         id: `attribute-${node.id}`,
         type: "eer",
         source: node.id,
         target: parent.id,
-        sourceHandle: "attr-out",
-        targetHandle:
-          parent.kind === "relationship"
-            ? "rel-in"
-            : parent.kind === "attribute"
-              ? attributeTargetHandle(targetDirection)
-              : entityTargetHandle(targetDirection),
+        sourceHandle: "halo",
+        targetHandle: "halo",
         data: {
           kind: "attribute",
           dashed: node.flags.optional,
@@ -192,20 +134,13 @@ export function buildFlowEdges(
     if (node.parentId) {
       const parent = getNode(document, node.parentId);
       if (parent) {
-        const direction = directionBetween(node, parent);
-        const targetDirection = oppositeDirection(direction);
         edges.push({
           id: `extension-parent-${node.id}`,
           type: "eer",
           source: node.id,
           target: parent.id,
-          sourceHandle: extensionSourceHandle(direction),
-          targetHandle:
-            parent.kind === "entity"
-              ? entityTargetHandle(targetDirection)
-              : parent.kind === "relationship"
-                ? "rel-in"
-                : attributeTargetHandle(targetDirection),
+          sourceHandle: "halo",
+          targetHandle: "halo",
           data: {
             kind: "extension-parent",
             participation: node.participation,
@@ -220,15 +155,13 @@ export function buildFlowEdges(
     for (const childId of node.childIds) {
       const child = getNode(document, childId);
       if (child?.kind !== "entity") continue;
-      const direction = directionBetween(node, child);
-      const targetDirection = oppositeDirection(direction);
       edges.push({
         id: `extension-child-${node.id}-${childId}`,
         type: "eer",
         source: node.id,
         target: child.id,
-        sourceHandle: extensionSourceHandle(direction),
-        targetHandle: entityTargetHandle(targetDirection),
+        sourceHandle: "halo",
+        targetHandle: "halo",
         data: {
           kind: "extension-child",
           participation: node.participation,

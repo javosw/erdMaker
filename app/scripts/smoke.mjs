@@ -21,7 +21,7 @@ try {
   await page.waitForSelector(".toolbar", { timeout: 10000 });
 
   const initialTitle = await page.title();
-  if (!initialTitle.includes("ERD Maker Offline")) throw new Error(`Unexpected title: ${initialTitle}`);
+  if (!initialTitle.includes("ERD Maker")) throw new Error(`Unexpected title: ${initialTitle}`);
 
   await page.getByRole("button", { name: "+ Entity" }).first().click();
   await page.waitForSelector(".eer-entity");
@@ -84,16 +84,24 @@ try {
 
   await page.getByRole("button", { name: "Theme" }).click();
   await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  const diagramBackground = await page.locator(".app").evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
+  );
+  if (diagramBackground !== "#0e1c22") {
+    throw new Error(`Diagram theme did not apply: ${diagramBackground}`);
+  }
+  await page.getByRole("tab", { name: "App" }).click();
+  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   const appBackground = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--ui-background-top").trim(),
   );
   if (appBackground !== "#0c2028") throw new Error(`App theme did not apply: ${appBackground}`);
-  await page.getByRole("tab", { name: "Diagram theme" }).click();
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   const canvasColor = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
   );
-  if (canvasColor !== "#0e1c22") throw new Error(`Diagram theme did not apply: ${canvasColor}`);
+  if (canvasColor !== "#0e1c22") {
+    throw new Error(`App theme changed the diagram theme: ${canvasColor}`);
+  }
   await page.locator(".theme-dialog button", { hasText: "Done" }).click();
 
   const downloadPromise = page.waitForEvent("download", { timeout: 10000 });

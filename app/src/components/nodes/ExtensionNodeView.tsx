@@ -2,11 +2,13 @@ import type { NodeProps } from "@xyflow/react";
 import type { ExtensionNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
-import { ExtensionSourceHandles } from "../Handles";
+import { useUiStore } from "../../store/useUiStore";
+import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 
 export function ExtensionNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: ExtensionNode }).node;
   const theme = useDiagramTheme();
+  const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.extension;
   const stroke = selected ? "var(--erd-selection)" : theme.extensionStroke;
   const gradientId = `extension-gradient-${node.id}`;
@@ -18,7 +20,8 @@ export function ExtensionNodeView({ data, selected }: NodeProps) {
         : "o";
 
   return (
-    <div className="eer-node eer-extension" style={{ width, height }}>
+    <div className={`eer-node eer-extension${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
+      <NodeHaloVisual node={node} width={width} height={height} />
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -41,7 +44,7 @@ export function ExtensionNodeView({ data, selected }: NodeProps) {
       >
         {text}
       </div>
-      <ExtensionSourceHandles />
+      <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
 }

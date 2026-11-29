@@ -69,14 +69,13 @@ The store implements a snapshot history directly, without an extra dependency:
 
 - React Flow 13 provides infinite coordinates, zoom, pan, selection, connectors, minimap and controls.
 - Custom node components draw EER shapes with inline SVG and theme CSS variables.
-- Handles:
-  - Entities: 8 target handles.
-  - Relationships: 8 source handles + one hidden centre target for attribute edges.
-  - Attributes: 8 target handles + one source handle.
-  - Extensions: 8 source handles.
-- Edge routing uses straight lines (`getStraightPath`) and a custom cardinality glyph at the entity end.
+- Connection borders:
+  - Entities, relationships and extensions expose a shape-aware halo handle with a visible hover/target ring and an invisible stroke hit area.
+  - Attributes keep an invisible edge anchor for their derived parent/child lines.
+  - A small set of invisible target handles follows the border so React Flow can resolve drops anywhere on the shape.
+- Edge routing uses straight lines (`getStraightPath`), shape-aware endpoints and a custom cardinality glyph at the entity end.
 - The model determines edges; moving nodes never changes the model.
-- `Ctrl/Cmd+drag` expands the moving set to direct neighbours using `domain/neighbours.ts`.
+- `Ctrl/Cmd+drag` moves the semantic attribute cluster using `domain/neighbors.ts`: entity/relationship + recursive attributes, attribute + descendants, extension/label alone.
 
 ## Theming
 
@@ -88,6 +87,7 @@ The store implements a snapshot history directly, without an extra dependency:
 - Presets include **Aero Compact** and **Aero Compact Dark**, plus compact Classic, Paper and Mono.
 - Users can import/export/remove their own diagram themes. App themes are bundled.
 - A separate theme file is a template; the diagram keeps its own snapshot.
+- Themes carry a revision. A newer library revision produces a manual “Theme update available” banner; opening and saving never overwrite the diagram theme automatically.
 - Theme changes are undoable and travel with the YAML.
 
 ## Persistence

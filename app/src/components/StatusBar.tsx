@@ -25,7 +25,7 @@ export function StatusBar() {
       <div className="status-hints">
         <MousePointer2 size={13} />
         <span>
-          Double-click: properties · Shift+click: multi-select · Ctrl/Cmd+drag: move neighbors
+          Double-click: properties · Shift+click: multi-select · Ctrl/Cmd+drag: move node + attributes
         </span>
       </div>
     </footer>

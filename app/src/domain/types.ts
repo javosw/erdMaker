@@ -65,6 +65,8 @@ export type DiagramNode =
 
 export type NodeKind = DiagramNode["kind"];
 
+export type ConnectionSide = "auto" | "e" | "s" | "w" | "n";
+
 export interface Connection {
   id: string;
   relationshipId: string;
@@ -74,6 +76,8 @@ export interface Connection {
   role: string;
   exactMin: string;
   exactMax: string;
+  sourceSide?: ConnectionSide;
+  targetSide?: ConnectionSide;
 }
 
 export type ThemeMode = "light" | "dark";
@@ -81,6 +85,7 @@ export type ThemeMode = "light" | "dark";
 export interface AppTheme {
   id: string;
   name: string;
+  revision: number;
   mode: ThemeMode;
   uiBackground: string;
   uiBackgroundTop: string;
@@ -110,6 +115,7 @@ export interface AppTheme {
 export interface DiagramTheme {
   id: string;
   name: string;
+  revision: number;
   canvas: string;
   grid: string;
   entityFill: string;
@@ -130,9 +136,11 @@ export interface DiagramTheme {
   labelFill: string;
   labelText: string;
   selection: string;
+  connectionHalo: string;
   accentLine: string;
   nodeRadius: number;
   nodeBorderWidth: number;
+  connectionHaloWidth: number;
   nodePadding: number;
   labelRadius: number;
   labelPadding: number;

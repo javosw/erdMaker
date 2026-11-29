@@ -15,33 +15,39 @@ This document describes the interaction model implemented in `app/`.
 
 Selection is stored in `selectedIds`. React Flow emits controlled selection changes, which the canvas applies to the store. The inspector is independent: it only opens on double-click.
 
+The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
+
 ## Movement
 
 | Action | Result |
 |---|---|
 | Drag an unselected node | Move only that node. |
 | Drag a node that is part of a multi-selection | Move the whole selection. |
-| `Ctrl/Cmd+drag` a node | Move the node and its **direct neighbours**. |
+| `Ctrl/Cmd+drag` a node | Move the node's **semantic attribute cluster**. |
 | Release | Commit one undo entry for the drag. |
 
-### Direct neighbours
+### Coherent Ctrl/Cmd+drag cluster
 
-- **Entity:** directly connected relationships, attributes and extensions.
-- **Relationship:** directly connected entities and its attributes.
-- **Attribute:** its parent and child attributes.
-- **Extension:** its parent entity and child entities.
-- **Label:** none.
+| Dragged node | Also moves |
+|---|---|
+| Entity | All attributes, including nested composite attributes |
+| Relationship | All attributes, including nested composite attributes |
+| Attribute | Its child attributes, recursively |
+| Extension | Nothing else |
+| Label | Nothing else |
 
-Neighbour expansion is one hop. Selected nodes are not double-moved. The model is never modified by movement: connections are derived from IDs, so lines stretch without breaking.
+Connected entities, relationships, extension parents and extension children are not moved implicitly. Selected nodes still move as a normal multi-selection. The model is never modified by movement: connections are derived from IDs, so lines stretch without breaking.
 
 ## Inspector
 
 - **Double-click** a node opens a floating inspector anchored near it.
 - The inspector shows the form for that node kind.
+- The inspector header can be dragged; the offset is clamped to the viewport.
 - Single click does not open the inspector.
 - Clicking empty canvas or the close button closes it.
 - Moving or zooming the canvas repositions the inspector.
-- The inspector is a popup, not a sidebar.
+- The inspector is a popup with a solid theme surface, not a sidebar.
+- Adding attributes or child attributes keeps the parent inspector open, so several can be added in a row.
 
 ## Creation
 
@@ -60,9 +66,27 @@ New nodes are staggered around the viewport centre so they do not overlap. Attri
 A relationship can be connected to an entity in two ways:
 
 1. In the relationship inspector, choose an entity and press **Add**.
-2. Drag from a relationship handle to an entity handle on the canvas.
+2. Drag from the connection border (halo) of one element to another.
 
-Each connection has min, max, role, exact min and exact max.
+Connection borders:
+
+| Source | Valid target | Result |
+|---|---|---|
+| Relationship | Entity | Create connection |
+| Entity | Relationship | Create connection |
+| Extension | Entity (not its parent or an existing child) | Add child entity |
+| Entity | Extension (valid child) | Add child entity |
+| Attribute / label | Anything | No connection border |
+
+The halo appears on hover and turns on for all valid targets while a connection
+is being dragged. Invalid targets do not light up. The node interior remains
+available for selection and dragging.
+
+Each connection has min, max, role, exact min, exact max, and optional
+relationship/entity side selectors (Auto, Right, Bottom, Left, Top). The side
+selectors persist in the YAML. Lines are drawn from the real shape boundary
+(rectangle, diamond, ellipse or circle), so they touch the element. The extension
+parent is fixed; a drag only adds children.
 
 ## History
 
@@ -83,10 +107,25 @@ Each connection has min, max, role, exact min and exact max.
 
 File System Access API is used when available. Other browsers fall back to a file input for open and a download for save.
 
+## Themes and updates
+
+- The toolbar has one **Theme** button.
+- The dialog has three tabs: **App**, **Diagram** and **Custom**.
+- **App** selects one of the bundled application themes.
+- **Diagram** applies a bundled or custom diagram theme to the document.
+- **Custom** imports, exports, saves, removes and edits user diagram themes.
+- App and diagram themes are independent: changing one never changes the other.
+- A newer diagram-theme revision shows a non-blocking update banner.
+- Theme updates are manual; **Keep current** leaves the YAML untouched.
+- Diagram themes also expose the connection-halo colour and width.
+
 ## Canvas
 
 - Pan: middle/right mouse drag, or scroll.
 - Zoom: wheel, or `Ctrl/Cmd` + wheel depending on browser.
+- Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
+  Linux shell disables WebKitGTK's native page zoom and forwards the gesture to
+  the canvas.
 - Fit view: toolbar button and React Flow control.
 - Infinite coordinates: no node bounds.
 - Selection box is enabled on left drag over empty canvas.

@@ -15,7 +15,12 @@ app/
 ├── scripts/
 │   ├── smoke.mjs
 │   ├── smoke-neighbors.mjs
-│   └── smoke-export-selection.mjs
+│   ├── smoke-export-selection.mjs
+│   ├── smoke-inspector.mjs
+│   ├── smoke-theme-tabs.mjs
+│   ├── smoke-pinch-selection.mjs
+│   ├── smoke-halo-connections.mjs
+│   └── release.mjs
 ├── src-tauri/
 │   ├── src/                Rust entrypoint + plugins
 │   ├── capabilities/       native dialog/fs allowlist
@@ -32,7 +37,7 @@ app/
     │   ├── theme.ts          CSS variable mapping, field lists
     │   ├── document.ts       create, IDs, cascade delete, sample
     │   ├── schema.ts         Zod, YAML parse/serialize, validation
-    │   ├── neighbors.ts      direct-neighbour graph
+    │   ├── neighbors.ts      coherent Ctrl/Cmd+drag cluster
     │   └── domain.test.ts    unit tests
     │
     ├── themes/
@@ -62,7 +67,7 @@ app/
         ├── SourceDialog.tsx  CodeMirror YAML
         ├── ThemePanel.tsx
         ├── CommitInput.tsx
-        ├── Handles.tsx       React Flow handles per node kind
+        ├── NodeHalo.tsx      shape-aware connection halo + edge anchors
         ├── nodes/
         │   ├── EntityNodeView.tsx
         │   ├── RelationshipNodeView.tsx
@@ -70,7 +75,8 @@ app/
         │   ├── ExtensionNodeView.tsx
         │   └── LabelNodeView.tsx
         └── edges/
-            └── EerEdge.tsx   line + cardinality glyph + role tag
+            ├── EerEdge.tsx   line + cardinality + extension markers
+            └── EerConnectionLine.tsx
 ```
 
 ## Responsibilities
@@ -88,7 +94,7 @@ app/
 2. Add a Zod schema and include it in `diagramNodeSchema`.
 3. Add creation/update/delete behaviour in the store.
 4. Add a custom node component and register it in `nodeTypes`.
-5. Add handles if it needs connections.
+5. Add a node halo if it needs connections.
 6. Add edge mapping if it participates in links.
 7. Add inspector form.
 8. Add theme tokens if it needs new colours.

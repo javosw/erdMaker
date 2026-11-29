@@ -4,6 +4,7 @@
   "id": "classic-compact",
   "name": "Classic Compact",
   "tokens": {
+    "revision": 1,
     "mode": "light",
     "uiBackground": "#f4f6fa",
     "uiBackgroundTop": "#fbfcff",

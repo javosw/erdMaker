@@ -4,6 +4,7 @@
   "id": "paper-compact",
   "name": "Paper Compact",
   "tokens": {
+    "revision": 1,
     "mode": "light",
     "uiBackground": "#f3ecdc",
     "uiBackgroundTop": "#fbf7ee",

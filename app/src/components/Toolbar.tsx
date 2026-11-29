@@ -53,7 +53,7 @@ export function Toolbar() {
   const fileHandle = useRef<FileHandleLike | null>(null);
 
   useEffect(() => {
-    window.document.title = `${document.meta.title} — ERD Maker Offline`;
+    window.document.title = `${document.meta.title} — ERD Maker`;
   }, [document.meta.title]);
 
   const flushFocusedEditor = () => {
@@ -224,7 +224,6 @@ export function Toolbar() {
       <div className="brand">
         <span className="brand-mark">ER</span>
         <span className="brand-name">ERD Maker</span>
-        <span className="brand-offline">offline</span>
       </div>
 
       <DropdownMenu.Root>
@@ -310,7 +309,12 @@ export function Toolbar() {
         <button type="button" className="toolbar-button" onClick={() => setSourceOpen(true)}>
           <Code2 size={16} /> Source
         </button>
-        <button type="button" className="toolbar-button" onClick={() => setThemeOpen(true)}>
+        <button
+          type="button"
+          className="toolbar-button"
+          title={`Theme — ${document.meta.theme.name}`}
+          onClick={() => setThemeOpen(true)}
+        >
           <Palette size={16} /> Theme
         </button>
         <DropdownMenu.Root>

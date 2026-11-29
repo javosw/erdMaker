@@ -87,7 +87,7 @@ These use `playwright-core` with the system Chromium. Start the dev server first
 
 ```bash
 cd app
-npm run dev -- --host 127.0.0.1 --port 4173
+npm run dev:server
 ```
 
 Then, in another terminal:
@@ -97,6 +97,10 @@ cd app
 npm run smoke
 npm run smoke:neighbors
 npm run smoke:export
+npm run smoke:theme
+npm run smoke:pinch
+npm run smoke:halo
+npm run smoke:inspector
 ```
 
 `CHROMIUM_PATH` can override `/usr/bin/chromium`.
@@ -142,7 +146,14 @@ The legacy app is retained for reference. It is not required to run the rewrite.
 | `npm run typecheck` | TypeScript project references |
 | `npm test` | Vitest |
 | `npm run smoke` | Main browser smoke test |
-| `npm run smoke:neighbors` | Ctrl/Cmd neighbour drag test |
+| `npm run smoke:neighbors` | Coherent Ctrl/Cmd attribute-cluster drag test |
 | `npm run smoke:export` | Selection PNG export test |
+| `npm run smoke:theme` | Single Theme button and App/Diagram/Custom tabs |
+| `npm run smoke:pinch` | Canvas pinch bridge, selection flash guard and box selection |
+| `npm run smoke:halo` | Halo connections, extension children and associative shape |
+| `npm run smoke:inspector` | Popup drag, multiple attributes, diagram theme dialog |
+| `npm run dev:server` | Vite dev server at `127.0.0.1:4173` for fast preview |
+| `npm run release` | Interactive release target selection and packaging |
+| `npm run release:appimage` | Build/package only the AppImage |
 | `npm run desktop:dev` | Tauri desktop dev window |
 | `npm run desktop:build` | Native bundles (deb/rpm/AppImage) |

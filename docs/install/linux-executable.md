@@ -56,18 +56,42 @@ Tauri 2.8.2 is pinned because its GTK 0.18 dependency is compatible with `tauri-
 cd app
 npm ci
 export PATH="$HOME/.cargo/bin:$PATH"
-npm run desktop:build          # .deb + .rpm
-npm run desktop:build:appimage # AppImage (may need the workaround below)
+
+# Interactive target selection (default: AppImage)
+npm run release
+
+# Non-interactive AppImage only
+npm run release:appimage
+
+# Reuse an existing build and only copy/hash artifacts
+npm run release -- --targets appimage --package-only
+
+# Multiple targets
+npm run release -- --targets appimage,deb,rpm
 ```
+
+The release script runs the frontend build, invokes the Tauri bundler for the
+selected targets, applies the AppImage fallback when necessary, copies normalized
+artifact names to `release/linux/` and regenerates `SHA256SUMS`.
 
 Outputs:
 
 ```text
-app/src-tauri/target/release/bundle/
-├── appimage/
-├── deb/
-└── rpm/
+release/linux/
+├── erdmaker-offline_0.1.0_amd64.AppImage
+├── erdmaker-offline_0.1.0_amd64.deb          (when selected)
+├── erdmaker-offline-0.1.0-1.x86_64.rpm      (when selected)
+└── SHA256SUMS
 ```
+
+## Fast preview without packaging
+
+```bash
+cd app
+npm run dev:server
+```
+
+Open `http://127.0.0.1:4173/`. Vite HMR updates the UI without rebuilding Tauri.
 
 ## AppImage workaround
 
@@ -76,8 +100,8 @@ On minimal Linux environments, Tauri’s `linuxdeploy` GTK plugin can fail while
 ```bash
 cd app/src-tauri/target/release/bundle/appimage
 
-chmod -R a+rX "ERD Maker Offline.AppDir"
-chmod a+rx "ERD Maker Offline.AppDir/AppRun"
+chmod -R a+rX "ERD Maker.AppDir"
+chmod a+rx "ERD Maker.AppDir/AppRun"
 
 # Download appimagetool once
 curl -L \
@@ -86,8 +110,8 @@ curl -L \
 chmod +x /tmp/appimagetool
 
 ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
-  "ERD Maker Offline.AppDir" \
-  "ERD Maker Offline_0.1.0_amd64.AppImage"
+  "ERD Maker.AppDir" \
+  "ERD Maker_0.1.0_amd64.AppImage"
 ```
 
 Copy the result to `release/linux/` and regenerate `SHA256SUMS`.
@@ -124,6 +148,23 @@ chmod +x release/linux/erdmaker-offline_0.1.0_amd64.AppImage
 ```
 
 On this machine the AppImage was launched successfully with `--appimage-extract-and-run` when FUSE was unavailable.
+
+## Touchpad pinch zoom
+
+WebKitGTK handles touchpad pinch as a native page zoom. JavaScript
+`preventDefault` cannot stop it, so the Linux shell does two things:
+
+1. removes WebKit's built-in `wk-view-zoom-gesture` handlers;
+2. installs a `GtkGestureZoom` on the webview and forwards the scale and centre
+   point to the React Flow canvas through `window.__erdPinchZoom`.
+
+The frontend also blocks `Ctrl+wheel` page zoom outside the canvas. Browser
+builds therefore zoom only the diagram as well.
+
+The GTK integration is Linux-specific (`src-tauri/src/lib.rs`) and is guarded by
+`#[cfg(target_os = "linux")]`. The rest of the app does not depend on GTK APIs.
+Because the gesture is handled by WebKitGTK internals, re-test pinch after
+upgrading Tauri, wry or WebKitGTK.
 
 ## Tauri file access
 

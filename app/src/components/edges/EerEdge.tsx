@@ -1,5 +1,16 @@
-import { BaseEdge, EdgeLabelRenderer, getStraightPath, type EdgeProps } from "@xyflow/react";
-import type { CardinalityMax, CardinalityMin } from "../../domain/types";
+import {
+  BaseEdge,
+  EdgeLabelRenderer,
+  getStraightPath,
+  useInternalNode,
+  type EdgeProps,
+} from "@xyflow/react";
+import type {
+  CardinalityMax,
+  CardinalityMin,
+  ConnectionSide,
+} from "../../domain/types";
+import { boundaryPoint, getFlowNodeBox } from "../../lib/nodeGeometry";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 
 interface CardinalityGlyphProps {
@@ -35,6 +46,8 @@ interface EerEdgeDataShape {
     role: string;
     exactMin: string;
     exactMax: string;
+    sourceSide?: ConnectionSide;
+    targetSide?: ConnectionSide;
   };
   label?: string;
   dashed?: boolean;
@@ -43,6 +56,8 @@ interface EerEdgeDataShape {
 }
 
 export function EerEdge({
+  source,
+  target,
   sourceX,
   sourceY,
   targetX,
@@ -52,18 +67,42 @@ export function EerEdge({
 }: EdgeProps) {
   const theme = useDiagramTheme();
   const edgeData = data as unknown as EerEdgeDataShape | undefined;
+  const sourceNode = useInternalNode(source);
+  const targetNode = useInternalNode(target);
+  const sourceBox = getFlowNodeBox(sourceNode);
+  const targetBox = getFlowNodeBox(targetNode);
+
+  const sourcePoint =
+    boundaryPoint(
+      sourceBox,
+      targetBox?.center ?? { x: targetX, y: targetY },
+      edgeData?.connection?.sourceSide,
+    ) ?? { x: sourceX, y: sourceY };
+  const targetPoint =
+    boundaryPoint(
+      targetBox,
+      sourceBox?.center ?? { x: sourceX, y: sourceY },
+      edgeData?.connection?.targetSide,
+    ) ?? { x: targetX, y: targetY };
+
   const [path, labelX, labelY] = getStraightPath({
-    sourceX,
-    sourceY,
-    targetX,
-    targetY,
+    sourceX: sourcePoint.x,
+    sourceY: sourcePoint.y,
+    targetX: targetPoint.x,
+    targetY: targetPoint.y,
   });
 
-  const angle = (Math.atan2(targetY - sourceY, targetX - sourceX) * 180) / Math.PI;
+  const angle =
+    (Math.atan2(targetPoint.y - sourcePoint.y, targetPoint.x - sourcePoint.x) * 180) /
+    Math.PI;
   const isRelationship = edgeData?.kind === "relationship";
   const isTotalParent =
     edgeData?.kind === "extension-parent" && edgeData.participation === "total";
   const dashed = edgeData?.kind === "attribute" && edgeData.dashed;
+  const hasExtensionSpline =
+    (edgeData?.kind === "extension-child" &&
+      edgeData.extensionKind === "specialize") ||
+    (edgeData?.kind === "extension-parent" && edgeData.extensionKind === "union");
 
   const stroke = selected ? "var(--erd-edge-selected)" : "var(--erd-edge)";
   const strokeWidth = isTotalParent
@@ -91,12 +130,32 @@ export function EerEdge({
           }}
         />
       )}
+      {hasExtensionSpline && (
+        <EdgeLabelRenderer>
+          <div
+            className="eer-extension-marker"
+            style={{
+              transform: `translate(-50%, -50%) translate(${labelX}px, ${labelY}px) rotate(${angle + 90}deg)`,
+            }}
+          >
+            <svg width={36} height={16} viewBox="-18 -8 36 16" style={{ overflow: "visible" }}>
+              <path
+                d="M -14 -4 Q 0 5 14 -4"
+                fill="none"
+                stroke={stroke}
+                strokeWidth={theme.edgeWidth}
+                strokeLinecap="round"
+              />
+            </svg>
+          </div>
+        </EdgeLabelRenderer>
+      )}
       {isRelationship && edgeData.connection && (
         <EdgeLabelRenderer>
           <div
             className="eer-cardinality"
             style={{
-              transform: `translate(-50%, -50%) translate(${targetX}px, ${targetY}px) rotate(${angle}deg) scale(var(--erd-cardinality-scale))`,
+              transform: `translate(-50%, -50%) translate(${targetPoint.x}px, ${targetPoint.y}px) rotate(${angle}deg) scale(var(--erd-cardinality-scale))`,
             }}
           >
             <CardinalityGlyph

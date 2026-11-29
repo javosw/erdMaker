@@ -11,10 +11,7 @@ import {
   getDiagramTheme,
   uniqueThemeId,
 } from "../themes/registry";
-import {
-  diagramThemeToFile,
-  parseThemeFile,
-} from "../themes/schema";
+import { diagramThemeToFile, parseThemeFile } from "../themes/schema";
 import {
   DIAGRAM_COLOR_FIELDS,
   DIAGRAM_METRIC_FIELDS,
@@ -24,7 +21,7 @@ import type { DiagramTheme } from "../domain/types";
 import { downloadJsonFile, openThemeFile } from "../lib/fileSystem";
 import { CommitInput } from "./CommitInput";
 
-type Tab = "app" | "diagram";
+type Tab = "app" | "diagram" | "custom";
 
 function AppSwatch({ theme }: { theme: (typeof APP_THEMES)[number] }) {
   return (
@@ -62,7 +59,7 @@ export function ThemePanel() {
   const userDiagramThemes = useThemeStore((state) => state.userDiagramThemes);
   const addUserDiagramTheme = useThemeStore((state) => state.addUserDiagramTheme);
   const removeUserDiagramTheme = useThemeStore((state) => state.removeUserDiagramTheme);
-  const [tab, setTab] = useState<Tab>("app");
+  const [tab, setTab] = useState<Tab>("diagram");
 
   const currentTheme = document.meta.theme;
   const allDiagramThemes = [
@@ -128,11 +125,12 @@ export function ThemePanel() {
     showToast(`Saved theme: ${theme.name}`, "success");
   };
 
-  const deleteCurrentTheme = () => {
-    if (!isUserTheme) return;
-    if (!window.confirm(`Remove "${currentTheme.name}" from your theme library?`)) return;
-    removeUserDiagramTheme(currentTheme.id);
-    setTheme(getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID));
+  const removeTheme = (id: string) => {
+    const theme = userDiagramThemes.find((item) => item.id === id);
+    if (!theme) return;
+    if (!window.confirm(`Remove "${theme.name}" from your theme library?`)) return;
+    removeUserDiagramTheme(id);
+    if (currentTheme.id === id) setTheme(getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID));
     showToast("Custom theme removed.", "info");
   };
 
@@ -146,7 +144,7 @@ export function ThemePanel() {
               <Dialog.Title className="dialog-title">Themes</Dialog.Title>
               <Dialog.Description className="dialog-description">
                 App themes style the shell. Diagram themes style the EER notation and travel
-                inside the YAML document. All themes use the compact layout.
+                inside the YAML document. Custom themes stay in your library.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -156,32 +154,53 @@ export function ThemePanel() {
             </Dialog.Close>
           </div>
 
-          <div className="theme-tabs" role="tablist">
+          <div className="theme-tabs" role="tablist" aria-label="Theme categories">
             <button
               type="button"
               role="tab"
+              id="theme-tab-app"
+              aria-controls="theme-panel-app"
               aria-selected={tab === "app"}
               className={`theme-tab ${tab === "app" ? "active" : ""}`}
               onClick={() => setTab("app")}
             >
-              App theme
+              App
             </button>
             <button
               type="button"
               role="tab"
+              id="theme-tab-diagram"
+              aria-controls="theme-panel-diagram"
               aria-selected={tab === "diagram"}
               className={`theme-tab ${tab === "diagram" ? "active" : ""}`}
               onClick={() => setTab("diagram")}
             >
-              Diagram theme
+              Diagram
+            </button>
+            <button
+              type="button"
+              role="tab"
+              id="theme-tab-custom"
+              aria-controls="theme-panel-custom"
+              aria-selected={tab === "custom"}
+              className={`theme-tab ${tab === "custom" ? "active" : ""}`}
+              onClick={() => setTab("custom")}
+            >
+              Custom
             </button>
           </div>
 
           {tab === "app" && (
-            <div className="theme-tab-panel">
+            <div
+              className="theme-tab-panel"
+              id="theme-panel-app"
+              role="tabpanel"
+              aria-labelledby="theme-tab-app"
+            >
               <p className="muted">
                 App themes are bundled with the application. To add one, drop a JSON file in
-                <code> src/themes/app/</code> and rebuild.
+                <code> src/themes/app/</code> and rebuild. Changing an app theme never changes
+                the diagram.
               </p>
               <div className="theme-presets">
                 {APP_THEMES.map((theme) => (
@@ -191,14 +210,6 @@ export function ThemePanel() {
                     className={`theme-preset ${appThemeId === theme.id ? "active" : ""}`}
                     onClick={() => {
                       setAppThemeId(theme.id);
-                      const pairedDiagramTheme = DIAGRAM_THEMES.find(
-                        (diagramTheme) => diagramTheme.id === theme.id,
-                      );
-                      const family = theme.id.replace(/-dark$/, "");
-                      const currentFamily = currentTheme.id.replace(/-dark$/, "");
-                      if (pairedDiagramTheme && currentFamily === family) {
-                        setTheme(cloneTheme(pairedDiagramTheme));
-                      }
                       showToast(`App theme: ${theme.name}`, "success");
                     }}
                   >
@@ -214,24 +225,16 @@ export function ThemePanel() {
           )}
 
           {tab === "diagram" && (
-            <div className="theme-tab-panel">
-              <div className="theme-toolbar">
-                <button type="button" className="button secondary" onClick={() => void importTheme()}>
-                  <Upload size={15} /> Import theme
-                </button>
-                <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
-                  <Download size={15} /> Export current
-                </button>
-                <button type="button" className="button secondary" onClick={saveCurrentTheme}>
-                  <Save size={15} /> Save current
-                </button>
-                {isUserTheme && (
-                  <button type="button" className="button danger" onClick={deleteCurrentTheme}>
-                    <Trash2 size={15} /> Remove
-                  </button>
-                )}
-              </div>
-
+            <div
+              className="theme-tab-panel"
+              id="theme-panel-diagram"
+              role="tabpanel"
+              aria-labelledby="theme-tab-diagram"
+            >
+              <p className="muted">
+                Apply a diagram theme to this document. It never changes node positions, and it
+                never changes the app theme.
+              </p>
               <div className="theme-presets">
                 {allDiagramThemes.map((theme) => (
                   <button
@@ -252,6 +255,73 @@ export function ThemePanel() {
                   </button>
                 ))}
               </div>
+              <p className="muted compact-note">
+                Your imported and saved themes appear here too. Use the Custom tab to import,
+                export, edit or remove them.
+              </p>
+            </div>
+          )}
+
+          {tab === "custom" && (
+            <div
+              className="theme-tab-panel"
+              id="theme-panel-custom"
+              role="tabpanel"
+              aria-labelledby="theme-tab-custom"
+            >
+              <div className="theme-toolbar">
+                <button type="button" className="button secondary" onClick={() => void importTheme()}>
+                  <Upload size={15} /> Import theme
+                </button>
+                <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
+                  <Download size={15} /> Export current
+                </button>
+                <button type="button" className="button secondary" onClick={saveCurrentTheme}>
+                  <Save size={15} /> Save current
+                </button>
+              </div>
+
+              <div className="theme-current">
+                <DiagramSwatch theme={currentTheme} />
+                <div>
+                  <strong>{currentTheme.name}</strong>
+                  <span>
+                    {isUserTheme ? "Custom theme" : "Bundled theme / editable snapshot"}
+                  </span>
+                </div>
+              </div>
+
+              {userDiagramThemes.length > 0 && (
+                <div className="theme-custom-list">
+                  <span className="theme-custom-list-title">My themes</span>
+                  {userDiagramThemes.map((theme) => (
+                    <div
+                      key={theme.id}
+                      className={`theme-custom-row ${
+                        currentTheme.id === theme.id ? "active" : ""
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        className="theme-custom-apply"
+                        onClick={() => applyDiagramTheme(theme)}
+                      >
+                        <DiagramSwatch theme={theme} />
+                        <span>{theme.name}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="icon-button"
+                        title={`Remove ${theme.name}`}
+                        aria-label={`Remove ${theme.name}`}
+                        onClick={() => removeTheme(theme.id)}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
 
               <div className="theme-meta">
                 <label>

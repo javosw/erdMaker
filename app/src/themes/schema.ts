@@ -4,6 +4,7 @@ import type { AppTheme, DiagramTheme } from "../domain/types";
 const color = z.string().min(1);
 
 export const appThemeTokensSchema = z.object({
+  revision: z.number().int().min(1).default(1),
   mode: z.enum(["light", "dark"]),
   uiBackground: color,
   uiBackgroundTop: color,
@@ -31,6 +32,7 @@ export const appThemeTokensSchema = z.object({
 });
 
 export const diagramThemeTokensSchema = z.object({
+  revision: z.number().int().min(1).default(1),
   canvas: color,
   grid: color,
   entityFill: color,
@@ -51,9 +53,11 @@ export const diagramThemeTokensSchema = z.object({
   labelFill: color,
   labelText: color,
   selection: color,
+  connectionHalo: color.default("#0ea5e9"),
   accentLine: color,
   nodeRadius: z.number().min(0).max(2),
   nodeBorderWidth: z.number().min(0.5).max(3),
+  connectionHaloWidth: z.number().min(1).max(6).default(4),
   nodePadding: z.number().min(2).max(8),
   labelRadius: z.number().min(0).max(2),
   labelPadding: z.number().min(2).max(10),

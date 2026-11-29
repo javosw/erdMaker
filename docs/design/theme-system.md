@@ -41,6 +41,7 @@ app/src/themes/
   "id": "aero-compact-dark",
   "name": "Aero Compact Dark",
   "tokens": {
+    "revision": 3,
     "canvas": "#0e1c22",
     "entityFill": "#3b3418",
     "entityFillAlt": "#5c4c1f",
@@ -69,6 +70,7 @@ The schema enforces compact values:
 | App spacing | 2–12 px |
 | Diagram node radius | 0–2 px |
 | Diagram node border | 0.5–3 px |
+| Diagram connection halo | 1–6 px |
 | Diagram node padding | 2–8 px |
 | Diagram label padding | 2–10 px |
 | Diagram edge width | 0.5–3 px |
@@ -91,8 +93,8 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 ## 6. Diagram theme tokens
 
 - Surface: `canvas`, `grid`.
-- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Text`, `selection`, `edge`, `edgeSelected`, `accentLine`.
-- Geometry: `nodeRadius`, `nodeBorderWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
+- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Text`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
+- Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
@@ -113,12 +115,32 @@ The default app and diagram theme is **Aero Compact**:
 
 **Aero Compact Dark** mirrors the same metrics with a dark glass palette.
 
+## 7.1 Theme revisions and updates
+
+Each theme has a `revision` number. The diagram YAML stores the full snapshot, including its revision.
+
+- The app **never** updates a diagram theme automatically, neither when opening a file nor when saving.
+- If the library has a newer revision of the same theme id, the editor shows a non-blocking banner:
+  **“Theme update available”** with **Apply update** and **Keep current**.
+- Applying is explicit and undoable. The diagram then stores the new revision and tokens.
+- If the library theme is removed, the diagram still renders from its embedded snapshot. The banner offers **Save to my themes**.
+- If the embedded tokens differ from the library at the same revision, the banner calls it a customized theme and offers **Save as theme** or **Reset to library**.
+
+The toolbar exposes one **Theme** button. The dialog has three tabs:
+
+- **App** — bundled application themes only.
+- **Diagram** — every available diagram theme, with a `bundled` or `custom` badge.
+- **Custom** — import, export, save, remove and edit user diagram themes.
+
+The dialog opens on the Diagram tab. Selecting an app theme never changes the diagram theme, and selecting a diagram theme never changes the app theme.
+
 ## 8. Importing and exporting diagram themes
 
 - **Export current** downloads `<theme-id>.erd-theme.json`.
 - **Import theme** accepts a `.erd-theme.json` file, validates it, adds it to the user's local theme library and applies it to the current document.
 - **Save current** lets the user name the current diagram theme and store it in their library.
 - **Remove** deletes a user theme from the library. Bundled themes cannot be removed.
+- The **Custom** tab also lists every saved user theme with its own remove button.
 - App theme files are bundled; the user selects them but does not import them.
 
 ## 9. Diagram vs theme file: no conflict

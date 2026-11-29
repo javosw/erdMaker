@@ -1,4 +1,4 @@
-import { useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import {
   Background,
   BackgroundVariant,
@@ -7,6 +7,7 @@ import {
   MiniMap,
   ReactFlow,
   type EdgeTypes,
+  type IsValidConnection,
   type NodeChangeset,
   type NodeTypes,
   type OnConnect,
@@ -16,7 +17,8 @@ import {
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
 import { buildFlowEdges, buildFlowNodes, type EerFlowNode } from "../lib/flowMapping";
-import { getDirectNeighborIds } from "../domain/neighbors";
+import { getCoherentDragIds } from "../domain/neighbors";
+import { canConnectNodes } from "../domain/connections";
 import { staggeredSpawn } from "../lib/spawn";
 import { EntityNodeView } from "./nodes/EntityNodeView";
 import { RelationshipNodeView } from "./nodes/RelationshipNodeView";
@@ -24,6 +26,7 @@ import { AttributeNodeView } from "./nodes/AttributeNodeView";
 import { ExtensionNodeView } from "./nodes/ExtensionNodeView";
 import { LabelNodeView } from "./nodes/LabelNodeView";
 import { EerEdge } from "./edges/EerEdge";
+import { EerConnectionLine } from "./edges/EerConnectionLine";
 import { Inspector } from "./Inspector";
 import { EmptyState } from "./EmptyState";
 
@@ -38,6 +41,15 @@ const nodeTypes: NodeTypes = {
 const edgeTypes: EdgeTypes = {
   eer: EerEdge,
 };
+
+const MIN_ZOOM = 0.05;
+const MAX_ZOOM = 2.5;
+
+declare global {
+  interface Window {
+    __erdPinchZoom?: (factor: number, clientX: number, clientY: number) => void;
+  }
+}
 
 interface DragContext {
   nodeId: string;
@@ -59,13 +71,53 @@ export function Canvas() {
   const beginTransaction = useDiagramStore((state) => state.beginTransaction);
   const endTransaction = useDiagramStore((state) => state.endTransaction);
   const addConnection = useDiagramStore((state) => state.addConnection);
-  const { screenToFlowPosition } = useReactFlow();
+  const addExtensionChild = useDiagramStore((state) => state.addExtensionChild);
+  const {
+    screenToFlowPosition,
+    getViewport,
+    setViewport: setFlowViewport,
+  } = useReactFlow();
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
 
   const nodes = useMemo(() => buildFlowNodes(document, selectedIds), [document, selectedIds]);
   const edges = useMemo(() => buildFlowEdges(document, selectedIds), [document, selectedIds]);
   const dragContext = useRef<DragContext | null>(null);
+
+  // The Linux shell forwards native touchpad pinch gestures through this bridge.
+  // Keeping the zoom here means only the diagram scales, never the application UI.
+  useEffect(() => {
+    const zoomAt = (factor: number, clientX: number, clientY: number) => {
+      if (!Number.isFinite(factor) || factor <= 0) return;
+      const flowElement = window.document.querySelector(".react-flow");
+      if (!(flowElement instanceof HTMLElement)) return;
+      const rect = flowElement.getBoundingClientRect();
+      if (
+        clientX < rect.left ||
+        clientX > rect.right ||
+        clientY < rect.top ||
+        clientY > rect.bottom
+      ) {
+        return;
+      }
+      const current = getViewport();
+      const zoom = Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, current.zoom * factor));
+      if (Math.abs(zoom - current.zoom) < 0.0001) return;
+      const localX = clientX - rect.left;
+      const localY = clientY - rect.top;
+      const flowPoint = screenToFlowPosition({ x: clientX, y: clientY });
+      setFlowViewport({
+        x: localX - flowPoint.x * zoom,
+        y: localY - flowPoint.y * zoom,
+        zoom,
+      });
+    };
+
+    window.__erdPinchZoom = zoomAt;
+    return () => {
+      if (window.__erdPinchZoom === zoomAt) delete window.__erdPinchZoom;
+    };
+  }, [getViewport, screenToFlowPosition, setFlowViewport]);
 
   const onNodesChange = (changes: NodeChangeset<EerFlowNode>) => {
     const selected = new Set(selectedIds);
@@ -83,14 +135,25 @@ export function Canvas() {
     if (selectionChanged) setSelection([...selected]);
   };
 
+  const isValidConnection: IsValidConnection = (connection) => {
+    const source = document.nodes.find((node) => node.id === connection.source);
+    const target = document.nodes.find((node) => node.id === connection.target);
+    return Boolean(source && target && canConnectNodes(source, target));
+  };
+
   const onConnect: OnConnect = (connection) => {
     const source = document.nodes.find((node) => node.id === connection.source);
     const target = document.nodes.find((node) => node.id === connection.target);
-    if (!source || !target) return;
+    if (!source || !target || !canConnectNodes(source, target)) return;
+
     if (source.kind === "relationship" && target.kind === "entity") {
       addConnection(source.id, target.id);
     } else if (source.kind === "entity" && target.kind === "relationship") {
       addConnection(target.id, source.id);
+    } else if (source.kind === "extension" && target.kind === "entity") {
+      addExtensionChild(source.id, target.id);
+    } else if (source.kind === "entity" && target.kind === "extension") {
+      addExtensionChild(target.id, source.id);
     }
   };
 
@@ -103,7 +166,7 @@ export function Canvas() {
     }
 
     const selected = new Set(selectedIds);
-    const neighborIds = getDirectNeighborIds(document, node.id).filter(
+    const neighborIds = getCoherentDragIds(document, node.id).filter(
       (id) => !selected.has(id),
     );
     const neighborStarts = neighborIds
@@ -154,8 +217,8 @@ export function Canvas() {
         nodeTypes={nodeTypes}
         edgeTypes={edgeTypes}
         defaultViewport={viewport}
-        minZoom={0.05}
-        maxZoom={2.5}
+        minZoom={MIN_ZOOM}
+        maxZoom={MAX_ZOOM}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
         onNodeDoubleClick={(_event, node) => openInspector(node.id)}
@@ -176,8 +239,12 @@ export function Canvas() {
         selectionKeyCode={null}
         multiSelectionKeyCode="Shift"
         deleteKeyCode={null}
+        connectOnClick={false}
+        connectionRadius={32}
+        isValidConnection={isValidConnection}
+        connectionLineComponent={EerConnectionLine}
+        elevateNodesOnSelect={false}
         fitView={false}
-        connectionLineStyle={{ stroke: "var(--erd-edge)", strokeWidth: 2 }}
         defaultEdgeOptions={{ type: "eer" }}
       >
         <Background

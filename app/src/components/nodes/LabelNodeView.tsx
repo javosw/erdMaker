@@ -2,15 +2,17 @@ import { NodeResizer, type NodeProps } from "@xyflow/react";
 import type { LabelNode } from "../../domain/types";
 import { useDiagramStore } from "../../store/useDiagramStore";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
+import { useUiStore } from "../../store/useUiStore";
 
 export function LabelNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: LabelNode }).node;
   const theme = useDiagramTheme();
+  const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const updateNode = useDiagramStore((state) => state.updateNode);
 
   return (
     <div
-      className="eer-node eer-label"
+      className={`eer-node eer-label${recentlyAdded ? " is-just-added" : ""}`}
       style={{
         width: node.width,
         height: node.height,

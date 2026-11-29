@@ -2,18 +2,20 @@ import type { NodeProps } from "@xyflow/react";
 import type { AttributeNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
-import { AttributeHandles } from "../Handles";
+import { useUiStore } from "../../store/useUiStore";
+import { NodeHaloHandle } from "../NodeHalo";
 
 export function AttributeNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: AttributeNode }).node;
   const theme = useDiagramTheme();
+  const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.attribute;
   const stroke = selected ? "var(--erd-selection)" : theme.attributeStroke;
   const label = node.flags.composite ? `(${node.name})` : node.name;
   const gradientId = `attribute-gradient-${node.id}`;
 
   return (
-    <div className="eer-node eer-attribute" style={{ width, height }}>
+    <div className={`eer-node eer-attribute${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
@@ -53,7 +55,7 @@ export function AttributeNodeView({ data, selected }: NodeProps) {
       >
         {label}
       </div>
-      <AttributeHandles />
+      <NodeHaloHandle node={node} width={width} height={height} />
     </div>
   );
 }

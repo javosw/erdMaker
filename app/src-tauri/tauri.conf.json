@@ -1,6 +1,6 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
-  "productName": "ERD Maker Offline",
+  "productName": "ERD Maker",
   "version": "0.1.0",
   "identifier": "com.erdmaker.offline",
   "build": {
@@ -12,13 +12,14 @@
   "app": {
     "windows": [
       {
-        "title": "ERD Maker Offline",
+        "title": "ERD Maker",
         "width": 1440,
         "height": 900,
         "minWidth": 960,
         "minHeight": 640,
         "resizable": true,
-        "fullscreen": false
+        "fullscreen": false,
+        "zoomHotkeysEnabled": false
       }
     ],
     "security": {

@@ -15,6 +15,7 @@ import type {
 } from "../domain/types";
 import { DEFAULT_VIEWPORT } from "../domain/types";
 import { normalizeDiagramTheme } from "../domain/theme";
+import { canConnectNodes } from "../domain/connections";
 import {
   ATTRIBUTE_DEFAULT_FLAGS,
   addConnectionToDocument,
@@ -80,8 +81,18 @@ interface DiagramStore {
 
   addEntity: (x: number, y: number) => string;
   addRelationship: (x: number, y: number) => string;
-  addAttribute: (parentId: string, x?: number, y?: number) => string | null;
-  addExtension: (parentId: string, x?: number, y?: number) => string | null;
+  addAttribute: (
+    parentId: string,
+    x?: number,
+    y?: number,
+    selectNew?: boolean,
+  ) => string | null;
+  addExtension: (
+    parentId: string,
+    x?: number,
+    y?: number,
+    selectNew?: boolean,
+  ) => string | null;
   addLabel: (x: number, y: number) => string;
   updateNode: (id: string, patch: NodePatch) => void;
   updateNodeTransient: (id: string, patch: NodePatch) => void;
@@ -89,6 +100,7 @@ interface DiagramStore {
   duplicateNode: (id: string) => void;
 
   addConnection: (relationshipId: string, entityId: string) => void;
+  addExtensionChild: (extensionId: string, entityId: string) => void;
   updateConnection: (
     id: string,
     patch: Partial<Omit<Connection, "id" | "relationshipId" | "entityId">>,
@@ -314,7 +326,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       });
       return id;
     },
-    addAttribute: (parentId, x, y) => {
+    addAttribute: (parentId, x, y, selectNew = true) => {
       const parent = getNode(get().document, parentId);
       if (!parent) return null;
       const attributes = get().document.nodes.filter(
@@ -323,7 +335,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       const angle = -Math.PI / 2 + attributes.length * (Math.PI / 4);
       const spawnX = x ?? parent.x + Math.cos(angle) * 150;
       const spawnY = y ?? parent.y + Math.sin(angle) * 110;
-      return commitAndSelect((draft) => {
+      const newId = commitAndSelect((draft) => {
         const id = nextNodeId("attribute", draft.nodes);
         draft.nodes.push({
           id,
@@ -336,14 +348,16 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         });
         return id;
       });
+      if (!selectNew) set({ selectedIds: [parentId] });
+      return newId;
     },
-    addExtension: (parentId, x, y) => {
+    addExtension: (parentId, x, y, selectNew = true) => {
       const parent = getNode(get().document, parentId);
       if (!parent || parent.kind !== "entity") return null;
-      return commitAndSelect((draft) => {
-        const id = nextNodeId("extension", draft.nodes);
+      const id = commitAndSelect((draft) => {
+        const newId = nextNodeId("extension", draft.nodes);
         draft.nodes.push({
-          id,
+          id: newId,
           kind: "extension",
           parentId,
           extensionKind: "specialize",
@@ -353,8 +367,10 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           x: x ?? parent.x,
           y: y ?? parent.y + 150,
         });
-        return id;
+        return newId;
       });
+      if (!selectNew) set({ selectedIds: [parentId] });
+      return id;
     },
     addLabel: (x, y) => {
       let id = "";
@@ -423,6 +439,17 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
     addConnection: (relationshipId, entityId) => {
       commit((draft) => {
         addConnectionToDocument(draft, relationshipId, entityId);
+      });
+    },
+    addExtensionChild: (extensionId, entityId) => {
+      const source = getNode(get().document, extensionId);
+      const target = getNode(get().document, entityId);
+      if (!source || !target || !canConnectNodes(source, target)) return;
+      commit((draft) => {
+        const extension = getNode(draft, extensionId);
+        if (extension?.kind === "extension" && !extension.childIds.includes(entityId)) {
+          extension.childIds.push(entityId);
+        }
       });
     },
     updateConnection: (id, patch) => {

@@ -29,6 +29,7 @@ meta:
   description: A small EER example
   theme:
     id: aero-compact
+    revision: 2
     # The exporter writes the full diagram-theme token set, including compact
     # geometry. On import, a partial theme is merged with the Aero Compact base.
 
@@ -107,6 +108,7 @@ The first draft grouped entities, relationships and attributes into separate arr
 - Importing a theme into the library does not change existing diagrams.
 - Applying a theme to the current diagram updates `meta.theme` explicitly.
 - A diagram still renders if its theme is not in the user’s library.
+- Theme revisions are compared on open; newer library revisions produce a manual “Apply update” prompt. Saving never updates the theme automatically.
 - Node positions and node dimensions are not changed by themes; only visual tokens change.
 
 ## Exact restoration

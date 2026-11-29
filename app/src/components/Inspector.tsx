@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useReactFlow, useViewport } from "@xyflow/react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
@@ -7,6 +7,7 @@ import type {
   AttributeNode,
   CardinalityMax,
   CardinalityMin,
+  ConnectionSide,
   EntityNode,
   ExtensionNode,
   LabelNode,
@@ -102,6 +103,42 @@ function ConnectionEditor({ connectionId }: { connectionId: string }) {
           onCommit={(value) => updateConnection(connection.id, { role: value })}
         />
       </label>
+      <div className="field-grid two">
+        <label>
+          Relationship side
+          <select
+            value={connection.sourceSide ?? "auto"}
+            onChange={(event) =>
+              updateConnection(connection.id, {
+                sourceSide: event.target.value as ConnectionSide,
+              })
+            }
+          >
+            <option value="auto">Auto</option>
+            <option value="e">Right</option>
+            <option value="s">Bottom</option>
+            <option value="w">Left</option>
+            <option value="n">Top</option>
+          </select>
+        </label>
+        <label>
+          Entity side
+          <select
+            value={connection.targetSide ?? "auto"}
+            onChange={(event) =>
+              updateConnection(connection.id, {
+                targetSide: event.target.value as ConnectionSide,
+              })
+            }
+          >
+            <option value="auto">Auto</option>
+            <option value="e">Right</option>
+            <option value="s">Bottom</option>
+            <option value="w">Left</option>
+            <option value="n">Top</option>
+          </select>
+        </label>
+      </div>
     </div>
   );
 }
@@ -110,6 +147,7 @@ function EntityInspector({ node }: { node: EntityNode }) {
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const addExtension = useDiagramStore((state) => state.addExtension);
+  const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
 
@@ -136,10 +174,24 @@ function EntityInspector({ node }: { node: EntityNode }) {
         </div>
       </fieldset>
       <div className="button-row wrap">
-        <button type="button" className="button secondary" onClick={() => addAttribute(node.id)}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            const id = addAttribute(node.id, undefined, undefined, false);
+            if (id) flashAddedNode(id, "Attribute added", node.id);
+          }}
+        >
           + Attribute
         </button>
-        <button type="button" className="button secondary" onClick={() => addExtension(node.id)}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            const id = addExtension(node.id, undefined, undefined, false);
+            if (id) flashAddedNode(id, "Extension added", node.id);
+          }}
+        >
           + Extension
         </button>
       </div>
@@ -159,6 +211,7 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
   const document = useDiagramStore((state) => state.document);
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
+  const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const addConnection = useDiagramStore((state) => state.addConnection);
   const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
@@ -188,7 +241,14 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
         Identifying relationship
       </label>
       <div className="button-row wrap">
-        <button type="button" className="button secondary" onClick={() => addAttribute(node.id)}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            const id = addAttribute(node.id, undefined, undefined, false);
+            if (id) flashAddedNode(id, "Attribute added", node.id);
+          }}
+        >
           + Attribute
         </button>
       </div>
@@ -240,6 +300,7 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
   const document = useDiagramStore((state) => state.document);
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
+  const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const parent = getNode(document, node.parentId);
@@ -280,7 +341,14 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
         </div>
       </fieldset>
       {node.flags.composite && (
-        <button type="button" className="button secondary" onClick={() => addAttribute(node.id)}>
+        <button
+          type="button"
+          className="button secondary"
+          onClick={() => {
+            const id = addAttribute(node.id, undefined, undefined, false);
+            if (id) flashAddedNode(id, "Child attribute added", node.id);
+          }}
+        >
           + Child attribute
         </button>
       )}
@@ -438,14 +506,31 @@ export function Inspector() {
   const selectedIds = useDiagramStore((state) => state.selectedIds);
   const inspectorNodeId = useUiStore((state) => state.inspectorNodeId);
   const closeInspector = useUiStore((state) => state.closeInspector);
+  const recentNodeId = useUiStore((state) => state.recentNodeId);
+  const recentInspectorId = useUiStore((state) => state.recentInspectorId);
+  const recentAction = useUiStore((state) => state.recentAction);
   const { flowToScreenPosition } = useReactFlow();
   const viewport = useViewport(); // Re-position the popup when the canvas moves or zooms.
+
+  const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
 
   const node =
     inspectorNodeId && selectedIds.includes(inspectorNodeId)
       ? getNode(document, inspectorNodeId)
       : undefined;
-  const position = useMemo(() => {
+
+  useEffect(() => {
+    setDragOffset({ x: 0, y: 0 });
+  }, [node?.id]);
+
+  const basePosition = useMemo(() => {
     if (!node) return { left: 0, top: 0 };
     const size = nodeSize(node);
     const right = flowToScreenPosition({ x: node.x + size.width + 16, y: node.y });
@@ -459,9 +544,45 @@ export function Inspector() {
 
   if (!node) return null;
 
+  const position = {
+    left: Math.max(12, Math.min(basePosition.left + dragOffset.x, window.innerWidth - 376)),
+    top: Math.max(76, Math.min(basePosition.top + dragOffset.y, window.innerHeight - 160)),
+  };
+
   return (
     <div className="inspector-popup" style={position}>
-      <div className="inspector-head">
+      <div
+        className="inspector-head inspector-drag-handle"
+        style={{ touchAction: "none" }}
+        onPointerDown={(event) => {
+          if ((event.target as HTMLElement).closest("button, input, select, textarea")) return;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          dragRef.current = {
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            originX: dragOffset.x,
+            originY: dragOffset.y,
+          };
+        }}
+        onPointerMove={(event) => {
+          const drag = dragRef.current;
+          if (!drag || drag.pointerId !== event.pointerId) return;
+          setDragOffset({
+            x: drag.originX + event.clientX - drag.startX,
+            y: drag.originY + event.clientY - drag.startY,
+          });
+        }}
+        onPointerUp={(event) => {
+          if (dragRef.current?.pointerId === event.pointerId) {
+            dragRef.current = null;
+            event.currentTarget.releasePointerCapture(event.pointerId);
+          }
+        }}
+        onPointerCancel={() => {
+          dragRef.current = null;
+        }}
+      >
         <div>
           <span className="inspector-kicker">{KIND_LABEL[node.kind]}</span>
           <strong>{node.kind === "label" ? "Label" : (node as { name?: string }).name}</strong>
@@ -471,6 +592,11 @@ export function Inspector() {
         </button>
       </div>
       <div className="inspector-body">
+        {recentAction && recentInspectorId === node.id && (
+          <div key={recentNodeId} className="inspector-added" role="status" aria-live="polite">
+            ✓ {recentAction}
+          </div>
+        )}
         {node.kind === "entity" && <EntityInspector node={node} />}
         {node.kind === "relationship" && <RelationshipInspector node={node} />}
         {node.kind === "attribute" && <AttributeInspector node={node} />}

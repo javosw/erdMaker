@@ -7,8 +7,15 @@ import {
   nextNodeId,
 } from "./document";
 import { parseDiagramYaml, serializeDiagramYaml } from "./schema";
-import { getDirectNeighborIds } from "./neighbors";
-import type { AttributeNode, DiagramDocument, EntityNode, ExtensionNode } from "./types";
+import { getCoherentDragIds, getDirectNeighborIds } from "./neighbors";
+import { canConnectNodes } from "./connections";
+import type {
+  AttributeNode,
+  DiagramDocument,
+  EntityNode,
+  ExtensionNode,
+  RelationshipNode,
+} from "./types";
 import { ATTRIBUTE_DEFAULT_FLAGS } from "./document";
 
 describe("YAML document codec", () => {
@@ -86,6 +93,15 @@ describe("YAML document codec", () => {
 
     const parsed = parseDiagramYaml(serializeDiagramYaml(document));
     expect(parsed).toEqual(document);
+  });
+
+  it("preserves manual connection sides", () => {
+    const document = createSampleDocument();
+    document.connections[0].sourceSide = "n";
+    document.connections[0].targetSide = "s";
+    const parsed = parseDiagramYaml(serializeDiagramYaml(document));
+    expect(parsed.connections[0].sourceSide).toBe("n");
+    expect(parsed.connections[0].targetSide).toBe("s");
   });
 
   it("rejects dangling references", () => {
@@ -215,5 +231,99 @@ describe("document operations", () => {
     expect(getDirectNeighborIds(document, "entity-2")).toEqual(
       expect.arrayContaining(["attribute-1"]),
     );
+  });
+});
+
+
+describe("halo connections and coherent dragging", () => {
+  const entity = (id: string): EntityNode => ({
+    id,
+    kind: "entity",
+    name: id,
+    entityKind: "regular",
+    x: 0,
+    y: 0,
+  });
+  const relationship = (id: string): RelationshipNode => ({
+    id,
+    kind: "relationship",
+    name: id,
+    weak: false,
+    x: 100,
+    y: 0,
+  });
+  const attribute = (id: string, parentId: string): AttributeNode => ({
+    id,
+    kind: "attribute",
+    name: id,
+    parentId,
+    flags: { ...ATTRIBUTE_DEFAULT_FLAGS },
+    x: 0,
+    y: 100,
+  });
+
+  it("only the extension child relation is valid", () => {
+    const extension: ExtensionNode = {
+      id: "extension-1",
+      kind: "extension",
+      parentId: "entity-1",
+      extensionKind: "specialize",
+      participation: "partial",
+      cardinality: "disjoint",
+      childIds: ["entity-2"],
+      x: 0,
+      y: 0,
+    };
+    const parent = entity("entity-1");
+    const child = entity("entity-2");
+    const other = entity("entity-3");
+    const rel = relationship("relationship-1");
+
+    expect(canConnectNodes(parent, rel)).toBe(true);
+    expect(canConnectNodes(rel, parent)).toBe(true);
+    expect(canConnectNodes(parent, child)).toBe(false);
+    expect(canConnectNodes(extension, other)).toBe(true);
+    expect(canConnectNodes(other, extension)).toBe(true);
+    expect(canConnectNodes(extension, parent)).toBe(false);
+    expect(canConnectNodes(extension, child)).toBe(false);
+    expect(canConnectNodes(extension, rel)).toBe(false);
+  });
+
+  it("moves only the attribute cluster of an entity or relationship", () => {
+    const document = createEmptyDocument("Coherent drag");
+    document.nodes.push(
+      entity("entity-1"),
+      entity("entity-2"),
+      relationship("relationship-1"),
+      attribute("attribute-1", "entity-1"),
+      attribute("attribute-2", "attribute-1"),
+      attribute("attribute-3", "relationship-1"),
+      {
+        id: "extension-1",
+        kind: "extension",
+        parentId: "entity-1",
+        extensionKind: "specialize",
+        participation: "partial",
+        cardinality: "disjoint",
+        childIds: ["entity-2"],
+        x: 0,
+        y: 0,
+      },
+    );
+
+    expect(getCoherentDragIds(document, "entity-1").sort()).toEqual([
+      "attribute-1",
+      "attribute-2",
+      "entity-1",
+    ]);
+    expect(getCoherentDragIds(document, "relationship-1").sort()).toEqual([
+      "attribute-3",
+      "relationship-1",
+    ]);
+    expect(getCoherentDragIds(document, "attribute-1").sort()).toEqual([
+      "attribute-1",
+      "attribute-2",
+    ]);
+    expect(getCoherentDragIds(document, "extension-1")).toEqual(["extension-1"]);
   });
 });

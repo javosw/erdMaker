@@ -84,6 +84,8 @@ const connectionSchema = z.object({
   role: z.string().default(""),
   exactMin: z.string().default(""),
   exactMax: z.string().default(""),
+  sourceSide: z.enum(["auto", "e", "s", "w", "n"]).optional(),
+  targetSide: z.enum(["auto", "e", "s", "w", "n"]).optional(),
 });
 
 const metaSchema = z.object({
@@ -147,6 +149,7 @@ function canonicalTheme(theme: DiagramTheme): DiagramTheme {
   return {
     id: theme.id,
     name: theme.name,
+    revision: theme.revision,
     canvas: theme.canvas,
     grid: theme.grid,
     entityFill: theme.entityFill,
@@ -167,9 +170,11 @@ function canonicalTheme(theme: DiagramTheme): DiagramTheme {
     labelFill: theme.labelFill,
     labelText: theme.labelText,
     selection: theme.selection,
+    connectionHalo: theme.connectionHalo,
     accentLine: theme.accentLine,
     nodeRadius: theme.nodeRadius,
     nodeBorderWidth: theme.nodeBorderWidth,
+    connectionHaloWidth: theme.connectionHaloWidth,
     nodePadding: theme.nodePadding,
     labelRadius: theme.labelRadius,
     labelPadding: theme.labelPadding,
@@ -253,16 +258,21 @@ export function documentToFile(document: DiagramDocument): DiagramYamlFile {
       theme: canonicalTheme(document.meta.theme),
     },
     nodes: document.nodes.map(canonicalNode),
-    connections: document.connections.map((connection) => ({
-      id: connection.id,
-      relationshipId: connection.relationshipId,
-      entityId: connection.entityId,
-      min: connection.min,
-      max: connection.max,
-      role: connection.role,
-      exactMin: connection.exactMin,
-      exactMax: connection.exactMax,
-    })),
+    connections: document.connections.map((connection) => {
+      const canonical: Connection = {
+        id: connection.id,
+        relationshipId: connection.relationshipId,
+        entityId: connection.entityId,
+        min: connection.min,
+        max: connection.max,
+        role: connection.role,
+        exactMin: connection.exactMin,
+        exactMax: connection.exactMax,
+      };
+      if (connection.sourceSide) canonical.sourceSide = connection.sourceSide;
+      if (connection.targetSide) canonical.targetSide = connection.targetSide;
+      return canonical;
+    }),
   };
 }
 

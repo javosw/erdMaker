@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:server": "vite --host 127.0.0.1 --port 4173",
     "build": "tsc -b && vite build",
     "typecheck": "tsc -b",
     "preview": "vite preview",
@@ -13,10 +14,16 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:neighbors": "node scripts/smoke-neighbors.mjs",
     "smoke:export": "node scripts/smoke-export-selection.mjs",
+    "smoke:theme": "node scripts/smoke-theme-tabs.mjs",
+    "smoke:halo": "node scripts/smoke-halo-connections.mjs",
+    "smoke:pinch": "node scripts/smoke-pinch-selection.mjs",
+    "release": "node scripts/release.mjs",
+    "release:appimage": "node scripts/release.mjs --targets appimage",
     "tauri": "tauri",
     "desktop:dev": "tauri dev",
     "desktop:build": "tauri build",
-    "desktop:build:appimage": "tauri build --bundles appimage"
+    "desktop:build:appimage": "tauri build --bundles appimage",
+    "smoke:inspector": "node scripts/smoke-inspector.mjs"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.3",

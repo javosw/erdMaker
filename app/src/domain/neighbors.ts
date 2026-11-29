@@ -38,3 +38,36 @@ export function expandWithNeighbors(document: DiagramDocument, ids: Iterable<str
   }
   return [...result];
 }
+
+
+/**
+ * Ctrl/Cmd+drag moves the semantic attribute cluster, not the whole EER
+ * neighbourhood. Entities and relationships carry their attributes (including
+ * nested composite attributes); attributes carry their descendants; extensions
+ * and labels move alone.
+ */
+export function getCoherentDragIds(document: DiagramDocument, nodeId: string): string[] {
+  const node = document.nodes.find((item) => item.id === nodeId);
+  if (!node) return [];
+  const result = new Set<string>([nodeId]);
+
+  if (node.kind === "entity" || node.kind === "relationship" || node.kind === "attribute") {
+    const stack = [nodeId];
+    while (stack.length) {
+      const current = stack.pop();
+      if (!current) continue;
+      for (const candidate of document.nodes) {
+        if (
+          candidate.kind === "attribute" &&
+          candidate.parentId === current &&
+          !result.has(candidate.id)
+        ) {
+          result.add(candidate.id);
+          stack.push(candidate.id);
+        }
+      }
+    }
+  }
+
+  return [...result];
+}
