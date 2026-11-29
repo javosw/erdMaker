@@ -35,9 +35,9 @@ try {
     throw new Error("Inspector drag did not move the popup.");
   }
 
-  await page.locator(".inspector-popup button", { hasText: "+ Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
   await page.waitForTimeout(80);
-  await page.locator(".inspector-popup button", { hasText: "+ Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
   await page.waitForTimeout(150);
 
   const attributes = await page.locator(".eer-attribute").count();

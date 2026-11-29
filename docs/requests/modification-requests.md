@@ -42,6 +42,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-16 | One theme button and three tabs | Done | Toolbar shows only **Theme**. The dialog has App, Diagram and Custom tabs. |
 | T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
+| T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
 
 ### Theme update policy
 
@@ -98,7 +99,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-07 | Remove “offline” from the title | Done | Toolbar badge removed; document and Tauri window title use “ERD Maker”. |
 | I-08 | Complex forms in dialogs | Done | Source, theme and confirmation dialogs. |
 | I-09 | Keep popup open when adding child elements | Done | Attributes, child attributes and extensions keep the parent inspector open. |
-| I-10 | Subtle add feedback | Done | New element halo pulse plus a short `✓ Added` chip with `aria-live`. |
+| I-10 | Subtle add feedback | Done | The add button turns accent and swaps `+` for a check for 900 ms; the popup does not reflow. |
 
 ## 6. Persistence, files and code
 

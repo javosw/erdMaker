@@ -48,6 +48,7 @@ Connected entities, relationships, extension parents and extension children are 
 - Moving or zooming the canvas repositions the inspector.
 - The inspector is a popup with a solid theme surface, not a sidebar.
 - Adding attributes or child attributes keeps the parent inspector open, so several can be added in a row.
+- The add button confirms in place: its background becomes the accent colour and its `+` icon becomes a check for 900 ms. The label and popup size do not change.
 
 ## Creation
 
@@ -111,6 +112,8 @@ File System Access API is used when available. Other browsers fall back to a fil
 
 - The toolbar has one **Theme** button.
 - The dialog has three tabs: **App**, **Diagram** and **Custom**.
+- The modal is a two-pane workbench: searchable theme library plus live preview and editor.
+- Theme cards show miniature app or EER previews; the Custom editor groups colours and geometry into collapsible sections.
 - **App** selects one of the bundled application themes.
 - **Diagram** applies a bundled or custom diagram theme to the document.
 - **Custom** imports, exports, saves, removes and edits user diagram themes.

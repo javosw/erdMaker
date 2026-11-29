@@ -38,7 +38,7 @@ try {
   await page.locator(".add-connection-row button", { hasText: "Add" }).click();
   await page.waitForSelector(".connection-card");
 
-  await page.locator(".inspector-popup button", { hasText: "+ Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
   await page.waitForSelector(".eer-attribute");
 
   const entity = page.locator(".eer-entity").first();

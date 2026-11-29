@@ -89,14 +89,31 @@ try {
   // Extension creation must keep the parent inspector open and announce the add.
   await node("entity-1").locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
-  await page.locator(".inspector-popup button", { hasText: "+ Extension" }).click();
+  await page.waitForTimeout(350);
+  const popupBefore = await page.locator(".inspector-popup").boundingBox();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Extension" }).click();
   await page.waitForSelector(".eer-extension");
   await page.waitForTimeout(150);
   if (!(await page.locator(".inspector-popup").isVisible())) {
     throw new Error("Adding an extension closed the inspector.");
   }
-  const chip = await page.locator(".inspector-added").textContent();
-  if (!chip?.includes("Extension added")) throw new Error(`Missing add feedback: ${chip}`);
+  const popupAfter = await page.locator(".inspector-popup").boundingBox();
+  if (
+    !popupBefore ||
+    !popupAfter ||
+    Math.abs(popupBefore.width - popupAfter.width) > 0.5 ||
+    Math.abs(popupBefore.height - popupAfter.height) > 0.5
+  ) {
+    throw new Error("Adding an element changed the inspector size.");
+  }
+  if ((await page.locator(".inspector-added").count()) !== 0) {
+    throw new Error("The old add-feedback pill is still present.");
+  }
+  const confirmedButton = await page.locator(".inspector-popup .add-node-button.is-confirmed").count();
+  if (confirmedButton !== 1) throw new Error("Missing in-place add confirmation.");
+  if ((await page.locator(".inspector-popup .add-node-button.is-confirmed .lucide-check").count()) !== 1) {
+    throw new Error("The add button did not switch to a check icon.");
+  }
   if ((await page.locator(".eer-extension.is-just-added").count()) !== 1) {
     throw new Error("The new extension did not receive the pulse class.");
   }

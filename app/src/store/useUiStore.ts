@@ -8,13 +8,11 @@ interface UiStore {
   themeOpen: boolean;
   inspectorNodeId: string | null;
   recentNodeId: string | null;
-  recentInspectorId: string | null;
-  recentAction: string | null;
   showToast: (message: string, kind?: ToastKind) => void;
   dismissToast: () => void;
   setSourceOpen: (open: boolean) => void;
   setThemeOpen: (open: boolean) => void;
-  flashAddedNode: (nodeId: string, action: string, inspectorId: string) => void;
+  flashAddedNode: (nodeId: string) => void;
   openInspector: (nodeId: string) => void;
   closeInspector: () => void;
 }
@@ -27,24 +25,18 @@ export const useUiStore = create<UiStore>((set) => ({
   themeOpen: false,
   inspectorNodeId: null,
   recentNodeId: null,
-  recentInspectorId: null,
-  recentAction: null,
   showToast: (message, kind = "info") =>
     set({ toast: { id: Date.now(), message, kind } }),
   dismissToast: () => set({ toast: null }),
   setSourceOpen: (sourceOpen) => set({ sourceOpen }),
   setThemeOpen: (themeOpen) => set({ themeOpen }),
-  flashAddedNode: (nodeId, action, inspectorId) => {
-    set({ recentNodeId: nodeId, recentInspectorId: inspectorId, recentAction: action });
+  flashAddedNode: (nodeId) => {
+    set({ recentNodeId: nodeId });
     if (addedTimer !== null) window.clearTimeout(addedTimer);
     addedTimer = window.setTimeout(() => {
-      set((state) =>
-        state.recentNodeId === nodeId
-          ? { recentNodeId: null, recentInspectorId: null, recentAction: null }
-          : state,
-      );
+      set((state) => (state.recentNodeId === nodeId ? { recentNodeId: null } : state));
       addedTimer = null;
-    }, 1400);
+    }, 900);
   },
   openInspector: (inspectorNodeId) => set({ inspectorNodeId }),
   closeInspector: () => set({ inspectorNodeId: null }),

@@ -132,7 +132,13 @@ The toolbar exposes one **Theme** button. The dialog has three tabs:
 - **Diagram** — every available diagram theme, with a `bundled` or `custom` badge.
 - **Custom** — import, export, save, remove and edit user diagram themes.
 
-The dialog opens on the Diagram tab. Selecting an app theme never changes the diagram theme, and selecting a diagram theme never changes the app theme.
+The dialog uses a two-pane workbench: a searchable theme library on the left and
+a live preview plus actions/editor on the right. Theme cards show a real
+miniature EER or app-chrome preview. The diagram editor groups tokens into
+Canvas, Entity, Relationship, Attribute, Extension, Lines/labels/halo and
+Geometry sections. The dialog opens on the Diagram tab. Selecting an app theme
+never changes the diagram theme, and selecting a diagram theme never changes the
+app theme.
 
 ## 8. Importing and exporting diagram themes
 

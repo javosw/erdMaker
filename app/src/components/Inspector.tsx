@@ -14,6 +14,7 @@ import type {
   RelationshipNode,
 } from "../domain/types";
 import { nodeSize } from "../lib/flowMapping";
+import { AddNodeButton } from "./AddNodeButton";
 import { CommitInput, CommitTextarea } from "./CommitInput";
 
 const KIND_LABEL: Record<string, string> = {
@@ -174,26 +175,22 @@ function EntityInspector({ node }: { node: EntityNode }) {
         </div>
       </fieldset>
       <div className="button-row wrap">
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => {
+        <AddNodeButton
+          label="Attribute"
+          onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
-            if (id) flashAddedNode(id, "Attribute added", node.id);
+            if (id) flashAddedNode(id);
+            return id;
           }}
-        >
-          + Attribute
-        </button>
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => {
+        />
+        <AddNodeButton
+          label="Extension"
+          onAdd={() => {
             const id = addExtension(node.id, undefined, undefined, false);
-            if (id) flashAddedNode(id, "Extension added", node.id);
+            if (id) flashAddedNode(id);
+            return id;
           }}
-        >
-          + Extension
-        </button>
+        />
       </div>
       <div className="button-row wrap">
         <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
@@ -241,16 +238,14 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
         Identifying relationship
       </label>
       <div className="button-row wrap">
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => {
+        <AddNodeButton
+          label="Attribute"
+          onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
-            if (id) flashAddedNode(id, "Attribute added", node.id);
+            if (id) flashAddedNode(id);
+            return id;
           }}
-        >
-          + Attribute
-        </button>
+        />
       </div>
       <div className="inspector-section">
         <div className="section-title">Connections</div>
@@ -341,16 +336,14 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
         </div>
       </fieldset>
       {node.flags.composite && (
-        <button
-          type="button"
-          className="button secondary"
-          onClick={() => {
+        <AddNodeButton
+          label="Child attribute"
+          onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
-            if (id) flashAddedNode(id, "Child attribute added", node.id);
+            if (id) flashAddedNode(id);
+            return id;
           }}
-        >
-          + Child attribute
-        </button>
+        />
       )}
       <div className="button-row wrap">
         <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
@@ -506,9 +499,6 @@ export function Inspector() {
   const selectedIds = useDiagramStore((state) => state.selectedIds);
   const inspectorNodeId = useUiStore((state) => state.inspectorNodeId);
   const closeInspector = useUiStore((state) => state.closeInspector);
-  const recentNodeId = useUiStore((state) => state.recentNodeId);
-  const recentInspectorId = useUiStore((state) => state.recentInspectorId);
-  const recentAction = useUiStore((state) => state.recentAction);
   const { flowToScreenPosition } = useReactFlow();
   const viewport = useViewport(); // Re-position the popup when the canvas moves or zooms.
 
@@ -592,11 +582,6 @@ export function Inspector() {
         </button>
       </div>
       <div className="inspector-body">
-        {recentAction && recentInspectorId === node.id && (
-          <div key={recentNodeId} className="inspector-added" role="status" aria-live="polite">
-            ✓ {recentAction}
-          </div>
-        )}
         {node.kind === "entity" && <EntityInspector node={node} />}
         {node.kind === "relationship" && <RelationshipInspector node={node} />}
         {node.kind === "attribute" && <AttributeInspector node={node} />}

@@ -56,6 +56,15 @@ try {
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
+  if ((await page.locator(".theme-preview").count()) !== 1) {
+    throw new Error("The diagram theme preview is missing.");
+  }
+  const search = page.locator(".theme-search input");
+  await search.fill("Mono");
+  if ((await page.locator(".theme-card").count()) !== 1) {
+    throw new Error("Theme search did not filter the diagram library.");
+  }
+  await search.fill("");
   await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   if ((await cssVar("--erd-canvas")) !== "#0e1c22") {
     throw new Error("The diagram theme did not change.");
@@ -65,13 +74,13 @@ try {
   }
 
   await page.getByRole("tab", { name: "Custom", exact: true }).click();
-  await page.waitForSelector("#theme-panel-custom");
-  for (const name of ["Import theme", "Export current", "Save current"]) {
+  await page.waitForSelector(".theme-workbench");
+  for (const name of ["Import", "Export current", "Save current"]) {
     if ((await page.getByRole("button", { name: new RegExp(name) }).count()) === 0) {
       throw new Error(`Missing ${name} in the Custom tab.`);
     }
   }
-  const currentTheme = await page.locator(".theme-current strong").textContent();
+  const currentTheme = await page.locator(".theme-detail-title").textContent();
   if (currentTheme !== "Aero Compact Dark") {
     throw new Error(`Unexpected current theme: ${currentTheme}`);
   }

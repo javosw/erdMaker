@@ -1,6 +1,15 @@
-import { useState } from "react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Download, Save, Trash2, Upload, X } from "lucide-react";
+import {
+  Check,
+  ChevronDown,
+  Download,
+  Save,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useThemeStore } from "../store/useThemeStore";
 import { useUiStore } from "../store/useUiStore";
@@ -8,6 +17,7 @@ import {
   APP_THEMES,
   DEFAULT_DIAGRAM_THEME_ID,
   DIAGRAM_THEMES,
+  getAppTheme,
   getDiagramTheme,
   uniqueThemeId,
 } from "../themes/registry";
@@ -17,34 +27,347 @@ import {
   DIAGRAM_METRIC_FIELDS,
   cloneTheme,
 } from "../domain/theme";
-import type { DiagramTheme } from "../domain/types";
+import type { AppTheme, DiagramTheme } from "../domain/types";
 import { downloadJsonFile, openThemeFile } from "../lib/fileSystem";
 import { CommitInput } from "./CommitInput";
 
 type Tab = "app" | "diagram" | "custom";
 
-function AppSwatch({ theme }: { theme: (typeof APP_THEMES)[number] }) {
+const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = [
+  { label: "Canvas", keys: ["canvas", "grid"] },
+  {
+    label: "Entity",
+    keys: ["entityFill", "entityFillAlt", "entityStroke", "entityText"],
+  },
+  {
+    label: "Relationship",
+    keys: ["relationshipFill", "relationshipFillAlt", "relationshipStroke"],
+  },
+  {
+    label: "Attribute",
+    keys: ["attributeFill", "attributeFillAlt", "attributeStroke"],
+  },
+  {
+    label: "Extension",
+    keys: ["extensionFill", "extensionFillAlt", "extensionStroke"],
+  },
+  {
+    label: "Lines, labels & halo",
+    keys: ["edge", "edgeSelected", "labelFill", "labelText", "selection", "connectionHalo"],
+  },
+];
+
+function DiagramThumb({ theme }: { theme: DiagramTheme }) {
   return (
-    <span
-      className="theme-swatch app-swatch"
-      style={{
-        background: `linear-gradient(135deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
-        borderColor: theme.uiAccent,
-        boxShadow: `inset 0 0 0 2px ${theme.uiPanel}`,
-      }}
-    />
+    <svg className="theme-thumb" viewBox="0 0 82 50" aria-hidden="true">
+      <rect width="82" height="50" fill={theme.canvas} />
+      <rect x="5" y="10" width="28" height="18" rx={theme.nodeRadius} fill={theme.entityFill} stroke={theme.entityStroke} strokeWidth="1.2" />
+      <polygon points="47,5 64,19 47,33 30,19" fill={theme.relationshipFill} stroke={theme.relationshipStroke} strokeWidth="1.2" />
+      <ellipse cx="70" cy="11" rx="10" ry="6" fill={theme.attributeFill} stroke={theme.attributeStroke} strokeWidth="1.2" />
+      <circle cx="70" cy="39" r="6" fill={theme.extensionFill} stroke={theme.extensionStroke} strokeWidth="1.2" />
+      <line x1="33" y1="19" x2="42" y2="19" stroke={theme.edge} strokeWidth="1.2" />
+      <line x1="54" y1="14" x2="62" y2="11" stroke={theme.edge} strokeWidth="1.2" />
+      <line x1="54" y1="25" x2="65" y2="35" stroke={theme.edge} strokeWidth="1.2" />
+    </svg>
   );
 }
 
-function DiagramSwatch({ theme }: { theme: DiagramTheme }) {
+function AppThumb({ theme }: { theme: AppTheme }) {
   return (
     <span
-      className="theme-swatch"
+      className="theme-thumb theme-thumb-app"
       style={{
-        background: `linear-gradient(135deg, ${theme.entityFill} 0 33%, ${theme.relationshipFill} 33% 66%, ${theme.attributeFill} 66% 100%)`,
-        borderColor: theme.entityStroke,
+        background: `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
+        borderColor: theme.uiBorder,
       }}
-    />
+    >
+      <span
+        className="theme-thumb-toolbar"
+        style={{
+          background: `linear-gradient(180deg, ${theme.uiPanelTop}, ${theme.uiPanelBottom})`,
+          borderBottomColor: theme.uiAccentLine,
+        }}
+      >
+        <span style={{ background: theme.uiAccent }} />
+        <span style={{ background: theme.uiMuted }} />
+      </span>
+      <span
+        className="theme-thumb-panel"
+        style={{ background: theme.uiPanel, borderColor: theme.uiBorder }}
+      >
+        <span style={{ background: theme.uiText }} />
+        <span style={{ background: theme.uiMuted }} />
+        <span style={{ background: theme.uiAccent }} />
+      </span>
+    </span>
+  );
+}
+
+function DiagramPreview({ theme }: { theme: DiagramTheme }) {
+  const id = useId().replace(/:/g, "");
+  const gridId = `preview-grid-${id}`;
+  const entityFill = `preview-entity-${id}`;
+  const relationshipFill = `preview-relationship-${id}`;
+  const attributeFill = `preview-attribute-${id}`;
+  const extensionFill = `preview-extension-${id}`;
+
+  return (
+    <div className="theme-preview" style={{ background: theme.canvas }}>
+      <svg viewBox="0 0 420 220" role="img" aria-label={`${theme.name} preview`}>
+        <defs>
+          <pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1" fill={theme.grid} />
+          </pattern>
+          <linearGradient id={entityFill} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={theme.entityFill} />
+            <stop offset="100%" stopColor={theme.entityFillAlt} />
+          </linearGradient>
+          <linearGradient id={relationshipFill} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={theme.relationshipFill} />
+            <stop offset="100%" stopColor={theme.relationshipFillAlt} />
+          </linearGradient>
+          <linearGradient id={attributeFill} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={theme.attributeFill} />
+            <stop offset="100%" stopColor={theme.attributeFillAlt} />
+          </linearGradient>
+          <linearGradient id={extensionFill} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={theme.extensionFill} />
+            <stop offset="100%" stopColor={theme.extensionFillAlt} />
+          </linearGradient>
+        </defs>
+
+        <rect width="420" height="220" fill={`url(#${gridId})`} />
+        <rect
+          x="25"
+          y="65"
+          width="105"
+          height="54"
+          rx={theme.nodeRadius}
+          fill={`url(#${entityFill})`}
+          stroke={theme.entityStroke}
+          strokeWidth={theme.nodeBorderWidth}
+        />
+        <rect
+          x="20"
+          y="60"
+          width="115"
+          height="64"
+          rx={theme.nodeRadius}
+          fill="none"
+          stroke={theme.connectionHalo}
+          strokeWidth={theme.connectionHaloWidth}
+          opacity="0.8"
+        />
+        <text
+          x="77"
+          y="96"
+          textAnchor="middle"
+          fill={theme.entityText}
+          fontFamily={theme.fontFamily}
+          fontSize={theme.fontSize}
+          fontWeight={theme.fontWeight}
+        >
+          Entity
+        </text>
+
+        <polygon
+          points="235,52 290,92 235,132 180,92"
+          fill={`url(#${relationshipFill})`}
+          stroke={theme.relationshipStroke}
+          strokeWidth={theme.nodeBorderWidth}
+          strokeLinejoin="round"
+        />
+        <text
+          x="235"
+          y="96"
+          textAnchor="middle"
+          fill={theme.relationshipStroke}
+          fontFamily={theme.fontFamily}
+          fontSize={theme.fontSize}
+          fontWeight={theme.fontWeight}
+        >
+          Rel
+        </text>
+
+        <ellipse
+          cx="352"
+          cy="72"
+          rx="45"
+          ry="24"
+          fill={`url(#${attributeFill})`}
+          stroke={theme.attributeStroke}
+          strokeWidth={theme.nodeBorderWidth}
+        />
+        <ellipse
+          cx="352"
+          cy="72"
+          rx="49"
+          ry="28"
+          fill="none"
+          stroke={theme.selection}
+          strokeWidth={theme.edgeSelectedWidth}
+        />
+        <text
+          x="352"
+          y="76"
+          textAnchor="middle"
+          fill={theme.attributeStroke}
+          fontFamily={theme.fontFamily}
+          fontSize={theme.fontSize}
+          fontWeight={theme.fontWeight}
+        >
+          Attribute
+        </text>
+
+        <circle
+          cx="350"
+          cy="168"
+          r="23"
+          fill={`url(#${extensionFill})`}
+          stroke={theme.extensionStroke}
+          strokeWidth={theme.nodeBorderWidth}
+        />
+        <text
+          x="350"
+          y="173"
+          textAnchor="middle"
+          fill={theme.extensionStroke}
+          fontFamily={theme.fontFamily}
+          fontSize={theme.fontSize}
+          fontWeight="800"
+        >
+          d
+        </text>
+
+        <line x1="130" y1="92" x2="180" y2="92" stroke={theme.edge} strokeWidth={theme.edgeWidth} />
+        <line x1="290" y1="92" x2="307" y2="85" stroke={theme.edge} strokeWidth={theme.edgeWidth} />
+        <line x1="265" y1="109" x2="327" y2="151" stroke={theme.edge} strokeWidth={theme.edgeWidth} />
+      </svg>
+    </div>
+  );
+}
+
+function AppPreview({ theme }: { theme: AppTheme }) {
+  return (
+    <div
+      className="theme-app-preview"
+      style={{
+        background: `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
+        borderColor: theme.uiBorder,
+      }}
+    >
+      <div
+        className="theme-app-toolbar"
+        style={{
+          background: `linear-gradient(180deg, ${theme.uiPanelTop}, ${theme.uiPanelBottom})`,
+          borderBottomColor: theme.uiAccentLine,
+          color: theme.uiText,
+        }}
+      >
+        <span className="theme-app-brand" style={{ background: theme.uiAccent, color: theme.uiAccentText }}>
+          ER
+        </span>
+        <span className="theme-app-word">ERD Maker</span>
+        <span className="theme-app-nav" style={{ background: theme.uiMuted }} />
+        <span className="theme-app-nav" style={{ background: theme.uiMuted }} />
+        <span className="theme-app-nav theme-app-nav-accent" style={{ background: theme.uiAccent }} />
+      </div>
+      <div className="theme-app-body">
+        <div
+          className="theme-app-panel"
+          style={{ background: theme.uiPanel, borderColor: theme.uiBorder, boxShadow: `0 8px 24px rgb(0 0 0 / ${theme.mode === "dark" ? "0.35" : "0.12"})` }}
+        >
+          <strong style={{ color: theme.uiText }}>Panel title</strong>
+          <span style={{ background: theme.uiMuted }} />
+          <span style={{ background: theme.uiMuted }} />
+          <div className="theme-app-actions">
+            <span style={{ background: theme.uiAccent, color: theme.uiAccentText }}>Primary</span>
+            <span style={{ background: theme.uiPanel, borderColor: theme.uiBorder, color: theme.uiText }}>
+              Secondary
+            </span>
+          </div>
+        </div>
+        <div
+          className="theme-app-card"
+          style={{ background: theme.uiPanel, borderColor: theme.uiAccentLine }}
+        >
+          <strong style={{ color: theme.uiText }}>Menu / popup</strong>
+          <span style={{ background: theme.uiMuted }} />
+          <span style={{ background: theme.uiAccent }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ThemeCard({
+  name,
+  badge,
+  active,
+  thumb,
+  onSelect,
+  onRemove,
+}: {
+  name: string;
+  badge: string;
+  active: boolean;
+  thumb: ReactNode;
+  onSelect: () => void;
+  onRemove?: () => void;
+}) {
+  return (
+    <div className="theme-card-shell">
+      <button
+        type="button"
+        className={`theme-card${active ? " active" : ""}`}
+        onClick={onSelect}
+        aria-pressed={active}
+      >
+        {thumb}
+        <span className="theme-card-copy">
+          <strong>{name}</strong>
+          <small>{badge}</small>
+        </span>
+        {active && <Check size={15} className="theme-card-check" />}
+      </button>
+      {onRemove && (
+        <button
+          type="button"
+          className="icon-button theme-card-remove"
+          title={`Remove ${name}`}
+          aria-label={`Remove ${name}`}
+          onClick={onRemove}
+        >
+          <Trash2 size={14} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function EditorGroup({
+  label,
+  defaultOpen = false,
+  children,
+}: {
+  label: string;
+  defaultOpen?: boolean;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="theme-editor-group">
+      <button
+        type="button"
+        className="theme-editor-toggle"
+        aria-expanded={open}
+        onClick={() => setOpen((value) => !value)}
+      >
+        <span>{label}</span>
+        <ChevronDown size={14} className={open ? "is-open" : ""} />
+      </button>
+      {open && <div className="theme-editor-content">{children}</div>}
+    </section>
   );
 }
 
@@ -60,16 +383,29 @@ export function ThemePanel() {
   const addUserDiagramTheme = useThemeStore((state) => state.addUserDiagramTheme);
   const removeUserDiagramTheme = useThemeStore((state) => state.removeUserDiagramTheme);
   const [tab, setTab] = useState<Tab>("diagram");
+  const [query, setQuery] = useState("");
 
   const currentTheme = document.meta.theme;
-  const allDiagramThemes = [
-    ...DIAGRAM_THEMES,
-    ...userDiagramThemes.filter(
-      (theme) => !DIAGRAM_THEMES.some((builtIn) => builtIn.id === theme.id),
-    ),
-  ];
+  const currentAppTheme = getAppTheme(appThemeId);
+  const allDiagramThemes = useMemo(
+    () => [
+      ...DIAGRAM_THEMES,
+      ...userDiagramThemes.filter(
+        (theme) => !DIAGRAM_THEMES.some((builtIn) => builtIn.id === theme.id),
+      ),
+    ],
+    [userDiagramThemes],
+  );
   const allIds = allDiagramThemes.map((theme) => theme.id);
   const isUserTheme = userDiagramThemes.some((theme) => theme.id === currentTheme.id);
+  const normalizedQuery = query.trim().toLowerCase();
+  const matches = (name: string) =>
+    !normalizedQuery || name.toLowerCase().includes(normalizedQuery);
+
+  const changeTab = (next: Tab) => {
+    setTab(next);
+    setQuery("");
+  };
 
   const updateTheme = (patch: Partial<DiagramTheme>) => {
     setTheme({ ...currentTheme, ...patch });
@@ -77,7 +413,6 @@ export function ThemePanel() {
 
   const applyDiagramTheme = (theme: DiagramTheme) => {
     setTheme(cloneTheme(theme));
-    showToast(`Diagram theme: ${theme.name}`, "success");
   };
 
   const importTheme = async () => {
@@ -134,6 +469,23 @@ export function ThemePanel() {
     showToast("Custom theme removed.", "info");
   };
 
+  const diagramBundled = DIAGRAM_THEMES.filter((theme) => matches(theme.name));
+  const diagramCustom = userDiagramThemes
+    .filter((theme) => !DIAGRAM_THEMES.some((builtIn) => builtIn.id === theme.id))
+    .filter((theme) => matches(theme.name));
+  const appThemes = APP_THEMES.filter((theme) => matches(theme.name));
+  const customThemes = userDiagramThemes.filter((theme) => matches(theme.name));
+
+  const previewTheme = tab === "app" ? currentAppTheme : currentTheme;
+  const detailKicker =
+    tab === "app" ? "Application theme" : tab === "custom" ? "Current document theme" : "Diagram theme";
+  const detailDescription =
+    tab === "app"
+      ? "App themes style the shell: toolbar, panels, menus, dialogs and controls. They never change the diagram."
+      : tab === "diagram"
+        ? "Click a theme to apply it to this document. Node positions never change. Custom themes are edited in the Custom tab."
+        : "Edit the current diagram theme. Changes apply live; save a copy when you want to reuse it.";
+
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Portal>
@@ -143,8 +495,8 @@ export function ThemePanel() {
             <div>
               <Dialog.Title className="dialog-title">Themes</Dialog.Title>
               <Dialog.Description className="dialog-description">
-                App themes style the shell. Diagram themes style the EER notation and travel
-                inside the YAML document. Custom themes stay in your library.
+                App and diagram themes are independent. Diagram themes travel inside the YAML;
+                custom themes stay in your library.
               </Dialog.Description>
             </div>
             <Dialog.Close asChild>
@@ -155,232 +507,266 @@ export function ThemePanel() {
           </div>
 
           <div className="theme-tabs" role="tablist" aria-label="Theme categories">
-            <button
-              type="button"
-              role="tab"
-              id="theme-tab-app"
-              aria-controls="theme-panel-app"
-              aria-selected={tab === "app"}
-              className={`theme-tab ${tab === "app" ? "active" : ""}`}
-              onClick={() => setTab("app")}
-            >
-              App
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="theme-tab-diagram"
-              aria-controls="theme-panel-diagram"
-              aria-selected={tab === "diagram"}
-              className={`theme-tab ${tab === "diagram" ? "active" : ""}`}
-              onClick={() => setTab("diagram")}
-            >
-              Diagram
-            </button>
-            <button
-              type="button"
-              role="tab"
-              id="theme-tab-custom"
-              aria-controls="theme-panel-custom"
-              aria-selected={tab === "custom"}
-              className={`theme-tab ${tab === "custom" ? "active" : ""}`}
-              onClick={() => setTab("custom")}
-            >
-              Custom
-            </button>
+            {(["app", "diagram", "custom"] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                id={`theme-tab-${item}`}
+                aria-controls="theme-workbench"
+                aria-selected={tab === item}
+                className={`theme-tab ${tab === item ? "active" : ""}`}
+                onClick={() => changeTab(item)}
+              >
+                {item === "app" ? "App" : item === "diagram" ? "Diagram" : "Custom"}
+              </button>
+            ))}
           </div>
 
-          {tab === "app" && (
-            <div
-              className="theme-tab-panel"
-              id="theme-panel-app"
-              role="tabpanel"
-              aria-labelledby="theme-tab-app"
-            >
-              <p className="muted">
-                App themes are bundled with the application. To add one, drop a JSON file in
-                <code> src/themes/app/</code> and rebuild. Changing an app theme never changes
-                the diagram.
-              </p>
-              <div className="theme-presets">
-                {APP_THEMES.map((theme) => (
+          <div
+            className="theme-workbench"
+            id="theme-workbench"
+            role="tabpanel"
+            aria-labelledby={`theme-tab-${tab}`}
+          >
+            <aside className="theme-library">
+              <div className="theme-library-toolbar">
+                <label className="theme-search">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    role="searchbox"
+                    value={query}
+                    placeholder="Search themes"
+                    aria-label="Search themes"
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </label>
+                {tab === "custom" && (
                   <button
-                    key={theme.id}
                     type="button"
-                    className={`theme-preset ${appThemeId === theme.id ? "active" : ""}`}
-                    onClick={() => {
-                      setAppThemeId(theme.id);
-                      showToast(`App theme: ${theme.name}`, "success");
-                    }}
+                    className="button secondary theme-import"
+                    onClick={() => void importTheme()}
                   >
-                    <AppSwatch theme={theme} />
-                    <span>
-                      {theme.name}
-                      <small>{theme.mode}</small>
-                    </span>
+                    <Upload size={14} /> Import
                   </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {tab === "diagram" && (
-            <div
-              className="theme-tab-panel"
-              id="theme-panel-diagram"
-              role="tabpanel"
-              aria-labelledby="theme-tab-diagram"
-            >
-              <p className="muted">
-                Apply a diagram theme to this document. It never changes node positions, and it
-                never changes the app theme.
-              </p>
-              <div className="theme-presets">
-                {allDiagramThemes.map((theme) => (
-                  <button
-                    key={theme.id}
-                    type="button"
-                    className={`theme-preset ${currentTheme.id === theme.id ? "active" : ""}`}
-                    onClick={() => applyDiagramTheme(theme)}
-                  >
-                    <DiagramSwatch theme={theme} />
-                    <span>
-                      {theme.name}
-                      <small>
-                        {userDiagramThemes.some((item) => item.id === theme.id)
-                          ? "custom"
-                          : "bundled"}
-                      </small>
-                    </span>
-                  </button>
-                ))}
-              </div>
-              <p className="muted compact-note">
-                Your imported and saved themes appear here too. Use the Custom tab to import,
-                export, edit or remove them.
-              </p>
-            </div>
-          )}
-
-          {tab === "custom" && (
-            <div
-              className="theme-tab-panel"
-              id="theme-panel-custom"
-              role="tabpanel"
-              aria-labelledby="theme-tab-custom"
-            >
-              <div className="theme-toolbar">
-                <button type="button" className="button secondary" onClick={() => void importTheme()}>
-                  <Upload size={15} /> Import theme
-                </button>
-                <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
-                  <Download size={15} /> Export current
-                </button>
-                <button type="button" className="button secondary" onClick={saveCurrentTheme}>
-                  <Save size={15} /> Save current
-                </button>
+                )}
               </div>
 
-              <div className="theme-current">
-                <DiagramSwatch theme={currentTheme} />
+              <div className="theme-library-list">
+                {tab === "app" && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">Bundled app themes</span>
+                    {appThemes.length === 0 && <p className="theme-empty">No themes match.</p>}
+                    {appThemes.map((theme) => (
+                      <ThemeCard
+                        key={theme.id}
+                        name={theme.name}
+                        badge={theme.mode}
+                        active={appThemeId === theme.id}
+                        thumb={<AppThumb theme={theme} />}
+                        onSelect={() => setAppThemeId(theme.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {tab === "diagram" && diagramBundled.length + diagramCustom.length === 0 && (
+                  <p className="theme-empty">No themes match.</p>
+                )}
+
+                {tab === "diagram" && diagramBundled.length > 0 && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">Bundled diagram themes</span>
+                    {diagramBundled.map((theme) => (
+                        <ThemeCard
+                          key={theme.id}
+                          name={theme.name}
+                          badge="bundled"
+                          active={currentTheme.id === theme.id}
+                          thumb={<DiagramThumb theme={theme} />}
+                          onSelect={() => applyDiagramTheme(theme)}
+                        />
+                      ))}
+                  </div>
+                )}
+                {tab === "diagram" && diagramCustom.length > 0 && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">Custom diagram themes</span>
+                    {diagramCustom.map((theme) => (
+                      <ThemeCard
+                        key={theme.id}
+                        name={theme.name}
+                        badge="custom"
+                        active={currentTheme.id === theme.id}
+                        thumb={<DiagramThumb theme={theme} />}
+                        onSelect={() => applyDiagramTheme(theme)}
+                      />
+                    ))}
+                  </div>
+                )}
+
+                {tab === "custom" && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">My themes</span>
+                    {customThemes.length === 0 &&
+                      (normalizedQuery ? (
+                        <p className="theme-empty">No themes match.</p>
+                      ) : (
+                        <div className="theme-empty-card">
+                          <strong>No custom themes yet</strong>
+                          <span>Save the current theme or import a `.erd-theme.json` file.</span>
+                        </div>
+                      ))}
+                    {customThemes.map((theme) => (
+                      <ThemeCard
+                        key={theme.id}
+                        name={theme.name}
+                        badge="custom"
+                        active={currentTheme.id === theme.id}
+                        thumb={<DiagramThumb theme={theme} />}
+                        onSelect={() => applyDiagramTheme(theme)}
+                        onRemove={() => removeTheme(theme.id)}
+                      />
+                    ))}
+                  </div>
+                )}
+              </div>
+            </aside>
+
+            <section className="theme-detail">
+              <div className="theme-detail-head">
                 <div>
-                  <strong>{currentTheme.name}</strong>
-                  <span>
-                    {isUserTheme ? "Custom theme" : "Bundled theme / editable snapshot"}
-                  </span>
+                  <span className="theme-detail-kicker">{detailKicker}</span>
+                  <h3 className="theme-detail-title">{previewTheme.name}</h3>
+                </div>
+                <div className="theme-detail-badges">
+                  <span className="theme-badge">{tab === "app" ? currentAppTheme.mode : `rev ${currentTheme.revision}`}</span>
+                  {tab !== "app" && (
+                    <span className={`theme-badge ${isUserTheme ? "custom" : ""}`}>
+                      {isUserTheme ? "custom" : "bundled"}
+                    </span>
+                  )}
                 </div>
               </div>
+              <p className="theme-detail-description">{detailDescription}</p>
 
-              {userDiagramThemes.length > 0 && (
-                <div className="theme-custom-list">
-                  <span className="theme-custom-list-title">My themes</span>
-                  {userDiagramThemes.map((theme) => (
-                    <div
-                      key={theme.id}
-                      className={`theme-custom-row ${
-                        currentTheme.id === theme.id ? "active" : ""
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        className="theme-custom-apply"
-                        onClick={() => applyDiagramTheme(theme)}
-                      >
-                        <DiagramSwatch theme={theme} />
-                        <span>{theme.name}</span>
-                      </button>
-                      <button
-                        type="button"
-                        className="icon-button"
-                        title={`Remove ${theme.name}`}
-                        aria-label={`Remove ${theme.name}`}
-                        onClick={() => removeTheme(theme.id)}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  ))}
+              {tab === "app" ? (
+                <AppPreview theme={currentAppTheme} />
+              ) : (
+                <DiagramPreview theme={currentTheme} />
+              )}
+
+              {tab === "diagram" && (
+                <div className="theme-detail-actions">
+                  <button
+                    type="button"
+                    className="button secondary"
+                    onClick={() => changeTab("custom")}
+                  >
+                    Edit in Custom
+                  </button>
                 </div>
               )}
 
-              <div className="theme-meta">
-                <label>
-                  Theme name
-                  <CommitInput
-                    value={currentTheme.name}
-                    maxLength={40}
-                    onCommit={(name) => updateTheme({ name })}
-                  />
-                </label>
-                <label>
-                  Font family
-                  <CommitInput
-                    value={currentTheme.fontFamily}
-                    maxLength={120}
-                    onCommit={(fontFamily) => updateTheme({ fontFamily })}
-                  />
-                </label>
-              </div>
+              {tab === "custom" && (
+                <>
+                  <div className="theme-detail-actions">
+                    <button type="button" className="button secondary" onClick={saveCurrentTheme}>
+                      <Save size={15} /> Save current
+                    </button>
+                    <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
+                      <Download size={15} /> Export current
+                    </button>
+                    {isUserTheme && (
+                      <button
+                        type="button"
+                        className="button danger"
+                        onClick={() => removeTheme(currentTheme.id)}
+                      >
+                        <Trash2 size={15} /> Remove
+                      </button>
+                    )}
+                  </div>
 
-              <div className="theme-colors">
-                {DIAGRAM_COLOR_FIELDS.map((field) => (
-                  <label key={field.key} className="color-field">
-                    <input
-                      type="color"
-                      value={currentTheme[field.key] as string}
-                      onChange={(event) => updateTheme({ [field.key]: event.target.value })}
-                    />
-                    <span>{field.label}</span>
-                    <code>{currentTheme[field.key] as string}</code>
-                  </label>
-                ))}
-              </div>
+                  <div className="theme-editor">
+                    <div className="theme-meta">
+                      <label>
+                        Theme name
+                        <CommitInput
+                          value={currentTheme.name}
+                          maxLength={40}
+                          onCommit={(name) => updateTheme({ name })}
+                        />
+                      </label>
+                      <label>
+                        Font family
+                        <CommitInput
+                          value={currentTheme.fontFamily}
+                          maxLength={120}
+                          onCommit={(fontFamily) => updateTheme({ fontFamily })}
+                        />
+                      </label>
+                    </div>
 
-              <div className="theme-metrics">
-                {DIAGRAM_METRIC_FIELDS.map((field) => (
-                  <label key={field.key}>
-                    {field.label}
-                    <input
-                      type="number"
-                      min={field.min}
-                      max={field.max}
-                      step={field.step ?? 1}
-                      value={currentTheme[field.key] as number}
-                      onChange={(event) =>
-                        updateTheme({ [field.key]: Number(event.target.value) })
-                      }
-                    />
-                  </label>
-                ))}
-              </div>
+                    {COLOR_GROUPS.map((group) => (
+                      <EditorGroup
+                        key={group.label}
+                        label={group.label}
+                        defaultOpen={group.label === "Entity" || group.label === "Canvas"}
+                      >
+                        <div className="theme-color-grid">
+                          {group.keys.map((key) => {
+                            const field = DIAGRAM_COLOR_FIELDS.find((item) => item.key === key);
+                            if (!field) return null;
+                            return (
+                              <label key={String(key)} className="color-field">
+                                <input
+                                  type="color"
+                                  value={currentTheme[key] as string}
+                                  onChange={(event) =>
+                                    updateTheme({ [key]: event.target.value })
+                                  }
+                                />
+                                <span>{field.label}</span>
+                                <code>{currentTheme[key] as string}</code>
+                              </label>
+                            );
+                          })}
+                        </div>
+                      </EditorGroup>
+                    ))}
 
-              <p className="muted compact-note">
-                Diagram themes are embedded in the YAML when you save. Importing or applying a
-                theme never changes node positions. The separate theme file is a reusable
-                template; this document keeps its own snapshot.
-              </p>
-            </div>
-          )}
+                    <EditorGroup label="Geometry & typography">
+                      <div className="theme-metrics">
+                        {DIAGRAM_METRIC_FIELDS.map((field) => (
+                          <label key={field.key}>
+                            {field.label}
+                            <input
+                              type="number"
+                              min={field.min}
+                              max={field.max}
+                              step={field.step ?? 1}
+                              value={currentTheme[field.key] as number}
+                              onChange={(event) =>
+                                updateTheme({ [field.key]: Number(event.target.value) })
+                              }
+                            />
+                          </label>
+                        ))}
+                      </div>
+                    </EditorGroup>
+
+                    <p className="muted compact-note">
+                      Diagram themes are embedded in the YAML when you save. Importing or applying
+                      a theme never changes node positions. The separate theme file is a reusable
+                      template; this document keeps its own snapshot.
+                    </p>
+                  </div>
+                </>
+              )}
+            </section>
+          </div>
 
           <div className="dialog-actions">
             <div className="spacer" />

@@ -94,7 +94,9 @@ npm run smoke:inspector
 - the modal opening on Diagram,
 - app theme changes not affecting the diagram theme,
 - diagram theme changes not affecting the app theme,
-- import/export/save controls in the Custom tab.
+- import/export/save controls in the Custom tab,
+- theme search and live preview,
+- the two-pane workbench layout.
 
 `npm run smoke:pinch` covers:
 
@@ -110,7 +112,8 @@ npm run smoke:inspector
 - relationship/entity connection via the halo border,
 - valid target halos during a drag,
 - extension-to-entity child creation,
-- the extension inspector staying open and announcing the add,
+- the extension inspector staying open,
+- the add button confirming in place without adding a pill,
 - the rectangle-plus-diamond associative entity,
 - the halo being hidden while the export class is active.
 

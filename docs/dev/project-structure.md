@@ -68,6 +68,7 @@ app/
         ├── ThemePanel.tsx
         ├── CommitInput.tsx
         ├── NodeHalo.tsx      shape-aware connection halo + edge anchors
+        ├── AddNodeButton.tsx in-place add confirmation
         ├── nodes/
         │   ├── EntityNodeView.tsx
         │   ├── RelationshipNodeView.tsx
