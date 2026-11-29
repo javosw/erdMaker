@@ -12,3 +12,7 @@ client-start.bat
 
 # File cache that improves linting performance
 .eslintcache
+
+# Packaged native artifacts
+release/
+app/src-tauri/target/

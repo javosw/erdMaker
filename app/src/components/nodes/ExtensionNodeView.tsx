@@ -1,0 +1,47 @@
+import type { NodeProps } from "@xyflow/react";
+import type { ExtensionNode } from "../../domain/types";
+import { NODE_SIZE } from "../../lib/flowMapping";
+import { useDiagramTheme } from "../../store/useDiagramTheme";
+import { ExtensionSourceHandles } from "../Handles";
+
+export function ExtensionNodeView({ data, selected }: NodeProps) {
+  const node = (data as unknown as { node: ExtensionNode }).node;
+  const theme = useDiagramTheme();
+  const { width, height } = NODE_SIZE.extension;
+  const stroke = selected ? "var(--erd-selection)" : theme.extensionStroke;
+  const gradientId = `extension-gradient-${node.id}`;
+  const text =
+    node.extensionKind === "union"
+      ? "U"
+      : node.cardinality === "disjoint"
+        ? "d"
+        : "o";
+
+  return (
+    <div className="eer-node eer-extension" style={{ width, height }}>
+      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={theme.extensionFill} />
+            <stop offset="100%" stopColor={theme.extensionFillAlt} />
+          </linearGradient>
+        </defs>
+        <circle
+          cx={width / 2}
+          cy={height / 2}
+          r={width / 2 - 2}
+          fill={`url(#${gradientId})`}
+          stroke={stroke}
+          strokeWidth={theme.nodeBorderWidth}
+        />
+      </svg>
+      <div
+        className="eer-node-title eer-extension-title"
+        style={{ color: theme.extensionStroke }}
+      >
+        {text}
+      </div>
+      <ExtensionSourceHandles />
+    </div>
+  );
+}

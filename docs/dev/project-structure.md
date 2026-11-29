@@ -1,0 +1,96 @@
+# Project Structure
+
+```text
+app/
+├── index.html
+├── package.json
+├── tsconfig.json
+├── tsconfig.app.json
+├── tsconfig.node.json
+├── vite.config.ts
+├── vitest.config.ts
+├── public/
+│   ├── favicon.svg
+│   └── icon.svg
+├── scripts/
+│   ├── smoke.mjs
+│   ├── smoke-neighbors.mjs
+│   └── smoke-export-selection.mjs
+├── src-tauri/
+│   ├── src/                Rust entrypoint + plugins
+│   ├── capabilities/       native dialog/fs allowlist
+│   ├── icons/
+│   ├── tauri.conf.json
+│   └── Cargo.toml
+└── src/
+    ├── main.tsx
+    ├── App.tsx
+    ├── styles.css
+    │
+    ├── domain/
+    │   ├── types.ts          DiagramNode, AppTheme, DiagramTheme
+    │   ├── theme.ts          CSS variable mapping, field lists
+    │   ├── document.ts       create, IDs, cascade delete, sample
+    │   ├── schema.ts         Zod, YAML parse/serialize, validation
+    │   ├── neighbors.ts      direct-neighbour graph
+    │   └── domain.test.ts    unit tests
+    │
+    ├── themes/
+    │   ├── app/              bundled app themes (JSON)
+    │   ├── diagram/          bundled diagram themes (JSON)
+    │   ├── schema.ts         theme file schemas/codecs
+    │   ├── registry.ts       import.meta.glob loading + normalization
+    │   └── themes.test.ts    theme tests
+    │
+    ├── store/
+    │   ├── useDiagramStore.ts  document, selection, viewport, history
+    │   └── useUiStore.ts       toast, dialogs, inspector target
+    │
+    ├── lib/
+    │   ├── flowMapping.ts    domain → React Flow nodes/edges
+    │   ├── fileSystem.ts     open/save/download + File System Access API
+    │   ├── imageExport.ts    PNG, crop, selection-only
+    │   └── spawn.ts          staggered spawn positions
+    │
+    └── components/
+        ├── Canvas.tsx        React Flow host, selection/drag/connect
+        ├── Toolbar.tsx       file, undo/redo, add, export, theme, source
+        ├── Inspector.tsx     floating editor for the selected node
+        ├── EmptyState.tsx
+        ├── StatusBar.tsx
+        ├── Toast.tsx
+        ├── SourceDialog.tsx  CodeMirror YAML
+        ├── ThemePanel.tsx
+        ├── CommitInput.tsx
+        ├── Handles.tsx       React Flow handles per node kind
+        ├── nodes/
+        │   ├── EntityNodeView.tsx
+        │   ├── RelationshipNodeView.tsx
+        │   ├── AttributeNodeView.tsx
+        │   ├── ExtensionNodeView.tsx
+        │   └── LabelNodeView.tsx
+        └── edges/
+            └── EerEdge.tsx   line + cardinality glyph + role tag
+```
+
+## Responsibilities
+
+- `domain/` is framework-independent. It can be tested in Node.
+- `store/` owns the document, history and UI state. It does not import React.
+- `lib/flowMapping.ts` is the only bridge between the domain and React Flow.
+- `components/nodes` and `components/edges` are presentation only. They read the domain node from `data.node`.
+- `lib/fileSystem.ts` is the only place that touches files.
+- `lib/imageExport.ts` is the only place that rasterises the canvas.
+
+## Adding a new node kind
+
+1. Add a variant to `DiagramNode` in `domain/types.ts`.
+2. Add a Zod schema and include it in `diagramNodeSchema`.
+3. Add creation/update/delete behaviour in the store.
+4. Add a custom node component and register it in `nodeTypes`.
+5. Add handles if it needs connections.
+6. Add edge mapping if it participates in links.
+7. Add inspector form.
+8. Add theme tokens if it needs new colours.
+9. Update `docs/design/visual-language.md` and the parity checklist.
+10. Add a round-trip test and a smoke step.

@@ -1,0 +1,76 @@
+# ERD Maker Offline
+
+Offline, local-first EER diagram editor. No backend, no account, no network calls.
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+The production PWA is generated in `dist/`.
+
+## Desktop (Tauri)
+
+```bash
+export PATH="$HOME/.cargo/bin:$PATH"
+npm run desktop:dev
+npm run desktop:build          # deb + rpm
+npm run desktop:build:appimage # AppImage
+```
+
+Linux bundles are generated under `src-tauri/target/release/bundle/` and copied to `../release/linux/`. See `../docs/install/linux-executable.md`.
+
+## Test
+
+```bash
+npm test
+```
+
+Browser smoke tests require the dev server on port 4173:
+
+```bash
+npm run dev -- --host 127.0.0.1 --port 4173
+npm run smoke
+npm run smoke:neighbors
+npm run smoke:export
+```
+
+## Document format
+
+Native documents are `.erd.yaml`. They are lossless, versioned, human-readable and Git-friendly. See `../docs/design/file-format.md`.
+
+## Interaction cheat sheet
+
+- Click: select.
+- Shift+click: multi-select.
+- Drag empty canvas: selection box.
+- Double-click: open the property popup.
+- Ctrl/Cmd+drag: move a node and its direct neighbours.
+- Ctrl/Cmd+Z: undo.
+- Delete/Backspace: delete selection.
+- File menu: New, Open, Save, Save As, Download YAML copy.
+- Export menu: PNG of the whole diagram or only the selection, cropped to used bounds.
+
+## Themes
+
+- App themes and diagram themes are separate.
+- Bundled in `src/themes/app/` and `src/themes/diagram/`.
+- Default: **Aero Compact**; dark variant: **Aero Compact Dark**.
+- Users can import/export diagram themes as `.erd-theme.json`.
+- The diagram YAML embeds its diagram-theme snapshot.
+
+See `../docs/design/theme-system.md` and `../docs/dev/theme-authoring.md`.
+
+## Stack
+
+React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, YAML, CodeMirror 6, Radix, html-to-image, Tauri 2.
+
+All runtime dependencies are open source.

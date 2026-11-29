@@ -1,0 +1,139 @@
+# Theme Authoring
+
+There are two kinds of themes: **app themes** and **diagram themes**.
+
+## App theme
+
+Location: `app/src/themes/app/<id>.json`.
+
+App themes are bundled with the application. A user can select them but cannot import them at runtime.
+
+Required shape:
+
+```json
+{
+  "version": 1,
+  "scope": "app",
+  "id": "my-app-theme",
+  "name": "My App Theme",
+  "tokens": {
+    "mode": "light",
+    "uiBackground": "#e9f8fc",
+    "uiBackgroundTop": "#f4fdff",
+    "uiBackgroundBottom": "#dff3fa",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "rgba(255,255,255,0.94)",
+    "uiPanelBottom": "rgba(235,250,255,0.88)",
+    "uiText": "#10313a",
+    "uiMuted": "#5b7a84",
+    "uiBorder": "#a9dce8",
+    "uiAccent": "#0891b2",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#7dd3e5",
+    "uiRadius": 0,
+    "uiBorderWidth": 1,
+    "uiAccentLineWidth": 1,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 10
+  }
+}
+```
+
+## Diagram theme
+
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. Users can import additional diagram themes at runtime.
+
+```json
+{
+  "version": 1,
+  "scope": "diagram",
+  "id": "my-diagram-theme",
+  "name": "My Diagram Theme",
+  "tokens": {
+    "canvas": "#f7fdff",
+    "grid": "#bfeaf3",
+    "entityFill": "#fff6c9",
+    "entityFillAlt": "#ffd86b",
+    "entityStroke": "#3b351a",
+    "entityText": "#2a250d",
+    "relationshipFill": "#e5fcff",
+    "relationshipFillAlt": "#8fe3f0",
+    "relationshipStroke": "#153d46",
+    "attributeFill": "#ffe9e3",
+    "attributeFillAlt": "#ff9b8e",
+    "attributeStroke": "#5b1f1b",
+    "extensionFill": "#ffffff",
+    "extensionFillAlt": "#e8fbff",
+    "extensionStroke": "#24454c",
+    "edge": "#24454c",
+    "edgeSelected": "#0891b2",
+    "labelFill": "#ffffff",
+    "labelText": "#12323b",
+    "selection": "#d62839",
+    "accentLine": "#7dd3e5",
+    "nodeRadius": 0,
+    "nodeBorderWidth": 1.5,
+    "nodePadding": 4,
+    "labelRadius": 0,
+    "labelPadding": 6,
+    "edgeWidth": 2,
+    "edgeSelectedWidth": 2.5,
+    "cardinalityScale": 1,
+    "fontSize": 12,
+    "fontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "fontWeight": 600
+  }
+}
+```
+
+## Validation
+
+The schema in `src/themes/schema.ts` enforces compact values:
+
+- radii 0–2 px;
+- spacing 2–12 px;
+- node padding 2–8 px;
+- label padding 2–10 px;
+- node border 0.5–3 px;
+- edge width 0.5–3 px;
+- font size 10–16 px.
+
+Invalid files are rejected and listed in the UI error.
+
+## Adding a bundled theme
+
+1. Add the JSON file to `src/themes/app/` or `src/themes/diagram/`.
+2. Run `npm run typecheck` and `npm test`.
+3. Run `npm run dev`.
+4. Open **Theme** and confirm it appears.
+5. Optional: make it the default in `src/themes/registry.ts`.
+
+No registry code is needed because `import.meta.glob` loads all JSON files.
+
+## User-imported diagram theme
+
+1. Open **Theme → Diagram theme**.
+2. Press **Import theme**.
+3. Select a `.erd-theme.json` file.
+4. The theme is validated, added to the local library and applied to the current diagram.
+5. Use **Save current** to name the current token set as a new user theme.
+6. Use **Export current** to obtain a reusable `.erd-theme.json`.
+
+The diagram YAML stores the full theme snapshot. A separate theme file is a template, not a live reference.
+
+## Tests
+
+`src/themes/themes.test.ts` checks:
+
+- all bundled app/diagram themes load;
+- Aero Compact and Aero Compact Dark exist;
+- every bundled theme respects compact metrics;
+- diagram theme file round-trip;
+- invalid themes are rejected;
+- old diagram themes migrate without losing their colours.

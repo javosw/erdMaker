@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "aero-compact-dark",
+  "name": "Aero Compact Dark",
+  "tokens": {
+    "mode": "dark",
+    "uiBackground": "#0c2028",
+    "uiBackgroundTop": "#0c2028",
+    "uiBackgroundBottom": "#07141a",
+    "uiPanel": "#122a32",
+    "uiPanelTop": "rgba(20, 46, 55, 0.95)",
+    "uiPanelBottom": "rgba(10, 28, 34, 0.9)",
+    "uiText": "#dff8ff",
+    "uiMuted": "#8fb5bf",
+    "uiBorder": "#2b6b7a",
+    "uiAccent": "#22d3ee",
+    "uiAccentText": "#04212a",
+    "uiAccentLine": "#1e94a8",
+    "uiRadius": 0,
+    "uiBorderWidth": 1,
+    "uiAccentLineWidth": 1,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 10
+  }
+}

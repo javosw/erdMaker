@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "paper-compact",
+  "name": "Paper Compact",
+  "tokens": {
+    "mode": "light",
+    "uiBackground": "#f3ecdc",
+    "uiBackgroundTop": "#fbf7ee",
+    "uiBackgroundBottom": "#eee4d1",
+    "uiPanel": "#fbf6ea",
+    "uiPanelTop": "#fdfaf2",
+    "uiPanelBottom": "#f4ecdb",
+    "uiText": "#332f28",
+    "uiMuted": "#7d7464",
+    "uiBorder": "#d8cfba",
+    "uiAccent": "#8a5a2b",
+    "uiAccentText": "#fff9ed",
+    "uiAccentLine": "#d6b98f",
+    "uiRadius": 0,
+    "uiBorderWidth": 1,
+    "uiAccentLineWidth": 1,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"IBM Plex Sans\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

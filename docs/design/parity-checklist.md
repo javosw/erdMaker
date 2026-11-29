@@ -1,0 +1,88 @@
+# Visual Parity Checklist
+
+This checklist compares the legacy editor (`src/`) with the offline rewrite (`app/`). “Parity” means the EER notation and the direct-manipulation feel are preserved; some deliberate UX changes are listed separately.
+
+## Notation
+
+| Item | Legacy | Rewrite | Status |
+|---|---|---|---|
+| Entity rectangle | Yes | Yes | ✅ |
+| Weak entity inner rectangle | Yes | Yes | ✅ |
+| Associative entity diamond | Yes | Yes | ✅ |
+| Relationship diamond | Yes | Yes | ✅ |
+| Identifying relationship inner diamond | Yes | Yes | ✅ |
+| Attribute ellipse | Yes | Yes | ✅ |
+| Unique underline | Yes | Yes | ✅ |
+| Multivalued inner ellipse | Yes | Yes | ✅ |
+| Optional dashed connector | Yes | Yes | ✅ |
+| Composite parentheses | Yes | Yes | ✅ |
+| Derived dashed ellipse | Yes | Yes | ✅ |
+| Extension circle | Yes | Yes | ✅ |
+| `d` / `o` / `U` | Yes | Yes | ✅ |
+| Total participation thick line | Yes | Yes | ✅ |
+| Cardinality circle/bar/crow’s foot | Yes | Yes | ✅ |
+| Role/exact tag | Yes | Yes | ✅ |
+| Selection outline | Red stroke | Theme selection token | ✅ |
+| Label box and resize | Yes | Yes (React Flow resizer) | ✅ |
+
+## Interaction
+
+| Item | Legacy | Rewrite | Notes |
+|---|---|---|---|
+| Single selection | Yes | Yes | |
+| Multi-selection | No | Yes | Shift+click and box selection |
+| Drag one element | Yes | Yes | |
+| Move attributes with entity | Yes | No by default | Deliberate: `Ctrl/Cmd+drag` moves neighbours |
+| Move neighbours with modifier | No | Yes | One hop |
+| Double-click inspector popup | No | Yes | Replaces the sidebar |
+| Undo/redo | No | Yes | Drag grouped |
+| Delete key | No | Yes | Ignored while editing text |
+| Keyboard shortcuts | No | Yes | New/Open/Save/Source etc. |
+| Infinite canvas | No | Yes | React Flow |
+| Zoom/pan | No | Yes | |
+| Drag-to-connect | No | Yes | Plus inspector fallback |
+| Inline label editing | No | No | Inspector textarea |
+| Touch support | Partial | React Flow + HTML controls | |
+
+## Persistence
+
+| Item | Legacy | Rewrite |
+|---|---|---|
+| Guest local document | `localStorage` full store | `localStorage` document + viewport, debounced |
+| Cloud save | Yes | Removed |
+| Login/profile | Yes | Removed |
+| Native file | Server `.erdm` token | Local `.erd.yaml` |
+| Code source | No | YAML source panel |
+| Image export | Whole canvas, JPG | Whole or selection, PNG, cropped |
+| Exact restore | Server snapshot | Lossless YAML + theme + node order |
+| Undo history persistence | No | No (session only) |
+
+## Deliberate differences
+
+- Side panel → floating inspector on double-click.
+- Fixed canvas → infinite canvas.
+- Numeric IDs → stable string IDs.
+- Server-owned `.erdm` → local, versioned YAML.
+- One selection → multi-selection and neighbour dragging.
+- No history → undo/redo.
+
+## Manual test script
+
+1. Add an entity; verify rectangle and default name.
+2. Change it to weak; verify inner rectangle.
+3. Change it to associative; verify diamond.
+4. Add a relationship; verify diamond.
+5. Mark it identifying; verify inner diamond.
+6. Add an attribute from the entity; verify ellipse and dashed optional line.
+7. Toggle unique/multivalued/composite/derived; verify each decoration.
+8. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
+9. Add an extension; set specialization/union and total/partial; verify circle text and line width.
+10. Add a label; resize it; verify text and border.
+11. Select several nodes; drag; verify all move and edges follow.
+12. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
+13. Undo; verify positions restore in one step.
+14. Open Source; verify YAML; apply; verify canvas.
+15. Open Theme; switch to Dark; verify CSS variables and canvas.
+16. Export whole PNG; verify cropped image.
+17. Select two nodes; export selection; verify only those nodes.
+18. Reload; verify the last document and viewport restore.

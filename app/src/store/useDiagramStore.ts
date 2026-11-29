@@ -1,0 +1,534 @@
+import { create } from "zustand";
+import { produce } from "immer";
+import type {
+  AttributeFlags,
+  Connection,
+  DiagramDocument,
+  DiagramNode,
+  DiagramTheme,
+  EntityKind,
+  ExtensionCardinality,
+  ExtensionKind,
+  LabelNode,
+  Participation,
+  Viewport,
+} from "../domain/types";
+import { DEFAULT_VIEWPORT } from "../domain/types";
+import { normalizeDiagramTheme } from "../domain/theme";
+import {
+  ATTRIBUTE_DEFAULT_FLAGS,
+  addConnectionToDocument,
+  createEmptyDocument,
+  deleteNodes,
+  getNode,
+  nextConnectionId,
+  nextNodeId,
+  removeConnectionFromDocument,
+  updateConnectionInDocument,
+} from "../domain/document";
+
+const STORAGE_KEY = "erdmaker.offline.workspace.v1";
+const HISTORY_LIMIT = 100;
+
+export interface NodePatch {
+  x?: number;
+  y?: number;
+  name?: string;
+  entityKind?: EntityKind;
+  weak?: boolean;
+  parentId?: string | null;
+  flags?: Partial<AttributeFlags>;
+  extensionKind?: ExtensionKind;
+  participation?: Participation;
+  cardinality?: ExtensionCardinality;
+  childIds?: string[];
+  text?: string;
+  width?: number;
+  height?: number;
+}
+
+interface PersistedWorkspace {
+  document: DiagramDocument;
+  viewport: Viewport;
+  fileName: string;
+}
+
+interface DiagramStore {
+  document: DiagramDocument;
+  selectedIds: string[];
+  viewport: Viewport;
+  fileName: string;
+  fileDirty: boolean;
+  lastSavedAt: number | null;
+  past: DiagramDocument[];
+  future: DiagramDocument[];
+  transactionStart: DiagramDocument | null;
+  transactionDirty: boolean;
+
+  setSelection: (ids: string[]) => void;
+  selectOnly: (id: string | null) => void;
+  toggleSelection: (id: string) => void;
+  clearSelection: () => void;
+  deleteSelected: () => void;
+  setViewport: (viewport: Viewport) => void;
+  setFileName: (fileName: string) => void;
+  markSaved: (fileName?: string) => void;
+
+  beginTransaction: () => void;
+  updateNodePositionTransient: (id: string, x: number, y: number) => void;
+  endTransaction: () => void;
+
+  addEntity: (x: number, y: number) => string;
+  addRelationship: (x: number, y: number) => string;
+  addAttribute: (parentId: string, x?: number, y?: number) => string | null;
+  addExtension: (parentId: string, x?: number, y?: number) => string | null;
+  addLabel: (x: number, y: number) => string;
+  updateNode: (id: string, patch: NodePatch) => void;
+  updateNodeTransient: (id: string, patch: NodePatch) => void;
+  deleteNodes: (ids: string[]) => void;
+  duplicateNode: (id: string) => void;
+
+  addConnection: (relationshipId: string, entityId: string) => void;
+  updateConnection: (
+    id: string,
+    patch: Partial<Omit<Connection, "id" | "relationshipId" | "entityId">>,
+  ) => void;
+  deleteConnection: (id: string) => void;
+
+  setTitle: (title: string) => void;
+  setDescription: (description: string) => void;
+  setTheme: (theme: DiagramTheme) => void;
+  replaceDocument: (document: DiagramDocument) => void;
+  newDocument: (document?: DiagramDocument, fileName?: string, dirty?: boolean) => void;
+  undo: () => void;
+  redo: () => void;
+}
+
+function loadPersistedWorkspace(): PersistedWorkspace | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const serialized = window.localStorage.getItem(STORAGE_KEY);
+    if (!serialized) return null;
+    const parsed = JSON.parse(serialized) as Partial<PersistedWorkspace>;
+    const document = parsed.document;
+    if (
+      !document ||
+      document.version !== 1 ||
+      !Array.isArray(document.nodes) ||
+      !Array.isArray(document.connections) ||
+      !document.meta?.theme
+    ) {
+      return null;
+    }
+    return {
+      document: {
+        ...document,
+        meta: {
+          ...document.meta,
+          theme: normalizeDiagramTheme(document.meta.theme),
+        },
+      },
+      viewport: parsed.viewport ?? DEFAULT_VIEWPORT,
+      fileName: parsed.fileName || "untitled.erd.yaml",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function defaultLabel(x: number, y: number, nodes: DiagramNode[]): LabelNode {
+  return {
+    id: nextNodeId("label", nodes),
+    kind: "label",
+    text: "Label",
+    x,
+    y,
+    width: 160,
+    height: 60,
+  };
+}
+
+const persisted = loadPersistedWorkspace();
+
+export const useDiagramStore = create<DiagramStore>((set, get) => {
+  const commit = (mutator: (draft: DiagramDocument) => void) => {
+    set((state) => {
+      const next = produce(state.document, mutator);
+      return {
+        document: next,
+        past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+        future: [],
+        fileDirty: true,
+      };
+    });
+  };
+
+  const commitAndSelect = (mutator: (draft: DiagramDocument) => string | null) => {
+    let selected: string | null = null;
+    set((state) => {
+      const next = produce(state.document, (draft) => {
+        selected = mutator(draft);
+      });
+      return {
+        document: next,
+        past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+        future: [],
+        selectedIds: selected ? [selected] : state.selectedIds,
+        fileDirty: true,
+      };
+    });
+    return selected;
+  };
+
+  return {
+    document: persisted?.document ?? createEmptyDocument(),
+    selectedIds: [],
+    viewport: persisted?.viewport ?? DEFAULT_VIEWPORT,
+    fileName: persisted?.fileName ?? "untitled.erd.yaml",
+    fileDirty: false,
+    lastSavedAt: null,
+    past: [],
+    future: [],
+    transactionStart: null,
+    transactionDirty: false,
+
+    setSelection: (ids) =>
+      set((state) => {
+        const next = [...new Set(ids)];
+        if (
+          next.length === state.selectedIds.length &&
+          next.every((id, index) => id === state.selectedIds[index])
+        ) {
+          return state;
+        }
+        return { selectedIds: next };
+      }),
+    selectOnly: (id) =>
+      set((state) => {
+        const next = id ? [id] : [];
+        if (
+          next.length === state.selectedIds.length &&
+          next.every((selected, index) => selected === state.selectedIds[index])
+        ) {
+          return state;
+        }
+        return { selectedIds: next };
+      }),
+    toggleSelection: (id) =>
+      set((state) => ({
+        selectedIds: state.selectedIds.includes(id)
+          ? state.selectedIds.filter((selected) => selected !== id)
+          : [...state.selectedIds, id],
+      })),
+    clearSelection: () => set({ selectedIds: [] }),
+    deleteSelected: () => {
+      const { selectedIds } = get();
+      if (!selectedIds.length) return;
+      commit((draft) => deleteNodes(draft, selectedIds));
+      set({ selectedIds: [] });
+    },
+    setViewport: (viewport) => set({ viewport }),
+    setFileName: (fileName) => set({ fileName }),
+    markSaved: (fileName) =>
+      set((state) => ({
+        fileName: fileName ?? state.fileName,
+        fileDirty: false,
+        lastSavedAt: Date.now(),
+      })),
+
+    beginTransaction: () =>
+      set((state) =>
+        state.transactionStart
+          ? state
+          : { transactionStart: state.document, transactionDirty: false },
+      ),
+    updateNodePositionTransient: (id, x, y) =>
+      set((state) => ({
+        document: produce(state.document, (draft) => {
+          const node = getNode(draft, id);
+          if (node) {
+            node.x = x;
+            node.y = y;
+          }
+        }),
+        transactionDirty: true,
+        fileDirty: true,
+      })),
+    endTransaction: () =>
+      set((state) => {
+        if (!state.transactionStart) return state;
+        if (!state.transactionDirty) return { transactionStart: null };
+        return {
+          past: [...state.past, state.transactionStart].slice(-HISTORY_LIMIT),
+          future: [],
+          transactionStart: null,
+          transactionDirty: false,
+        };
+      }),
+
+    addEntity: (x, y) => {
+      let id = "";
+      set((state) => {
+        id = nextNodeId("entity", state.document.nodes);
+        const next = produce(state.document, (draft) => {
+          draft.nodes.push({
+            id,
+            kind: "entity",
+            name: "Entity",
+            entityKind: "regular",
+            x,
+            y,
+          });
+        });
+        return {
+          document: next,
+          past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+          future: [],
+          selectedIds: [id],
+          fileDirty: true,
+        };
+      });
+      return id;
+    },
+    addRelationship: (x, y) => {
+      let id = "";
+      set((state) => {
+        id = nextNodeId("relationship", state.document.nodes);
+        const next = produce(state.document, (draft) => {
+          draft.nodes.push({
+            id,
+            kind: "relationship",
+            name: "Relationship",
+            weak: false,
+            x,
+            y,
+          });
+        });
+        return {
+          document: next,
+          past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+          future: [],
+          selectedIds: [id],
+          fileDirty: true,
+        };
+      });
+      return id;
+    },
+    addAttribute: (parentId, x, y) => {
+      const parent = getNode(get().document, parentId);
+      if (!parent) return null;
+      const attributes = get().document.nodes.filter(
+        (node) => node.kind === "attribute" && node.parentId === parentId,
+      );
+      const angle = -Math.PI / 2 + attributes.length * (Math.PI / 4);
+      const spawnX = x ?? parent.x + Math.cos(angle) * 150;
+      const spawnY = y ?? parent.y + Math.sin(angle) * 110;
+      return commitAndSelect((draft) => {
+        const id = nextNodeId("attribute", draft.nodes);
+        draft.nodes.push({
+          id,
+          kind: "attribute",
+          name: "Attribute",
+          parentId,
+          flags: { ...ATTRIBUTE_DEFAULT_FLAGS },
+          x: spawnX,
+          y: spawnY,
+        });
+        return id;
+      });
+    },
+    addExtension: (parentId, x, y) => {
+      const parent = getNode(get().document, parentId);
+      if (!parent || parent.kind !== "entity") return null;
+      return commitAndSelect((draft) => {
+        const id = nextNodeId("extension", draft.nodes);
+        draft.nodes.push({
+          id,
+          kind: "extension",
+          parentId,
+          extensionKind: "specialize",
+          participation: "partial",
+          cardinality: "disjoint",
+          childIds: [],
+          x: x ?? parent.x,
+          y: y ?? parent.y + 150,
+        });
+        return id;
+      });
+    },
+    addLabel: (x, y) => {
+      let id = "";
+      set((state) => {
+        const label = defaultLabel(x, y, state.document.nodes);
+        id = label.id;
+        const next = produce(state.document, (draft) => {
+          draft.nodes.push(label);
+        });
+        return {
+          document: next,
+          past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+          future: [],
+          selectedIds: [id],
+          fileDirty: true,
+        };
+      });
+      return id;
+    },
+    updateNode: (id, patch) => {
+      commit((draft) => {
+        const node = getNode(draft, id);
+        if (!node) return;
+        Object.assign(node, patch);
+        if (node.kind === "attribute" && patch.flags) {
+          node.flags = { ...node.flags, ...patch.flags };
+        }
+      });
+    },
+    updateNodeTransient: (id, patch) => {
+      set((state) => ({
+        document: produce(state.document, (draft) => {
+          const node = getNode(draft, id);
+          if (!node) return;
+          Object.assign(node, patch);
+          if (node.kind === "attribute" && patch.flags) {
+            node.flags = { ...node.flags, ...patch.flags };
+          }
+        }),
+        transactionDirty: true,
+        fileDirty: true,
+      }));
+    },
+    deleteNodes: (ids) => {
+      if (!ids.length) return;
+      commit((draft) => deleteNodes(draft, ids));
+      set((state) => ({
+        selectedIds: state.selectedIds.filter((id) => !ids.includes(id)),
+      }));
+    },
+    duplicateNode: (id) => {
+      const node = getNode(get().document, id);
+      if (!node) return;
+      commitAndSelect((draft) => {
+        const newId = nextNodeId(node.kind, draft.nodes);
+        const copy = structuredClone(node) as DiagramNode;
+        copy.id = newId;
+        copy.x += 40;
+        copy.y += 40;
+        if (copy.kind === "extension") copy.childIds = [];
+        draft.nodes.push(copy);
+        return newId;
+      });
+    },
+
+    addConnection: (relationshipId, entityId) => {
+      commit((draft) => {
+        addConnectionToDocument(draft, relationshipId, entityId);
+      });
+    },
+    updateConnection: (id, patch) => {
+      commit((draft) => updateConnectionInDocument(draft, id, patch));
+    },
+    deleteConnection: (id) => {
+      commit((draft) => removeConnectionFromDocument(draft, id));
+    },
+
+    setTitle: (title) => commit((draft) => void (draft.meta.title = title)),
+    setDescription: (description) =>
+      commit((draft) => void (draft.meta.description = description)),
+    setTheme: (theme) => commit((draft) => void (draft.meta.theme = { ...theme })),
+    replaceDocument: (document) => {
+      set((state) => ({
+        document,
+        past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+        future: [],
+        selectedIds: state.selectedIds.filter((id) =>
+          document.nodes.some((node) => node.id === id),
+        ),
+        fileDirty: true,
+      }));
+    },
+    newDocument: (document, fileName, dirty = false) => {
+      const next = document ?? createEmptyDocument();
+      set({
+        document: next,
+        selectedIds: [],
+        past: [],
+        future: [],
+        transactionStart: null,
+        transactionDirty: false,
+        fileName: fileName ?? "untitled.erd.yaml",
+        fileDirty: dirty,
+        lastSavedAt: null,
+      });
+    },
+    undo: () =>
+      set((state) => {
+        const previous = state.past[state.past.length - 1];
+        if (!previous) return state;
+        return {
+          document: previous,
+          past: state.past.slice(0, -1),
+          future: [state.document, ...state.future].slice(0, HISTORY_LIMIT),
+          selectedIds: state.selectedIds.filter((id) =>
+            previous.nodes.some((node) => node.id === id),
+          ),
+          fileDirty: true,
+        };
+      }),
+    redo: () =>
+      set((state) => {
+        const next = state.future[0];
+        if (!next) return state;
+        return {
+          document: next,
+          past: [...state.past, state.document].slice(-HISTORY_LIMIT),
+          future: state.future.slice(1),
+          selectedIds: state.selectedIds.filter((id) =>
+            next.nodes.some((node) => node.id === id),
+          ),
+          fileDirty: true,
+        };
+      }),
+  };
+});
+
+if (typeof window !== "undefined") {
+  let saveTimer: ReturnType<typeof setTimeout> | undefined;
+  const persistNow = () => {
+    const workspace: PersistedWorkspace = {
+      document: useDiagramStore.getState().document,
+      viewport: useDiagramStore.getState().viewport,
+      fileName: useDiagramStore.getState().fileName,
+    };
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(workspace));
+    } catch {
+      // Ignore storage quota errors; the explicit file save remains the source of truth.
+    }
+  };
+
+  useDiagramStore.subscribe((state, previous) => {
+    if (
+      state.document === previous.document &&
+      state.viewport === previous.viewport &&
+      state.fileName === previous.fileName
+    ) {
+      return;
+    }
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(persistNow, 250);
+  });
+
+  window.addEventListener("beforeunload", persistNow);
+  window.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") persistNow();
+  });
+}
+
+export function documentHasNode(document: DiagramDocument, id: string): boolean {
+  return document.nodes.some((node) => node.id === id);
+}
+
+export function makeConnectionId(connections: Connection[]): string {
+  return nextConnectionId(connections);
+}

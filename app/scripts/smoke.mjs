@@ -1,0 +1,122 @@
+import { chromium } from "playwright-core";
+
+const executablePath = process.env.CHROMIUM_PATH || "/usr/bin/chromium";
+const baseUrl = process.env.BASE_URL || "http://127.0.0.1:4173/";
+
+const browser = await chromium.launch({
+  executablePath,
+  headless: true,
+  args: ["--no-sandbox", "--disable-gpu"],
+});
+
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const errors = [];
+page.on("pageerror", (error) => errors.push(`pageerror: ${error.message}`));
+page.on("console", (message) => {
+  if (message.type() === "error") errors.push(`console: ${message.text()}`);
+});
+
+try {
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.waitForSelector(".toolbar", { timeout: 10000 });
+
+  const initialTitle = await page.title();
+  if (!initialTitle.includes("ERD Maker Offline")) throw new Error(`Unexpected title: ${initialTitle}`);
+
+  await page.getByRole("button", { name: "+ Entity" }).first().click();
+  await page.waitForSelector(".eer-entity");
+
+  await page.locator(".add-group button", { hasText: "Relationship" }).click();
+  await page.waitForSelector(".eer-relationship");
+
+  await page.locator(".eer-relationship").dblclick();
+  await page.waitForSelector(".inspector-popup");
+  const inspectorTitle = await page.locator(".inspector-head strong").first().textContent();
+  if (inspectorTitle !== "Relationship") throw new Error(`Expected relationship inspector, got ${inspectorTitle}`);
+
+  await page.locator(".add-connection-row select").selectOption({ index: 1 });
+  await page.locator(".add-connection-row button", { hasText: "Add" }).click();
+  await page.waitForSelector(".connection-card");
+
+  await page.locator(".inspector-popup button", { hasText: "+ Attribute" }).click();
+  await page.waitForSelector(".eer-attribute");
+
+  const entity = page.locator(".eer-entity").first();
+  const relationship = page.locator(".eer-relationship").first();
+  await entity.click();
+  await relationship.click({ modifiers: ["Shift"] });
+  const selectedText = await page.locator(".status-selected").textContent();
+  if (!selectedText?.includes("2 selected")) throw new Error(`Multi-select failed: ${selectedText}`);
+
+  const nodeId = await entity.evaluate((element) => element.closest(".react-flow__node")?.getAttribute("data-id"));
+  if (!nodeId) throw new Error("Could not read node id");
+  const beforeTransform = await page
+    .locator(`.react-flow__node[data-id="${nodeId}"]`)
+    .evaluate((element) => element.style.transform);
+
+  const box = await entity.boundingBox();
+  if (!box) throw new Error("No entity bounding box");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 80, box.y + box.height / 2 + 40, { steps: 8 });
+  await page.mouse.up();
+
+  const afterTransform = await page
+    .locator(`.react-flow__node[data-id="${nodeId}"]`)
+    .evaluate((element) => element.style.transform);
+  if (afterTransform === beforeTransform) throw new Error("Drag did not move the node");
+
+  await page.getByTitle("Undo (Ctrl/Cmd+Z)").click();
+  const undoneTransform = await page
+    .locator(`.react-flow__node[data-id="${nodeId}"]`)
+    .evaluate((element) => element.style.transform);
+  if (undoneTransform !== beforeTransform) {
+    throw new Error(`Undo did not restore position: ${beforeTransform} -> ${undoneTransform}`);
+  }
+
+  await page.getByRole("button", { name: "Source" }).click();
+  await page.waitForSelector(".source-dialog .cm-content");
+  const sourceText = await page.locator(".source-dialog .cm-content").innerText();
+  if (!sourceText.includes("version: 1")) throw new Error("Source dialog did not show YAML");
+  await page.getByRole("button", { name: "Apply source" }).click();
+  await page.waitForSelector(".source-dialog", { state: "detached" });
+  await page.waitForSelector(".eer-entity");
+
+  await page.getByRole("button", { name: "Theme" }).click();
+  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  const appBackground = await page.locator(".app").evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--ui-background-top").trim(),
+  );
+  if (appBackground !== "#0c2028") throw new Error(`App theme did not apply: ${appBackground}`);
+  await page.getByRole("tab", { name: "Diagram theme" }).click();
+  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  const canvasColor = await page.locator(".app").evaluate((element) =>
+    getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
+  );
+  if (canvasColor !== "#0e1c22") throw new Error(`Diagram theme did not apply: ${canvasColor}`);
+  await page.locator(".theme-dialog button", { hasText: "Done" }).click();
+
+  const downloadPromise = page.waitForEvent("download", { timeout: 10000 });
+  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("menuitem", { name: /PNG — whole diagram/ }).click();
+  const download = await downloadPromise;
+  if (!download.suggestedFilename().endsWith(".png")) {
+    throw new Error(`Unexpected download: ${download.suggestedFilename()}`);
+  }
+
+  await page.waitForTimeout(500);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForSelector(".eer-entity", { timeout: 10000 });
+  const nodeCount = await page.locator(".react-flow__node").count();
+  if (nodeCount < 3) throw new Error(`Persistence failed; ${nodeCount} nodes after reload`);
+
+  if (errors.length) throw new Error(errors.join("\n"));
+
+  console.log("Smoke test passed:", {
+    nodeCount,
+    download: download.suggestedFilename(),
+    theme: canvasColor,
+  });
+} finally {
+  await browser.close();
+}

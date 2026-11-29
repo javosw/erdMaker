@@ -1,0 +1,215 @@
+import { useMemo, useRef } from "react";
+import {
+  Background,
+  BackgroundVariant,
+  ConnectionMode,
+  Controls,
+  MiniMap,
+  ReactFlow,
+  type EdgeTypes,
+  type NodeChangeset,
+  type NodeTypes,
+  type OnConnect,
+  type OnNodeDrag,
+  useReactFlow,
+} from "@xyflow/react";
+import { useDiagramStore } from "../store/useDiagramStore";
+import { useUiStore } from "../store/useUiStore";
+import { buildFlowEdges, buildFlowNodes, type EerFlowNode } from "../lib/flowMapping";
+import { getDirectNeighborIds } from "../domain/neighbors";
+import { staggeredSpawn } from "../lib/spawn";
+import { EntityNodeView } from "./nodes/EntityNodeView";
+import { RelationshipNodeView } from "./nodes/RelationshipNodeView";
+import { AttributeNodeView } from "./nodes/AttributeNodeView";
+import { ExtensionNodeView } from "./nodes/ExtensionNodeView";
+import { LabelNodeView } from "./nodes/LabelNodeView";
+import { EerEdge } from "./edges/EerEdge";
+import { Inspector } from "./Inspector";
+import { EmptyState } from "./EmptyState";
+
+const nodeTypes: NodeTypes = {
+  entity: EntityNodeView,
+  relationship: RelationshipNodeView,
+  attribute: AttributeNodeView,
+  extension: ExtensionNodeView,
+  label: LabelNodeView,
+};
+
+const edgeTypes: EdgeTypes = {
+  eer: EerEdge,
+};
+
+interface DragContext {
+  nodeId: string;
+  startX: number;
+  startY: number;
+  neighborStarts: Array<{ id: string; x: number; y: number }>;
+}
+
+export function Canvas() {
+  const document = useDiagramStore((state) => state.document);
+  const selectedIds = useDiagramStore((state) => state.selectedIds);
+  const viewport = useDiagramStore((state) => state.viewport);
+  const setSelection = useDiagramStore((state) => state.setSelection);
+  const clearSelection = useDiagramStore((state) => state.clearSelection);
+  const setViewport = useDiagramStore((state) => state.setViewport);
+  const updateNodePositionTransient = useDiagramStore(
+    (state) => state.updateNodePositionTransient,
+  );
+  const beginTransaction = useDiagramStore((state) => state.beginTransaction);
+  const endTransaction = useDiagramStore((state) => state.endTransaction);
+  const addConnection = useDiagramStore((state) => state.addConnection);
+  const { screenToFlowPosition } = useReactFlow();
+  const openInspector = useUiStore((state) => state.openInspector);
+  const closeInspector = useUiStore((state) => state.closeInspector);
+
+  const nodes = useMemo(() => buildFlowNodes(document, selectedIds), [document, selectedIds]);
+  const edges = useMemo(() => buildFlowEdges(document, selectedIds), [document, selectedIds]);
+  const dragContext = useRef<DragContext | null>(null);
+
+  const onNodesChange = (changes: NodeChangeset<EerFlowNode>) => {
+    const selected = new Set(selectedIds);
+    let selectionChanged = false;
+    for (const change of changes) {
+      if (change.type === "position" && change.position) {
+        updateNodePositionTransient(change.id, change.position.x, change.position.y);
+      }
+      if (change.type === "select") {
+        selectionChanged = true;
+        if (change.selected) selected.add(change.id);
+        else selected.delete(change.id);
+      }
+    }
+    if (selectionChanged) setSelection([...selected]);
+  };
+
+  const onConnect: OnConnect = (connection) => {
+    const source = document.nodes.find((node) => node.id === connection.source);
+    const target = document.nodes.find((node) => node.id === connection.target);
+    if (!source || !target) return;
+    if (source.kind === "relationship" && target.kind === "entity") {
+      addConnection(source.id, target.id);
+    } else if (source.kind === "entity" && target.kind === "relationship") {
+      addConnection(target.id, source.id);
+    }
+  };
+
+  const onNodeDragStart: OnNodeDrag<EerFlowNode> = (event, node) => {
+    beginTransaction();
+    const modifier = "ctrlKey" in event ? event.ctrlKey || event.metaKey : false;
+    if (!modifier) {
+      dragContext.current = null;
+      return;
+    }
+
+    const selected = new Set(selectedIds);
+    const neighborIds = getDirectNeighborIds(document, node.id).filter(
+      (id) => !selected.has(id),
+    );
+    const neighborStarts = neighborIds
+      .map((id) => document.nodes.find((item) => item.id === id))
+      .filter((neighbor): neighbor is NonNullable<typeof neighbor> => Boolean(neighbor))
+      .map((neighbor) => ({ id: neighbor.id, x: neighbor.x, y: neighbor.y }));
+
+    dragContext.current = {
+      nodeId: node.id,
+      startX: node.position.x,
+      startY: node.position.y,
+      neighborStarts,
+    };
+  };
+
+  const onNodeDrag: OnNodeDrag<EerFlowNode> = (_event, node) => {
+    const context = dragContext.current;
+    if (!context) return;
+    const dx = node.position.x - context.startX;
+    const dy = node.position.y - context.startY;
+    for (const neighbor of context.neighborStarts) {
+      updateNodePositionTransient(neighbor.id, neighbor.x + dx, neighbor.y + dy);
+    }
+  };
+
+  const onNodeDragStop: OnNodeDrag<EerFlowNode> = () => {
+    dragContext.current = null;
+    endTransaction();
+  };
+
+  const addAtCenter = (kind: "entity" | "relationship" | "label") => {
+    const point = screenToFlowPosition({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    });
+    const api = useDiagramStore.getState();
+    const spawn = staggeredSpawn(point.x, point.y, api.document.nodes.length);
+    if (kind === "entity") api.addEntity(spawn.x, spawn.y);
+    if (kind === "relationship") api.addRelationship(spawn.x, spawn.y);
+    if (kind === "label") api.addLabel(spawn.x, spawn.y);
+  };
+
+  return (
+    <div className="canvas-shell">
+      <ReactFlow
+        nodes={nodes}
+        edges={edges}
+        nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
+        defaultViewport={viewport}
+        minZoom={0.05}
+        maxZoom={2.5}
+        onNodesChange={onNodesChange}
+        onConnect={onConnect}
+        onNodeDoubleClick={(_event, node) => openInspector(node.id)}
+        onNodeDragStart={onNodeDragStart}
+        onNodeDrag={onNodeDrag}
+        onNodeDragStop={onNodeDragStop}
+        onMoveEnd={(_event, nextViewport) => setViewport(nextViewport)}
+        onPaneClick={() => {
+          clearSelection();
+          closeInspector();
+        }}
+        connectionMode={ConnectionMode.Loose}
+        selectionOnDrag
+        panOnDrag={[1, 2]}
+        panOnScroll
+        zoomOnScroll
+        zoomActivationKeyCode={["Meta", "Control"]}
+        selectionKeyCode={null}
+        multiSelectionKeyCode="Shift"
+        deleteKeyCode={null}
+        fitView={false}
+        connectionLineStyle={{ stroke: "var(--erd-edge)", strokeWidth: 2 }}
+        defaultEdgeOptions={{ type: "eer" }}
+      >
+        <Background
+          variant={BackgroundVariant.Dots}
+          gap={22}
+          size={1.4}
+          color="var(--erd-grid)"
+        />
+        <Controls showInteractive={false} />
+        <MiniMap
+          pannable
+          zoomable
+          nodeStrokeWidth={2}
+          maskColor="var(--ui-background)"
+          nodeColor={(node) => {
+            const kind = (node.data as { node?: { kind?: string } } | undefined)?.node?.kind;
+            if (kind === "entity") return "var(--erd-entity-fill)";
+            if (kind === "relationship") return "var(--erd-relationship-fill)";
+            if (kind === "attribute") return "var(--erd-attribute-fill)";
+            if (kind === "extension") return "var(--erd-extension-fill)";
+            return "var(--erd-label-fill)";
+          }}
+        />
+      </ReactFlow>
+      {document.nodes.length === 0 && (
+        <EmptyState
+          onAddEntity={() => addAtCenter("entity")}
+          onAddRelationship={() => addAtCenter("relationship")}
+          onAddLabel={() => addAtCenter("label")}
+        />
+      )}
+      <Inspector />
+    </div>
+  );
+}

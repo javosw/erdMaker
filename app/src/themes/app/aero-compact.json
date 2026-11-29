@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "aero-compact",
+  "name": "Aero Compact",
+  "tokens": {
+    "mode": "light",
+    "uiBackground": "#e9f8fc",
+    "uiBackgroundTop": "#f4fdff",
+    "uiBackgroundBottom": "#dff3fa",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "rgba(255, 255, 255, 0.94)",
+    "uiPanelBottom": "rgba(235, 250, 255, 0.88)",
+    "uiText": "#10313a",
+    "uiMuted": "#5b7a84",
+    "uiBorder": "#a9dce8",
+    "uiAccent": "#0891b2",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#7dd3e5",
+    "uiRadius": 0,
+    "uiBorderWidth": 1,
+    "uiAccentLineWidth": 1,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 10
+  }
+}
