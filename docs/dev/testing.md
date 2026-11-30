@@ -20,9 +20,10 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, High Contrast Colorful (app), High Contrast Reserved (app and diagram), Classic Compact, Black & White and Grayscale.
+- Aero Compact/Aero Compact Dark, Joy (app), Office (app and diagram), Classic Compact, Black & White and Grayscale.
+- Office light is the default app and diagram theme.
 - The Black & White pair uses only `#000000` and `#ffffff`.
-- Grayscale uses neutral grays and grain.
+- Grayscale uses neutral grays, grain and solid fills with no gradient.
 - Every app theme keeps the minimap viewport border at 3:1 contrast.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
@@ -117,17 +118,19 @@ npm run smoke:inspector-bottom
 - label border and label resize corner fields in the Custom editor,
 - canvas/node texture selectors and the canvas texture CSS variable,
 - theme search and live preview,
-- the two-pane workbench layout,
+- the Custom tab's two-pane workbench layout,
 - a canvas colour edit repainting the real React Flow surface,
 - switching from a dark/custom canvas back to Classic repainting the canvas,
-- High Contrast Colorful (app) and High Contrast Reserved (app/diagram) applying independently in their scopes.
+- Joy (app) and Office (app/diagram) applying independently in their scopes,
+- the App and Diagram tabs rendering card galleries with use-case descriptions,
+- ten app theme cards and eight diagram theme cards.
 
 `npm run smoke:theme-matrix` covers:
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - app and diagram scopes remaining independent for every pair,
-- the ten app themes and eight diagram themes left after the library trim.
+- the ten app themes and eight diagram themes, including the Office default pair.
 
 `npm run smoke:minimap` covers:
 
@@ -151,11 +154,11 @@ npm run smoke:inspector-bottom
 
 `npm run smoke:dark-canvas` runs Chromium with `colorScheme: "dark"` and covers:
 
-- Classic starting on a white `.react-flow__background` SVG,
+- Office starting on a white `.react-flow__background` SVG,
 - a dark diagram theme painting its own canvas,
 - app theme changes not altering the diagram canvas,
 - returning to Classic restoring white,
-- the light high-contrast canvas token.
+- the light Grayscale canvas token.
 
 This test exists because the default light colour scheme hid the React Flow
 `light-dark()` background overlay. See
@@ -163,7 +166,7 @@ This test exists because the default light colour scheme hid the React Flow
 
 `npm run smoke:default-theme` covers:
 
-- a fresh install starting on High Contrast Reserved,
+- a fresh install starting on Office Light,
 - migration of a version-0 theme store from an older app theme.
 
 `npm run smoke:extension-placement` covers:
@@ -178,7 +181,8 @@ This test exists because the default light colour scheme hid the React Flow
 - undo after a resize,
 - vertical overflow with wrapped text,
 - horizontal overflow when wrapping is disabled,
-- wheel scrolling inside the label without panning the canvas.
+- wheel scrolling inside the label without panning the canvas,
+- the resize wedge shrinking with the label and staying inside it after zoom out.
 
 `npm run smoke:pinch` covers:
 

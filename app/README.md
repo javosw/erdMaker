@@ -67,9 +67,10 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 
 - App themes and diagram themes are separate.
 - Bundled in `src/themes/app/` and `src/themes/diagram/`.
-- App default: **High Contrast Reserved** (light); diagram default: **Classic Compact** (**Classic Compact Dark** available).
-- High contrast: **High Contrast Colorful** is app-only; **High Contrast Reserved** is available for app and diagram themes.
-- Monochrome and grayscale light/dark families: **Black & White** and **Grayscale**, available for both app and diagram themes.
+- App and diagram default: **Office** (light); **Office Dark** is the dark variant.
+- **Joy** is an app-only light/dark pair.
+- Monochrome and grayscale light/dark families: **Black & White** and **Grayscale**, available for both app and diagram themes. Grayscale uses solid node fills without gradients.
+- App and diagram themes are presented as cards with a "when is this useful?" description.
 - Diagram grain textures are token-driven and survive PNG export. The `paper` texture kind remains available for user themes.
 - The minimap inherits the app theme frame and has themeable background, mask and viewport-border colours.
 - Users can import/export diagram themes as `.erd-theme.json`.

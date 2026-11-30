@@ -21,10 +21,10 @@ const APP_THEMES = [
   ["Black & White Dark", "#000000"],
   ["Grayscale", "#ffffff"],
   ["Grayscale Dark", "#27272a"],
-  ["High Contrast Colorful", "#ffffff"],
-  ["High Contrast Colorful Dark", "#121a2e"],
-  ["High Contrast Reserved", "#ffffff"],
-  ["High Contrast Reserved Dark", "#1e293b"],
+  ["Joy", "#ffffff"],
+  ["Joy Dark", "#121a2e"],
+  ["Office", "#ffffff"],
+  ["Office Dark", "#1e293b"],
 ];
 
 const DIAGRAM_THEMES = [
@@ -34,8 +34,8 @@ const DIAGRAM_THEMES = [
   ["Classic Compact Dark", "#111318"],
   ["Grayscale", "#f5f5f5"],
   ["Grayscale Dark", "#1c1c1c"],
-  ["High Contrast Reserved", "#ffffff"],
-  ["High Contrast Reserved Dark", "#0f172a"],
+  ["Office", "#ffffff"],
+  ["Office Dark", "#0f172a"],
 ];
 
 function rgb(hex) {
@@ -87,7 +87,7 @@ try {
   }
 
   // Keep the most recent app theme to verify the scopes stay independent.
-  await clickTheme("High Contrast Reserved Dark");
+  await clickTheme("Office Dark");
   const appBackground = await cssVar("--ui-background-top");
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();

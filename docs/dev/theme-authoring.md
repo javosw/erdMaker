@@ -6,7 +6,7 @@ There are two kinds of themes: **app themes** and **diagram themes**.
 
 Location: `app/src/themes/app/<id>.json`.
 
-App themes are bundled with the application. A user can select them but cannot import them at runtime. The default is `high-contrast-reserved`.
+App themes are bundled with the application. A user can select them but cannot import them at runtime. The default is `office`.
 
 Required shape:
 
@@ -63,7 +63,7 @@ those computed colours.
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark**, the **High Contrast Reserved** pair, and the **Black & White** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Office**, **Classic Compact**, and the **Black & White** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes. **Office Light** is the default for new documents.
 
 ```json
 {
@@ -178,7 +178,8 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact pair, the High Contrast Colorful app pair, the High Contrast Reserved app/diagram pair, the Black & White and Grayscale pairs, and the Classic Compact pair exist;
+- the Aero Compact pair, the Joy app pair, the Office app/diagram pair, the Black & White and Grayscale pairs, and the Classic Compact pair exist;
+- Office light is the default app and diagram theme;
 - the Black & White pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;
 - every app theme keeps the minimap viewport border at 3:1 contrast;

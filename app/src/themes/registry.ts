@@ -19,8 +19,8 @@ const diagramModules = import.meta.glob("./diagram/*.json", {
 }) as Record<string, unknown>;
 
 export const FALLBACK_APP_THEME: AppTheme = {
-  id: "high-contrast-reserved",
-  name: "High Contrast Reserved",
+  id: "office",
+  name: "Office",
   revision: 1,
   mode: "light",
   uiBackground: "#f8fafc",
@@ -52,49 +52,49 @@ export const FALLBACK_APP_THEME: AppTheme = {
 };
 
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
-  id: "classic-compact",
-  name: "Classic Compact",
-  revision: 3,
+  id: "office",
+  name: "Office",
+  revision: 1,
   canvas: "#ffffff",
-  grid: "#e5e9f0",
+  grid: "#d7dde5",
   canvasTexture: "none",
   nodeTexture: "none",
   textureStrength: 0.14,
-  entityFill: "#ffdd91",
-  entityFillAlt: "#ffdd91",
-  entityStroke: "#1f2430",
-  entityText: "#1f2430",
-  relationshipFill: "#94dfea",
-  relationshipFillAlt: "#94dfea",
-  relationshipStroke: "#1f2430",
-  attributeFill: "#ff9b8e",
-  attributeFillAlt: "#ff9b8e",
-  attributeStroke: "#1f2430",
-  extensionFill: "#ffffff",
-  extensionFillAlt: "#ffffff",
-  extensionStroke: "#1f2430",
-  edge: "#252b36",
-  edgeSelected: "#2563eb",
+  entityFill: "#dbeafe",
+  entityFillAlt: "#dbeafe",
+  entityStroke: "#1e3a8a",
+  entityText: "#172554",
+  relationshipFill: "#fef3c7",
+  relationshipFillAlt: "#fef3c7",
+  relationshipStroke: "#78350f",
+  attributeFill: "#ede9fe",
+  attributeFillAlt: "#ede9fe",
+  attributeStroke: "#4c1d95",
+  extensionFill: "#dcfce7",
+  extensionFillAlt: "#dcfce7",
+  extensionStroke: "#14532d",
+  edge: "#1f2937",
+  edgeSelected: "#c1121f",
   labelFill: "#ffffff",
-  labelStroke: "#1f2430",
-  labelText: "#1f2430",
-  labelResizeFill: "#d62839",
+  labelStroke: "#1f2937",
+  labelText: "#111827",
+  labelResizeFill: "#c1121f",
   labelResizeSize: 16,
-  selection: "#d62839",
-  connectionHalo: "#2563eb",
-  accentLine: "#93c5fd",
+  selection: "#c1121f",
+  connectionHalo: "#0f62fe",
+  accentLine: "#0f62fe",
   nodeRadius: 0,
-  nodeBorderWidth: 1.5,
+  nodeBorderWidth: 2,
   connectionHaloWidth: 4,
   nodePadding: 4,
   labelRadius: 0,
   labelPadding: 6,
-  edgeWidth: 2,
-  edgeSelectedWidth: 2.5,
+  edgeWidth: 2.5,
+  edgeSelectedWidth: 3,
   cardinalityScale: 1,
   fontSize: 12,
   fontFamily: '"Inter", "Segoe UI", sans-serif',
-  fontWeight: 600,
+  fontWeight: 700,
 };
 
 function loadAppThemes(): AppTheme[] {
@@ -130,18 +130,32 @@ export const DIAGRAM_THEMES: DiagramTheme[] = loadDiagramThemes().sort((a, b) =>
   a.name.localeCompare(b.name),
 );
 
-export const DEFAULT_APP_THEME_ID = "high-contrast-reserved";
-export const DEFAULT_DIAGRAM_THEME_ID = "classic-compact";
+export const DEFAULT_APP_THEME_ID = "office";
+export const DEFAULT_DIAGRAM_THEME_ID = "office";
 
-const APP_THEME_ALIASES: Record<string, string> = {};
+const APP_THEME_ALIASES: Record<string, string> = {
+  "high-contrast-reserved": "office",
+  "high-contrast-reserved-dark": "office-dark",
+  "high-contrast-colorful": "joy",
+  "high-contrast-colorful-dark": "joy-dark",
+};
 
 const DIAGRAM_THEME_ALIASES: Record<string, string> = {
   classic: "classic-compact",
   "classic-dark": "classic-compact-dark",
+  "high-contrast-reserved": "office",
+  "high-contrast-reserved-dark": "office-dark",
 };
 
+export function resolveAppThemeId(id: string | undefined): string {
+  const resolved = id ? APP_THEME_ALIASES[id] ?? id : DEFAULT_APP_THEME_ID;
+  return APP_THEMES.some((theme) => theme.id === resolved)
+    ? resolved
+    : DEFAULT_APP_THEME_ID;
+}
+
 export function getAppTheme(id: string): AppTheme {
-  const resolvedId = APP_THEME_ALIASES[id] ?? id;
+  const resolvedId = resolveAppThemeId(id);
   return (
     APP_THEMES.find((theme) => theme.id === resolvedId) ??
     APP_THEMES.find((theme) => theme.id === DEFAULT_APP_THEME_ID) ??

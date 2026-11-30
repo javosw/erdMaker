@@ -1,6 +1,6 @@
 # Visual Language
 
-The rewrite keeps the EER notation of the legacy editor. The default diagram theme is **Classic Compact**, which restores the flat legacy palette with sharp corners and compact padding. The default app theme is **High Contrast Reserved**; the Aero pair remains available for the glossy application chrome. All colours and visual geometry are CSS variables.
+The rewrite keeps the EER notation of the legacy editor. The default app and diagram theme is **Office**, a formal blue/slate workspace with semantic shape colours. **Classic Compact** remains available for the flat legacy palette with sharp corners and compact padding, and the Aero pair remains available for glossy application chrome. All colours and visual geometry are CSS variables.
 
 ## Shapes
 
@@ -19,12 +19,11 @@ The associative-entity diamond is inscribed so its corners touch the four sides 
 
 Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Black & White** pair where the normal and selection strokes are both black or both white.
 
-The **High Contrast Reserved** diagram pair keeps the semantic mapping with
-stronger borders and solid fills: blue entities, amber relationships, violet
-attributes and green extensions. Its dark canvas is `#0f172a` rather than pure
-black. **High Contrast Colorful** remains available as an app-only palette.
-**Classic Compact Dark** keeps the legacy flat hue mapping on a `#111318`
-canvas with bright strokes.
+The **Office** diagram pair keeps the semantic mapping with stronger borders
+and solid fills: blue entities, amber relationships, violet attributes and
+green extensions. Its dark canvas is `#0f172a` rather than pure black. **Joy**
+is available as an app-only palette. **Classic Compact Dark** keeps the legacy
+flat hue mapping on a `#111318` canvas with bright strokes.
 
 Two additional families are available in light/dark pairs:
 
@@ -44,7 +43,8 @@ viewport border always keeps a legible contrast against the minimap surface.
 Labels use the theme’s `labelStroke` token and the same node border width as the
 other EER shapes. A selected label paints its bottom-right corner with the
 theme’s `labelResizeFill` and `labelResizeSize` tokens instead of showing eight
-separate handles.
+separate handles. The wedge is painted in node units, so it shrinks and grows
+with the label when the canvas zooms instead of staying at a fixed screen size.
 
 ## Attribute decorations
 

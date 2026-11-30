@@ -142,12 +142,45 @@ try {
     throw new Error("The wheel over the label panned the canvas instead of scrolling the text.");
   }
 
+  await page.locator(".inspector-popup button[title='Close']").click();
+  await page.waitForTimeout(100);
+  for (let index = 0; index < 4; index += 1) {
+    await page.locator(".react-flow__controls-zoomout").click();
+    await page.waitForTimeout(80);
+  }
+  const zoomedLabel = await page.locator(".eer-label").boundingBox();
+  const zoomedGrip = await page.locator(".eer-label-resize-control").boundingBox();
+  if (!zoomedLabel || !zoomedGrip) {
+    throw new Error("The zoomed label or its resize corner is not measurable.");
+  }
+  if (
+    zoomedGrip.x + zoomedGrip.width > zoomedLabel.x + zoomedLabel.width + 0.5 ||
+    zoomedGrip.y + zoomedGrip.height > zoomedLabel.y + zoomedLabel.height + 0.5
+  ) {
+    throw new Error(
+      `The resize corner escaped the zoomed label: ${JSON.stringify({ zoomedLabel, zoomedGrip })}`,
+    );
+  }
+  if (
+    !gripRect ||
+    !(zoomedGrip.width < gripRect.width * 0.75) ||
+    zoomedGrip.width <= 0
+  ) {
+    throw new Error(
+      `The resize corner did not shrink with the label: ${JSON.stringify({
+        initialGrip: gripRect,
+        zoomedGrip,
+      })}`,
+    );
+  }
+
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Label smoke passed", {
     initial,
     midResize,
     nowrap: { width: nowrap.scrollWidth, client: nowrap.clientWidth },
     scrollLeft: scrolled.scrollLeft,
+    zoomedGrip: { width: zoomedGrip.width, height: zoomedGrip.height },
   });
 } finally {
   await browser.close();

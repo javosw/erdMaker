@@ -83,7 +83,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 12. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
 13. Undo; verify positions restore in one step.
 14. Open Source; verify YAML; apply; verify canvas.
-15. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Apply the Black & White and Grayscale light/dark pairs and verify their textures.
+15. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use card galleries with use-case descriptions, then apply the Black & White and Grayscale light/dark pairs and verify their textures.
 16. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
 17. `Shift+drag` a selection box on the Classic Compact canvas; verify the canvas background never flashes and a plain drag pans.
 18. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.

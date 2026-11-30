@@ -69,19 +69,19 @@ try {
 
   const initial = await backgrounds();
   if (!initial.prefersDark) throw new Error("The dark colour-scheme emulation is not active.");
-  if (initial.canvas !== "#ffffff") throw new Error(`Unexpected Classic canvas: ${initial.canvas}`);
+  if (initial.canvas !== "#ffffff") throw new Error(`Unexpected Office canvas: ${initial.canvas}`);
   if (initial.svg !== rgb("#ffffff")) {
-    throw new Error(`The React Flow background SVG is not painting Classic: ${initial.svg}`);
+    throw new Error(`The React Flow background SVG is not painting Office: ${initial.svg}`);
   }
   if (initial.flow !== rgb("#ffffff")) {
-    throw new Error(`The React Flow canvas is not painting Classic: ${initial.flow}`);
+    throw new Error(`The React Flow canvas is not painting Office: ${initial.flow}`);
   }
 
   await page.locator("button[title^='Theme']").click();
   await page.waitForSelector(".theme-dialog");
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
 
-  await clickTheme("High Contrast Reserved Dark");
+  await clickTheme("Office Dark");
   const darkDiagram = await backgrounds();
   if (darkDiagram.canvas !== "#0f172a" || darkDiagram.svg !== rgb("#0f172a")) {
     throw new Error(`The dark diagram theme was covered: ${JSON.stringify(darkDiagram)}`);

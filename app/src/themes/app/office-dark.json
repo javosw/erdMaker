@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "app",
-  "id": "high-contrast-reserved-dark",
-  "name": "High Contrast Reserved Dark",
+  "id": "office-dark",
+  "name": "Office Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

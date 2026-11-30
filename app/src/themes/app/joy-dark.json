@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "app",
-  "id": "high-contrast-colorful-dark",
-  "name": "High Contrast Colorful Dark",
+  "id": "joy-dark",
+  "name": "Joy Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

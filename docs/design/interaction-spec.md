@@ -130,12 +130,12 @@ File System Access API is used when available. Other browsers fall back to a fil
 
 ## Themes and updates
 
-- The default app theme is **High Contrast Reserved** (light).
-- The default diagram theme is **Classic Compact**.
+- The default app and diagram theme is **Office** (light).
 - The toolbar has one **Theme** button.
 - The dialog has three tabs: **App**, **Diagram** and **Custom**.
-- The modal is a two-pane workbench: searchable theme library plus live preview and editor.
-- Theme cards show miniature app or EER previews; the Custom editor groups colours and geometry into collapsible sections.
+- **App** and **Diagram** present their themes as a searchable gallery of large cards. Each card shows a miniature preview, mode/badge and a "when is this theme useful?" description.
+- **Custom** is a two-pane workbench: searchable theme library plus live preview and editor.
+- The Custom editor groups colours and geometry into collapsible sections.
 - **App** selects one of the bundled application themes.
 - **Diagram** applies a bundled or custom diagram theme to the document.
 - **Custom** imports, exports, saves, removes and edits user diagram themes.

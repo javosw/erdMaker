@@ -69,6 +69,10 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
           position="bottom-right"
           variant={ResizeControlVariant.Handle}
           className="eer-label-resize-control"
+          // React Flow defaults to counter-scaling handles so they stay the
+          // same screen size at every zoom level. The label wedge belongs to
+          // the label surface instead, so it must shrink with the node.
+          autoScale={false}
           minWidth={80}
           minHeight={36}
           maxWidth={600}

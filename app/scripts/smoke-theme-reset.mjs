@@ -126,7 +126,7 @@ try {
     );
     return workspace.document.meta.theme;
   });
-  if (stored.id !== "classic-compact" || stored.canvas !== "#ffffff") {
+  if (stored.id !== "office" || stored.canvas !== "#ffffff") {
     throw new Error(`The default theme was not persisted: ${JSON.stringify(stored)}`);
   }
 

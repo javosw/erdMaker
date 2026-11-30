@@ -26,7 +26,7 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
 
-  if ((await appTheme()) !== "high-contrast-reserved") {
+  if ((await appTheme()) !== "office") {
     throw new Error(`Unexpected fresh default app theme: ${await appTheme()}`);
   }
   if ((await appBackground()) !== "#ffffff") {
@@ -46,7 +46,7 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
 
-  if ((await appTheme()) !== "high-contrast-reserved") {
+  if ((await appTheme()) !== "office") {
     throw new Error(`The old app theme was not migrated: ${await appTheme()}`);
   }
 

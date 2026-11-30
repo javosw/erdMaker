@@ -9,6 +9,7 @@ import {
   getDiagramTheme,
   normalizeAppTheme,
   normalizeDiagramTheme,
+  resolveAppThemeId,
 } from "../themes/registry";
 
 export {
@@ -20,6 +21,7 @@ export {
   getDiagramTheme,
   normalizeAppTheme,
   normalizeDiagramTheme,
+  resolveAppThemeId,
 };
 
 export function cloneTheme<T extends { id: string; name: string }>(theme: T): T {

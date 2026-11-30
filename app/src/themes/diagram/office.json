@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "diagram",
-  "id": "high-contrast-reserved",
-  "name": "High Contrast Reserved",
+  "id": "office",
+  "name": "Office",
   "tokens": {
     "revision": 1,
     "canvas": "#ffffff",

@@ -31,7 +31,7 @@ meta:
     id: classic-compact
     revision: 3
     # The exporter writes the full diagram-theme token set, including compact
-    # geometry. On import, a partial theme is merged with the Classic Compact base.
+    # geometry. On import, a partial theme is merged with the Office base.
 
 nodes:
   - id: entity-1

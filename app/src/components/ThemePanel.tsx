@@ -37,6 +37,62 @@ import { CommitInput } from "./CommitInput";
 
 type Tab = "app" | "diagram" | "custom";
 
+const APP_THEME_DESCRIPTIONS: Record<string, string> = {
+  office:
+    "Useful for formal documentation and long editing sessions: the neutral blue/slate chrome keeps attention on the diagram.",
+  "office-dark":
+    "Useful in low-light rooms or dark-screen setups while keeping formal documentation readable.",
+  joy:
+    "Useful for workshops, teaching and demos where a lively, high-contrast shell helps separate controls from the diagram.",
+  "joy-dark":
+    "Useful for evening demos and presentations that need vivid controls without losing the diagram.",
+  "aero-compact":
+    "Useful when you want a light, glassy chrome with a compact footprint and soft cyan accents.",
+  "aero-compact-dark":
+    "Useful for a glossy dark workspace where the chrome should recede behind a bright canvas.",
+  grayscale:
+    "Useful for print-oriented work where colour should come only from the diagram itself.",
+  "grayscale-dark":
+    "Useful for dark screens and monochrome documentation with a restrained interface.",
+  "black-white":
+    "Useful for maximum contrast, monochrome printing and accessibility reviews.",
+  "black-white-dark":
+    "Useful for maximum contrast on dark screens and monochrome output.",
+};
+
+const DIAGRAM_THEME_DESCRIPTIONS: Record<string, string> = {
+  office:
+    "Default for formal EER documentation: semantic blue, amber, violet and green shapes with strong borders.",
+  "office-dark":
+    "Useful in low-light environments; keeps the formal semantic palette on a deep navy canvas.",
+  "classic-compact":
+    "Useful for dense diagrams and reproducing the legacy compact palette.",
+  "classic-compact-dark":
+    "Useful for dense legacy-style diagrams on dark screens.",
+  grayscale:
+    "Useful for print, photocopies and grayscale reports; grain adds texture without semantic colour.",
+  "grayscale-dark":
+    "Useful for dark screens and monochrome documentation.",
+  "black-white":
+    "Useful for maximum contrast, monochrome print and accessibility reviews.",
+  "black-white-dark":
+    "Useful for maximum contrast on dark screens and monochrome output.",
+};
+
+function appThemeDescription(id: string): string {
+  return (
+    APP_THEME_DESCRIPTIONS[id] ??
+    "Useful when you need a specific application chrome for this workspace."
+  );
+}
+
+function diagramThemeDescription(id: string): string {
+  return (
+    DIAGRAM_THEME_DESCRIPTIONS[id] ??
+    "A saved diagram theme. Use it when this document needs its exact palette."
+  );
+}
+
 const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = [
   { label: "Canvas", keys: ["canvas", "grid"] },
   {
@@ -329,62 +385,11 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
   );
 }
 
-function AppPreview({ theme }: { theme: AppTheme }) {
-  return (
-    <div
-      className="theme-app-preview"
-      style={{
-        background: `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
-        borderColor: theme.uiBorder,
-      }}
-    >
-      <div
-        className="theme-app-toolbar"
-        style={{
-          background: `linear-gradient(180deg, ${theme.uiPanelTop}, ${theme.uiPanelBottom})`,
-          borderBottomColor: theme.uiAccentLine,
-          color: theme.uiText,
-        }}
-      >
-        <span className="theme-app-brand" style={{ background: theme.uiAccent, color: theme.uiAccentText }}>
-          ER
-        </span>
-        <span className="theme-app-word">ERD Maker</span>
-        <span className="theme-app-nav" style={{ background: theme.uiMuted }} />
-        <span className="theme-app-nav" style={{ background: theme.uiMuted }} />
-        <span className="theme-app-nav theme-app-nav-accent" style={{ background: theme.uiAccent }} />
-      </div>
-      <div className="theme-app-body">
-        <div
-          className="theme-app-panel"
-          style={{ background: theme.uiPanel, borderColor: theme.uiBorder, boxShadow: `0 8px 24px rgb(0 0 0 / ${theme.mode === "dark" ? "0.35" : "0.12"})` }}
-        >
-          <strong style={{ color: theme.uiText }}>Panel title</strong>
-          <span style={{ background: theme.uiMuted }} />
-          <span style={{ background: theme.uiMuted }} />
-          <div className="theme-app-actions">
-            <span style={{ background: theme.uiAccent, color: theme.uiAccentText }}>Primary</span>
-            <span style={{ background: theme.uiPanel, borderColor: theme.uiBorder, color: theme.uiText }}>
-              Secondary
-            </span>
-          </div>
-        </div>
-        <div
-          className="theme-app-card"
-          style={{ background: theme.uiPanel, borderColor: theme.uiAccentLine }}
-        >
-          <strong style={{ color: theme.uiText }}>Menu / popup</strong>
-          <span style={{ background: theme.uiMuted }} />
-          <span style={{ background: theme.uiAccent }} />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ThemeCard({
   name,
   badge,
+  description,
+  large = false,
   active,
   thumb,
   onSelect,
@@ -392,6 +397,8 @@ function ThemeCard({
 }: {
   name: string;
   badge: string;
+  description?: string;
+  large?: boolean;
   active: boolean;
   thumb: ReactNode;
   onSelect: () => void;
@@ -401,7 +408,7 @@ function ThemeCard({
     <div className="theme-card-shell">
       <button
         type="button"
-        className={`theme-card${active ? " active" : ""}`}
+        className={`theme-card${large ? " is-gallery theme-pick-card" : ""}${active ? " active" : ""}`}
         onClick={onSelect}
         aria-pressed={active}
       >
@@ -409,6 +416,7 @@ function ThemeCard({
         <span className="theme-card-copy">
           <strong>{name}</strong>
           <small>{badge}</small>
+          {description && <span className="theme-card-description">{description}</span>}
         </span>
         {active && <Check size={15} className="theme-card-check" />}
       </button>
@@ -558,15 +566,8 @@ export function ThemePanel() {
   const appThemes = APP_THEMES.filter((theme) => matches(theme.name));
   const customThemes = userDiagramThemes.filter((theme) => matches(theme.name));
 
-  const previewTheme = tab === "app" ? currentAppTheme : currentTheme;
-  const detailKicker =
-    tab === "app" ? "Application theme" : tab === "custom" ? "Current document theme" : "Diagram theme";
   const detailDescription =
-    tab === "app"
-      ? "App themes style the shell: toolbar, panels, menus, dialogs and controls. They never change the diagram."
-      : tab === "diagram"
-        ? "Click a theme to apply it to this document. Node positions never change. Custom themes are edited in the Custom tab."
-        : "Edit the current diagram theme. Changes apply live; save a copy when you want to reuse it.";
+    "Edit the current diagram theme. Changes apply live; save a copy when you want to reuse it.";
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -605,6 +606,105 @@ export function ThemePanel() {
             ))}
           </div>
 
+          {tab !== "custom" && (
+            <div
+              className="theme-gallery-panel"
+              id="theme-workbench"
+              role="tabpanel"
+              aria-labelledby={`theme-tab-${tab}`}
+            >
+              <div className="theme-library-toolbar">
+                <label className="theme-search">
+                  <Search size={14} />
+                  <input
+                    type="text"
+                    role="searchbox"
+                    value={query}
+                    placeholder="Search themes"
+                    aria-label="Search themes"
+                    onChange={(event) => setQuery(event.target.value)}
+                  />
+                </label>
+                <span className="theme-gallery-current">
+                  Current: {tab === "app" ? currentAppTheme.name : currentTheme.name}
+                </span>
+              </div>
+
+              <div className="theme-gallery">
+                {tab === "app" && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">
+                      App themes · choose the editor chrome
+                    </span>
+                    {appThemes.length === 0 ? (
+                      <p className="theme-empty">No themes match.</p>
+                    ) : (
+                      <div className="theme-pick-grid">
+                        {appThemes.map((theme) => (
+                          <ThemeCard
+                            key={theme.id}
+                            name={theme.name}
+                            badge={theme.mode}
+                            description={appThemeDescription(theme.id)}
+                            large
+                            active={appThemeId === theme.id}
+                            thumb={<AppThumb theme={theme} />}
+                            onSelect={() => setAppThemeId(theme.id)}
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {tab === "diagram" && diagramBundled.length + diagramCustom.length === 0 && (
+                  <p className="theme-empty">No themes match.</p>
+                )}
+
+                {tab === "diagram" && diagramBundled.length > 0 && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">Bundled diagram themes</span>
+                    <div className="theme-pick-grid">
+                      {diagramBundled.map((theme) => (
+                        <ThemeCard
+                          key={theme.id}
+                          name={theme.name}
+                          badge="bundled"
+                          description={diagramThemeDescription(theme.id)}
+                          large
+                          active={currentTheme.id === theme.id}
+                          thumb={<DiagramThumb theme={theme} />}
+                          onSelect={() => applyDiagramTheme(theme)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {tab === "diagram" && diagramCustom.length > 0 && (
+                  <div className="theme-group">
+                    <span className="theme-group-title">Custom diagram themes</span>
+                    <div className="theme-pick-grid">
+                      {diagramCustom.map((theme) => (
+                        <ThemeCard
+                          key={theme.id}
+                          name={theme.name}
+                          badge="custom"
+                          description={diagramThemeDescription(theme.id)}
+                          large
+                          active={currentTheme.id === theme.id}
+                          thumb={<DiagramThumb theme={theme} />}
+                          onSelect={() => applyDiagramTheme(theme)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {tab === "custom" && (
           <div
             className="theme-workbench"
             id="theme-workbench"
@@ -624,154 +724,80 @@ export function ThemePanel() {
                     onChange={(event) => setQuery(event.target.value)}
                   />
                 </label>
-                {tab === "custom" && (
-                  <button
-                    type="button"
-                    className="button secondary theme-import"
-                    onClick={() => void importTheme()}
-                  >
-                    <Upload size={14} /> Import
-                  </button>
-                )}
+                <button
+                  type="button"
+                  className="button secondary theme-import"
+                  onClick={() => void importTheme()}
+                >
+                  <Upload size={14} /> Import
+                </button>
               </div>
 
               <div className="theme-library-list">
-                {tab === "app" && (
-                  <div className="theme-group">
-                    <span className="theme-group-title">Bundled app themes</span>
-                    {appThemes.length === 0 && <p className="theme-empty">No themes match.</p>}
-                    {appThemes.map((theme) => (
-                      <ThemeCard
-                        key={theme.id}
-                        name={theme.name}
-                        badge={theme.mode}
-                        active={appThemeId === theme.id}
-                        thumb={<AppThumb theme={theme} />}
-                        onSelect={() => setAppThemeId(theme.id)}
-                      />
+                <div className="theme-group">
+                  <span className="theme-group-title">My themes</span>
+                  {customThemes.length === 0 &&
+                    (normalizedQuery ? (
+                      <p className="theme-empty">No themes match.</p>
+                    ) : (
+                      <div className="theme-empty-card">
+                        <strong>No custom themes yet</strong>
+                        <span>Save the current theme or import a `.erd-theme.json` file.</span>
+                      </div>
                     ))}
-                  </div>
-                )}
-
-                {tab === "diagram" && diagramBundled.length + diagramCustom.length === 0 && (
-                  <p className="theme-empty">No themes match.</p>
-                )}
-
-                {tab === "diagram" && diagramBundled.length > 0 && (
-                  <div className="theme-group">
-                    <span className="theme-group-title">Bundled diagram themes</span>
-                    {diagramBundled.map((theme) => (
-                        <ThemeCard
-                          key={theme.id}
-                          name={theme.name}
-                          badge="bundled"
-                          active={currentTheme.id === theme.id}
-                          thumb={<DiagramThumb theme={theme} />}
-                          onSelect={() => applyDiagramTheme(theme)}
-                        />
-                      ))}
-                  </div>
-                )}
-                {tab === "diagram" && diagramCustom.length > 0 && (
-                  <div className="theme-group">
-                    <span className="theme-group-title">Custom diagram themes</span>
-                    {diagramCustom.map((theme) => (
-                      <ThemeCard
-                        key={theme.id}
-                        name={theme.name}
-                        badge="custom"
-                        active={currentTheme.id === theme.id}
-                        thumb={<DiagramThumb theme={theme} />}
-                        onSelect={() => applyDiagramTheme(theme)}
-                      />
-                    ))}
-                  </div>
-                )}
-
-                {tab === "custom" && (
-                  <div className="theme-group">
-                    <span className="theme-group-title">My themes</span>
-                    {customThemes.length === 0 &&
-                      (normalizedQuery ? (
-                        <p className="theme-empty">No themes match.</p>
-                      ) : (
-                        <div className="theme-empty-card">
-                          <strong>No custom themes yet</strong>
-                          <span>Save the current theme or import a `.erd-theme.json` file.</span>
-                        </div>
-                      ))}
-                    {customThemes.map((theme) => (
-                      <ThemeCard
-                        key={theme.id}
-                        name={theme.name}
-                        badge="custom"
-                        active={currentTheme.id === theme.id}
-                        thumb={<DiagramThumb theme={theme} />}
-                        onSelect={() => applyDiagramTheme(theme)}
-                        onRemove={() => removeTheme(theme.id)}
-                      />
-                    ))}
-                  </div>
-                )}
+                  {customThemes.map((theme) => (
+                    <ThemeCard
+                      key={theme.id}
+                      name={theme.name}
+                      badge="custom"
+                      active={currentTheme.id === theme.id}
+                      thumb={<DiagramThumb theme={theme} />}
+                      onSelect={() => applyDiagramTheme(theme)}
+                      onRemove={() => removeTheme(theme.id)}
+                    />
+                  ))}
+                </div>
               </div>
             </aside>
 
             <section className="theme-detail">
               <div className="theme-detail-head">
                 <div>
-                  <span className="theme-detail-kicker">{detailKicker}</span>
-                  <h3 className="theme-detail-title">{previewTheme.name}</h3>
+                  <span className="theme-detail-kicker">Current document theme</span>
+                  <h3 className="theme-detail-title">{currentTheme.name}</h3>
                 </div>
                 <div className="theme-detail-badges">
-                  <span className="theme-badge">{tab === "app" ? currentAppTheme.mode : `rev ${currentTheme.revision}`}</span>
-                  {tab !== "app" && (
-                    <span className={`theme-badge ${isUserTheme ? "custom" : ""}`}>
-                      {isUserTheme ? "custom" : "bundled"}
-                    </span>
-                  )}
+                  <span className="theme-badge">rev {currentTheme.revision}</span>
+                  <span className={`theme-badge ${isUserTheme ? "custom" : ""}`}>
+                    {isUserTheme ? "custom" : "bundled"}
+                  </span>
                 </div>
               </div>
-              <p className="theme-detail-description">{detailDescription}</p>
+              <p className="theme-detail-description">
+                {detailDescription}
+              </p>
 
-              {tab === "app" ? (
-                <AppPreview theme={currentAppTheme} />
-              ) : (
-                <DiagramPreview theme={currentTheme} />
-              )}
+              <DiagramPreview theme={currentTheme} />
 
-              {tab === "diagram" && (
-                <div className="theme-detail-actions">
+              <div className="theme-detail-actions">
+                <button type="button" className="button secondary" onClick={saveCurrentTheme}>
+                  <Save size={15} /> Save current
+                </button>
+                <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
+                  <Download size={15} /> Export current
+                </button>
+                {isUserTheme && (
                   <button
                     type="button"
-                    className="button secondary"
-                    onClick={() => changeTab("custom")}
+                    className="button danger"
+                    onClick={() => removeTheme(currentTheme.id)}
                   >
-                    Edit in Custom
+                    <Trash2 size={15} /> Remove
                   </button>
-                </div>
-              )}
+                )}
+              </div>
 
-              {tab === "custom" && (
-                <>
-                  <div className="theme-detail-actions">
-                    <button type="button" className="button secondary" onClick={saveCurrentTheme}>
-                      <Save size={15} /> Save current
-                    </button>
-                    <button type="button" className="button secondary" onClick={() => void exportCurrentTheme()}>
-                      <Download size={15} /> Export current
-                    </button>
-                    {isUserTheme && (
-                      <button
-                        type="button"
-                        className="button danger"
-                        onClick={() => removeTheme(currentTheme.id)}
-                      >
-                        <Trash2 size={15} /> Remove
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="theme-editor">
+              <div className="theme-editor">
                     <div className="theme-meta">
                       <label>
                         Theme name
@@ -869,10 +895,9 @@ export function ThemePanel() {
                       template; this document keeps its own snapshot.
                     </p>
                   </div>
-                </>
-              )}
             </section>
           </div>
+          )}
 
           <div className="dialog-actions">
             <div className="spacer" />

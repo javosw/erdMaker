@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { DiagramTheme } from "../domain/types";
-import { DEFAULT_APP_THEME_ID } from "../domain/theme";
+import { DEFAULT_APP_THEME_ID, resolveAppThemeId } from "../domain/theme";
 
 interface ThemeStore {
   appThemeId: string;
@@ -31,7 +31,7 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: "erdmaker.themes.v1",
-      version: 2,
+      version: 3,
       migrate: (persistedState, version) => {
         const persisted = (persistedState ?? {}) as {
           appThemeId?: string;
@@ -50,7 +50,9 @@ export const useThemeStore = create<ThemeStore>()(
           return { appThemeId: DEFAULT_APP_THEME_ID, userDiagramThemes };
         }
         return {
-          appThemeId: persisted.appThemeId ?? DEFAULT_APP_THEME_ID,
+          appThemeId: resolveAppThemeId(
+            persisted.appThemeId ?? DEFAULT_APP_THEME_ID,
+          ),
           userDiagramThemes,
         };
       },

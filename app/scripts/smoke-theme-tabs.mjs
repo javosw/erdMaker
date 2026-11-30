@@ -47,6 +47,14 @@ try {
   }
 
   await page.getByRole("tab", { name: "App", exact: true }).click();
+  if ((await page.locator(".theme-pick-card").count()) !== 10) {
+    throw new Error("The app theme gallery does not show all ten themes.");
+  }
+  if (
+    (await page.locator(".theme-pick-card .theme-card-description").count()) !== 10
+  ) {
+    throw new Error("The app theme cards are missing their use-case descriptions.");
+  }
   await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
     throw new Error("The app theme did not change.");
@@ -56,8 +64,13 @@ try {
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  if ((await page.locator(".theme-preview").count()) !== 1) {
-    throw new Error("The diagram theme preview is missing.");
+  if ((await page.locator(".theme-pick-card").count()) !== 8) {
+    throw new Error("The diagram theme gallery does not show all eight themes.");
+  }
+  if (
+    (await page.locator(".theme-pick-card .theme-card-description").count()) !== 8
+  ) {
+    throw new Error("The diagram theme cards are missing their use-case descriptions.");
   }
   const search = page.locator(".theme-search input");
   await search.fill("Classic");
@@ -138,41 +151,41 @@ try {
     throw new Error(`The diagram canvas did not return to the default: ${restoredBackground}`);
   }
 
-  await search.fill("High Contrast");
+  await search.fill("Office");
   if ((await page.locator(".theme-card").count()) !== 2) {
-    throw new Error("The high-contrast diagram themes are not all listed.");
+    throw new Error("The Office diagram themes are not all listed.");
   }
   await search.fill("");
 
   await page.getByRole("tab", { name: "App", exact: true }).click();
-  await page.getByRole("button", { name: /High Contrast Colorful Dark/ }).first().click();
+  await page.getByRole("button", { name: /Joy Dark/ }).first().click();
   if ((await cssVar("--ui-background-top")) !== "#121a2e") {
-    throw new Error("The high-contrast app theme did not apply.");
+    throw new Error("The Joy Dark app theme did not apply.");
   }
   if ((await cssVar("--erd-canvas")) !== "#ffffff") {
-    throw new Error("Changing the high-contrast app theme changed the diagram theme.");
+    throw new Error("Changing the Joy Dark app theme changed the diagram theme.");
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  await page.getByRole("button", { name: /High Contrast Reserved Dark/ }).first().click();
+  await page.getByRole("button", { name: /Office Dark/ }).first().click();
   if ((await cssVar("--erd-canvas")) !== "#0f172a") {
-    throw new Error("The high-contrast diagram theme did not apply.");
+    throw new Error("The Office Dark diagram theme did not apply.");
   }
   if ((await cssVar("--ui-background-top")) !== "#121a2e") {
-    throw new Error("Changing the high-contrast diagram theme changed the app theme.");
+    throw new Error("Changing the Office Dark diagram theme changed the app theme.");
   }
-  const highContrastBackground = await page
+  const officeDarkBackground = await page
     .locator(".react-flow")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  if (highContrastBackground !== "rgb(15, 23, 42)") {
-    throw new Error(`The high-contrast canvas did not repaint: ${highContrastBackground}`);
+  if (officeDarkBackground !== "rgb(15, 23, 42)") {
+    throw new Error(`The Office Dark canvas did not repaint: ${officeDarkBackground}`);
   }
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Theme tabs smoke passed", {
     tabs: 3,
-    appTheme: "High Contrast Colorful Dark",
-    diagramTheme: "High Contrast Reserved Dark",
+    appTheme: "Joy Dark",
+    diagramTheme: "Office Dark",
   });
 } finally {
   await browser.close();

@@ -7,6 +7,7 @@ import {
   getAppTheme,
   getDiagramTheme,
   normalizeDiagramTheme,
+  resolveAppThemeId,
 } from "./registry";
 import {
   diagramThemeToFile,
@@ -18,17 +19,9 @@ import { DIAGRAM_COLOR_FIELDS } from "../domain/theme";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
-const HIGH_CONTRAST_APP_IDS = [
-  "high-contrast-colorful",
-  "high-contrast-colorful-dark",
-  "high-contrast-reserved",
-  "high-contrast-reserved-dark",
-];
+const APP_ACCENT_IDS = ["joy", "joy-dark", "office", "office-dark"];
 
-const HIGH_CONTRAST_DIAGRAM_IDS = [
-  "high-contrast-reserved",
-  "high-contrast-reserved-dark",
-];
+const DIAGRAM_OFFICE_IDS = ["office", "office-dark"];
 
 const NEW_THEME_IDS = [
   "black-white",
@@ -57,7 +50,7 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe("theme registry", () => {
-  it("ships the trimmed Classic, high-contrast, monochrome and grayscale themes", () => {
+  it("ships the trimmed Classic, Joy, Office, monochrome and grayscale themes", () => {
     expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
       "aero-compact",
       "aero-compact-dark",
@@ -65,10 +58,10 @@ describe("theme registry", () => {
       "black-white-dark",
       "grayscale",
       "grayscale-dark",
-      "high-contrast-colorful",
-      "high-contrast-colorful-dark",
-      "high-contrast-reserved",
-      "high-contrast-reserved-dark",
+      "joy",
+      "joy-dark",
+      "office",
+      "office-dark",
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
       "black-white",
@@ -77,15 +70,25 @@ describe("theme registry", () => {
       "classic-compact-dark",
       "grayscale",
       "grayscale-dark",
-      "high-contrast-reserved",
-      "high-contrast-reserved-dark",
+      "office",
+      "office-dark",
     ]);
   });
 
-  it("uses High Contrast Reserved as the default app theme", () => {
-    expect(DEFAULT_APP_THEME_ID).toBe("high-contrast-reserved");
-    expect(getAppTheme(DEFAULT_APP_THEME_ID).name).toBe("High Contrast Reserved");
-    expect(DEFAULT_DIAGRAM_THEME_ID).toBe("classic-compact");
+  it("uses Office light as the default app and diagram theme", () => {
+    expect(DEFAULT_APP_THEME_ID).toBe("office");
+    expect(getAppTheme(DEFAULT_APP_THEME_ID).name).toBe("Office");
+    expect(DEFAULT_DIAGRAM_THEME_ID).toBe("office");
+    expect(getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID).name).toBe("Office");
+  });
+
+  it("maps the old app theme ids to Office and Joy", () => {
+    expect(resolveAppThemeId("high-contrast-reserved")).toBe("office");
+    expect(resolveAppThemeId("high-contrast-reserved-dark")).toBe("office-dark");
+    expect(resolveAppThemeId("high-contrast-colorful")).toBe("joy");
+    expect(resolveAppThemeId("high-contrast-colorful-dark")).toBe("joy-dark");
+    expect(resolveAppThemeId("paper")).toBe("office");
+    expect(getDiagramTheme("high-contrast-reserved").id).toBe("office");
   });
 
   it("loads the bundled app themes", () => {
@@ -104,8 +107,8 @@ describe("theme registry", () => {
     expect(getDiagramTheme("classic-compact-dark").labelResizeFill).toBe("#ff6b81");
   });
 
-  it("loads the high-contrast app pairs with solid, compact chrome", () => {
-    for (const id of HIGH_CONTRAST_APP_IDS) {
+  it("loads the Joy and Office app pairs with solid, compact chrome", () => {
+    for (const id of APP_ACCENT_IDS) {
       const theme = getAppTheme(id);
       expect(theme.id).toBe(id);
       expect(theme.uiRadius).toBe(0);
@@ -113,14 +116,14 @@ describe("theme registry", () => {
       expect(theme.uiAccentLineWidth).toBeGreaterThanOrEqual(2);
       expect(theme.uiPanelBlur).toBe(0);
     }
-    expect(getAppTheme("high-contrast-colorful").mode).toBe("light");
-    expect(getAppTheme("high-contrast-colorful-dark").mode).toBe("dark");
-    expect(getAppTheme("high-contrast-reserved").mode).toBe("light");
-    expect(getAppTheme("high-contrast-reserved-dark").mode).toBe("dark");
+    expect(getAppTheme("joy").mode).toBe("light");
+    expect(getAppTheme("joy-dark").mode).toBe("dark");
+    expect(getAppTheme("office").mode).toBe("light");
+    expect(getAppTheme("office-dark").mode).toBe("dark");
   });
 
-  it("loads the high-contrast reserved diagram pair with semantic colours", () => {
-    for (const id of HIGH_CONTRAST_DIAGRAM_IDS) {
+  it("loads the Office diagram pair with semantic colours", () => {
+    for (const id of DIAGRAM_OFFICE_IDS) {
       const theme = getDiagramTheme(id);
       const fills = [
         theme.entityFill,
@@ -136,13 +139,13 @@ describe("theme registry", () => {
       expect(new Set(fills).size).toBe(4);
     }
 
-    // The dark reserved canvas deliberately avoids pure black so the diagram
+    // The dark Office canvas deliberately avoids pure black so the diagram
     // stays legible even with a dark application theme.
-    expect(getDiagramTheme("high-contrast-reserved-dark").canvas).not.toBe("#000000");
+    expect(getDiagramTheme("office-dark").canvas).not.toBe("#000000");
   });
 
-  it("keeps high-contrast text readable on every node surface", () => {
-    for (const id of HIGH_CONTRAST_DIAGRAM_IDS) {
+  it("keeps Office text readable on every node surface", () => {
+    for (const id of DIAGRAM_OFFICE_IDS) {
       const theme = getDiagramTheme(id);
       const pairs: Array<[string, string]> = [
         [theme.entityText, theme.entityFill],
@@ -157,7 +160,7 @@ describe("theme registry", () => {
       }
     }
 
-    for (const id of HIGH_CONTRAST_APP_IDS) {
+    for (const id of APP_ACCENT_IDS) {
       const theme = getAppTheme(id);
       expect(contrastRatio(theme.uiText, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(theme.uiMuted, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
@@ -211,6 +214,10 @@ describe("theme registry", () => {
       expect(theme.canvasTexture).toBe("grain");
       expect(theme.nodeTexture).toBe("grain");
       expect(theme.textureStrength).toBeGreaterThan(0);
+      expect(theme.entityFillAlt).toBe(theme.entityFill);
+      expect(theme.relationshipFillAlt).toBe(theme.relationshipFill);
+      expect(theme.attributeFillAlt).toBe(theme.attributeFill);
+      expect(theme.extensionFillAlt).toBe(theme.extensionFill);
     }
   });
 
@@ -251,7 +258,7 @@ describe("theme registry", () => {
       ...older
     } = getDiagramTheme("classic-compact");
     const normalized = normalizeDiagramTheme(older);
-    expect(normalized.connectionHalo).toBe("#2563eb");
+    expect(normalized.connectionHalo).toBe("#0f62fe");
     expect(normalized.connectionHaloWidth).toBe(4);
     expect(normalized.labelStroke).toBe(older.edge);
     expect(normalized.labelResizeFill).toBe(older.selection);
@@ -384,7 +391,7 @@ describe("diagram theme updates", () => {
     const document = createEmptyDocument("Update test");
     const embeddedRevision = document.meta.theme.revision;
     const updatedLibraryTheme = {
-      ...getDiagramTheme("classic-compact"),
+      ...getDiagramTheme(document.meta.theme.id),
       revision: embeddedRevision + 1,
       entityFill: "#fefefe",
     };
