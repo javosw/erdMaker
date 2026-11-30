@@ -82,6 +82,7 @@ describe("theme registry", () => {
     expect(getDiagramTheme("classic-compact").entityFill).toBe("#ffdd91");
     expect(getDiagramTheme("classic-compact-dark").canvas).toBe("#111318");
     expect(getDiagramTheme("classic-compact-dark").labelStroke).toBe("#d8e2ea");
+    expect(getDiagramTheme("classic-compact-dark").labelResizeFill).toBe("#ff6b81");
   });
 
   it("loads the high-contrast app pairs with solid, compact chrome", () => {
@@ -150,15 +151,21 @@ describe("theme registry", () => {
       connectionHalo,
       connectionHaloWidth,
       labelStroke,
+      labelResizeFill,
+      labelResizeSize,
       ...older
     } = getDiagramTheme("classic-compact");
     const normalized = normalizeDiagramTheme(older);
     expect(normalized.connectionHalo).toBe("#2563eb");
     expect(normalized.connectionHaloWidth).toBe(4);
     expect(normalized.labelStroke).toBe(older.edge);
+    expect(normalized.labelResizeFill).toBe(older.selection);
+    expect(normalized.labelResizeSize).toBe(16);
     expect(connectionHalo.length).toBeGreaterThan(0);
     expect(connectionHaloWidth).toBeGreaterThan(0);
     expect(labelStroke).toBe("#1f2430");
+    expect(labelResizeFill).toBe("#d62839");
+    expect(labelResizeSize).toBe(16);
   });
 
   it("enforces the compact layout on every bundled theme", () => {
@@ -203,13 +210,17 @@ describe("theme file codec", () => {
     ).toThrow(/Invalid theme file/);
   });
 
-  it("adds a label border to theme files that predate the token", () => {
+  it("adds label border and resize tokens to theme files that predate them", () => {
     const theme = getDiagramTheme("classic-compact");
     const file = diagramThemeToFile(theme);
     delete file.tokens.labelStroke;
+    delete file.tokens.labelResizeFill;
+    delete file.tokens.labelResizeSize;
     const parsed = parseThemeFile(JSON.stringify(file));
     if (parsed.scope !== "diagram") throw new Error("Unexpected theme scope.");
     expect(parsed.theme.labelStroke).toBe(theme.edge);
+    expect(parsed.theme.labelResizeFill).toBe(theme.selection);
+    expect(parsed.theme.labelResizeSize).toBe(16);
   });
 
   it("migrates an old diagram theme without losing its colors", () => {

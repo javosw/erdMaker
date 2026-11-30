@@ -85,11 +85,12 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
           }}
         >
           <svg
-            className="eer-label-resize-grip"
-            viewBox="0 0 16 16"
+            className="eer-label-resize-wedge"
+            viewBox="0 0 100 100"
+            preserveAspectRatio="none"
             aria-hidden="true"
           >
-            <path d="M15 1 L15 15 L1 15 Z" />
+            <path d="M100 0 L100 100 L0 100 Z" />
           </svg>
         </NodeResizeControl>
       )}

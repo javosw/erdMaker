@@ -56,6 +56,7 @@ npm run smoke:label
 npm run smoke:pinch
 npm run smoke:halo
 npm run smoke:inspector
+npm run smoke:inspector-bottom
 ```
 
 `npm run smoke` covers:
@@ -64,7 +65,7 @@ npm run smoke:inspector
 - add entity/relationship through the canvas context menu and attribute through the inspector,
 - relationship inspector,
 - connection creation,
-- multi-selection,
+- multi-selection with Ctrl/Cmd+click,
 - node drag and undo,
 - source dialog contains YAML,
 - theme switch to Dark,
@@ -101,6 +102,7 @@ npm run smoke:inspector
 - app theme changes not affecting the diagram theme,
 - diagram theme changes not affecting the app theme,
 - import/export/save controls in the Custom tab,
+- label border and label resize corner fields in the Custom editor,
 - theme search and live preview,
 - the two-pane workbench layout,
 - a canvas colour edit repainting the real React Flow surface,
@@ -112,6 +114,13 @@ npm run smoke:inspector
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - app and diagram scopes remaining independent for every pair.
+
+`npm run smoke:inspector-bottom` covers:
+
+- a relationship inspector opened near the bottom edge,
+- the popup clamping its height to the available viewport,
+- scrolling to the bottom controls,
+- re-clamping after a viewport resize.
 
 `npm run smoke:theme-reset` covers:
 
@@ -155,7 +164,8 @@ This test exists because the default light colour scheme hid the React Flow
 - `user-select: none` on the canvas (WebKitGTK selection-flash guard),
 - the `__erdPinchZoom` canvas bridge,
 - blocking `Ctrl+wheel` page zoom outside the canvas,
-- box selection and the hidden duplicate selection rectangle.
+- `Shift+drag` box selection and the hidden duplicate selection rectangle,
+- a plain left drag panning the diagram instead of drawing a selection box.
 
 `npm run smoke:halo` covers:
 

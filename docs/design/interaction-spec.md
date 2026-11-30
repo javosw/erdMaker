@@ -7,8 +7,9 @@ This document describes the interaction model implemented in `app/`.
 | Action | Result |
 |---|---|
 | Click a node | Select only that node. |
-| `Shift+click` a node | Add or remove it from the selection. |
-| Drag on empty canvas | Box selection. |
+| `Ctrl/Cmd+click` or `Shift+click` a node | Add or remove it from the selection. |
+| Drag on empty canvas | Pan the diagram area. |
+| `Shift+drag` on empty canvas | Box selection. |
 | Click empty canvas | Clear selection and close the inspector. |
 | `Escape` | Clear selection. |
 | `Delete` / `Backspace` | Delete selected nodes (ignored while an input, textarea or select has focus). |
@@ -96,9 +97,10 @@ parent is fixed; a drag only adds children.
 
 - Labels use a visible border from the diagram theme (`labelStroke`, same node
   border width as the other shapes).
-- A selected label exposes one triangular resize grip in the bottom-right
-  corner instead of eight handles. The box follows the pointer while dragging
-  and the whole resize is one undo entry.
+- A selected label paints its bottom-right corner using the diagram theme’s
+  `labelResizeFill` and `labelResizeSize` tokens instead of exposing eight
+  handles. The box follows the pointer while dragging and the whole resize is
+  one undo entry.
 - Text that exceeds the box scrolls inside it with thin scrollbars. The wheel
   over an overflowing label scrolls the label instead of panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
@@ -144,7 +146,8 @@ File System Access API is used when available. Other browsers fall back to a fil
 
 ## Canvas
 
-- Pan: middle/right mouse drag, or scroll.
+- Pan: left, middle or right mouse drag on empty canvas, or scroll.
+- Box select: `Shift+drag` on empty canvas.
 - Zoom: wheel, or `Ctrl/Cmd` + wheel depending on browser.
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
   Linux shell disables WebKitGTK's native page zoom and forwards the gesture to

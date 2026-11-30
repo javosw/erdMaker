@@ -371,28 +371,35 @@ button:disabled {
   word-break: normal;
 }
 
-/* Labels use a single triangular grip in the bottom-right corner. */
-.react-flow__resize-control.eer-label-resize-control {
-  width: 18px;
-  height: 18px;
+/*
+ * The resize affordance paints the label's bottom-right corner itself. The
+ * control sits inside the border so the wedge belongs to the label surface.
+ */
+.react-flow__resize-control.handle.eer-label-resize-control {
+  width: var(--erd-label-resize-size);
+  height: var(--erd-label-resize-size);
+  left: auto;
+  top: auto;
+  right: var(--erd-node-border-width);
+  bottom: var(--erd-node-border-width);
+  translate: 0 0;
+  padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
-  translate: -100% -100%;
-  display: grid;
-  place-items: end;
   z-index: 9;
   cursor: nwse-resize;
 }
 
-.eer-label-resize-grip {
-  width: 14px;
-  height: 14px;
+.eer-label-resize-wedge {
+  display: block;
+  width: 100%;
+  height: 100%;
   pointer-events: none;
 }
 
-.eer-label-resize-grip path {
-  fill: var(--erd-selection);
+.eer-label-resize-wedge path {
+  fill: var(--erd-label-resize-fill, var(--erd-selection));
 }
 
 .eer-label-text::-webkit-scrollbar {

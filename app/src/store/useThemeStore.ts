@@ -40,6 +40,8 @@ export const useThemeStore = create<ThemeStore>()(
         const userDiagramThemes = (persisted.userDiagramThemes ?? []).map((theme) => ({
           ...theme,
           labelStroke: theme.labelStroke ?? theme.edge,
+          labelResizeFill: theme.labelResizeFill ?? theme.selection,
+          labelResizeSize: theme.labelResizeSize ?? 16,
         }));
         if (version < 1) {
           return { appThemeId: DEFAULT_APP_THEME_ID, userDiagramThemes };

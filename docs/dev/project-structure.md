@@ -17,6 +17,7 @@ app/
 │   ├── smoke-neighbors.mjs
 │   ├── smoke-export-selection.mjs
 │   ├── smoke-inspector.mjs
+│   ├── smoke-inspector-bottom.mjs
 │   ├── smoke-theme-tabs.mjs
 │   ├── smoke-theme-matrix.mjs
 │   ├── smoke-theme-reset.mjs

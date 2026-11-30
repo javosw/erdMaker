@@ -137,6 +137,8 @@ export interface DiagramTheme {
   labelFill: string;
   labelStroke: string;
   labelText: string;
+  labelResizeFill: string;
+  labelResizeSize: number;
   selection: string;
   connectionHalo: string;
   accentLine: string;

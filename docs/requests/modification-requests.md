@@ -47,6 +47,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-21 | High contrast theme pairs | Done | Colorful and Reserved light/dark pairs for app and diagram, with semantic shape colours and non-black dark canvases. |
 | T-22 | Classic Compact Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
 | T-23 | Default app theme | Done | High Contrast Reserved (light) is the fresh-install default; version-0 stores migrate once. |
+| T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
 
 ### Theme update policy
 
@@ -95,6 +96,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-12 | Label resize UX | Done | Single triangular bottom-right grip, live dimensions while dragging, one undo entry per resize. |
 | S-13 | Label border | Done | Labels use the diagram theme `labelStroke` token and the same node border width as other shapes. |
 | S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
+| S-15 | Label resize corner | Done | The bottom-right corner is painted inside the label border and uses theme tokens for fill and size. |
+| S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click multi-selects. |
 
 ## 5. Inspector and popups
 
@@ -111,6 +114,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-09 | Keep popup open when adding child elements | Done | Attributes, child attributes and extensions keep the parent inspector open. |
 | I-10 | Subtle add feedback | Done | The add button turns accent and swaps `+` for a check for 900 ms; the popup does not reflow. |
 | I-11 | Label text overflow | Done | Scrollbars when content overflows; optional Wrap text controls horizontal scrolling. |
+| I-12 | Inspector near viewport edges | Done | Popup height clamps to the available viewport and re-clamps on resize; bottom controls remain reachable. |
 
 ## 6. Persistence, files and code
 
@@ -217,3 +221,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 23. Zoom and fit view are grouped in the canvas controls; the toolbar has no fit button.
 24. Classic Compact Dark is available and uses the same semantic shape colours.
 25. New attributes and extensions share the same clockwise radial placement.
+26. The label resize corner is painted inside the border and its fill/size are theme tokens.
+27. A relationship inspector near the bottom edge clamps to the viewport, scrolls to its last control and adapts to window resize.
+28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.

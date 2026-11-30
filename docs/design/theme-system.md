@@ -51,6 +51,8 @@ app/src/themes/
     "attributeFill": "#ff9b8e",
     "labelFill": "#ffffff",
     "labelStroke": "#1f2430",
+    "labelResizeFill": "#d62839",
+    "labelResizeSize": 16,
     "nodeRadius": 0,
     "nodeBorderWidth": 1.5,
     "nodePadding": 4,
@@ -79,6 +81,7 @@ The schema enforces compact values:
 | Diagram connection halo | 1–6 px |
 | Diagram node padding | 2–8 px |
 | Diagram label padding | 2–10 px |
+| Diagram label resize corner | 8–28 px |
 | Diagram edge width | 0.5–3 px |
 | Diagram font size | 10–16 px |
 
@@ -99,7 +102,7 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 ## 6. Diagram theme tokens
 
 - Surface: `canvas`, `grid`.
-- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
+- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 

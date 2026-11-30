@@ -59,6 +59,7 @@ const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = 
       "labelFill",
       "labelStroke",
       "labelText",
+      "labelResizeFill",
       "selection",
       "connectionHalo",
     ],

@@ -52,9 +52,9 @@ try {
   const resizeControls = await page
     .locator(".eer-label .react-flow__resize-control")
     .count();
-  const grips = await page.locator(".eer-label-resize-grip").count();
+  const grips = await page.locator(".eer-label-resize-wedge").count();
   if (resizeControls !== 1 || grips !== 1) {
-    throw new Error(`Expected one triangular resize grip, got ${resizeControls} controls.`);
+    throw new Error(`Expected one painted resize corner, got ${resizeControls} controls.`);
   }
   const border = await page.locator(".eer-label").evaluate((element) => {
     const style = getComputedStyle(element);
@@ -66,6 +66,22 @@ try {
   });
   if (border.style === "none" || border.width <= 0 || border.color === "rgba(0, 0, 0, 0)") {
     throw new Error(`The label border is not visible: ${JSON.stringify(border)}`);
+  }
+  const labelRect = await page.locator(".eer-label").boundingBox();
+  const gripRect = await page.locator(".eer-label-resize-control").boundingBox();
+  if (
+    !labelRect ||
+    !gripRect ||
+    gripRect.x + gripRect.width > labelRect.x + labelRect.width + 0.5 ||
+    gripRect.y + gripRect.height > labelRect.y + labelRect.height + 0.5
+  ) {
+    throw new Error(`The resize corner is outside the label: ${JSON.stringify({ labelRect, gripRect })}`);
+  }
+  const gripFill = await page
+    .locator(".eer-label-resize-wedge path")
+    .evaluate((element) => getComputedStyle(element).fill);
+  if (gripFill === "none" || gripFill === "rgba(0, 0, 0, 0)") {
+    throw new Error(`The resize corner is not painted: ${gripFill}`);
   }
 
   const initial = await labelBox();

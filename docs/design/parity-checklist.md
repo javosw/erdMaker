@@ -84,7 +84,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 13. Undo; verify positions restore in one step.
 14. Open Source; verify YAML; apply; verify canvas.
 15. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently.
-16. Box-select on the Classic Compact canvas; verify the canvas background never flashes.
+16. `Shift+drag` a selection box on the Classic Compact canvas; verify the canvas background never flashes and a plain drag pans.
 17. Export whole PNG; verify cropped image.
 18. Select two nodes; export selection; verify only those nodes.
 19. Pinch on the touchpad; verify only the diagram zooms.

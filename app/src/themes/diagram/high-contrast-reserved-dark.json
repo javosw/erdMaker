@@ -25,6 +25,8 @@
     "labelFill": "#111c2e",
     "labelStroke": "#e2e8f0",
     "labelText": "#e2e8f0",
+    "labelResizeFill": "#fb7185",
+    "labelResizeSize": 16,
     "selection": "#fb7185",
     "connectionHalo": "#60a5fa",
     "accentLine": "#60a5fa",

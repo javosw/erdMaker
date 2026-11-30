@@ -76,10 +76,12 @@ try {
   const right = Math.max(...boxes.map((box) => box.x + box.width)) + 30;
   const bottom = Math.max(...boxes.map((box) => box.y + box.height)) + 30;
 
+  await page.keyboard.down("Shift");
   await page.mouse.move(Math.max(5, left), Math.max(60, top));
   await page.mouse.down();
   await page.mouse.move(right, bottom, { steps: 12 });
   await page.mouse.up();
+  await page.keyboard.up("Shift");
   await page.waitForTimeout(200);
 
   const selectedText = await page.locator(".status-selected").textContent();
@@ -91,6 +93,24 @@ try {
     .evaluate((element) => getComputedStyle(element).display)
     .catch(() => "none");
   if (duplicateBox !== "none") throw new Error("The duplicate selection rectangle is visible.");
+
+  // A plain left drag on empty canvas must pan instead of drawing a box.
+  await page.mouse.click(200, 700);
+  await page.waitForTimeout(100);
+  const viewportBefore = await page
+    .locator(".react-flow__viewport")
+    .evaluate((element) => getComputedStyle(element).transform);
+  await page.mouse.move(200, 700);
+  await page.mouse.down();
+  await page.mouse.move(320, 760, { steps: 10 });
+  await page.mouse.up();
+  await page.waitForTimeout(150);
+  const viewportAfter = await page
+    .locator(".react-flow__viewport")
+    .evaluate((element) => getComputedStyle(element).transform);
+  if (viewportBefore === viewportAfter) {
+    throw new Error("A plain left drag did not pan the diagram.");
+  }
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Pinch/selection smoke passed", {

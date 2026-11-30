@@ -27,8 +27,9 @@ green. Their dark canvases are `#0b1020` and `#0f172a` rather than pure black.
 canvas with bright strokes.
 
 Labels use the theme’s `labelStroke` token and the same node border width as the
-other EER shapes. A selected label shows a single triangular resize grip in the
-bottom-right corner instead of eight handles.
+other EER shapes. A selected label paints its bottom-right corner with the
+theme’s `labelResizeFill` and `labelResizeSize` tokens instead of showing eight
+separate handles.
 
 ## Attribute decorations
 

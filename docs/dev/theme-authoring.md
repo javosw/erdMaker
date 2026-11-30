@@ -77,6 +77,8 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
     "labelFill": "#ffffff",
     "labelStroke": "#1f2430",
     "labelText": "#1f2430",
+    "labelResizeFill": "#d62839",
+    "labelResizeSize": 16,
     "selection": "#d62839",
     "connectionHalo": "#2563eb",
     "accentLine": "#93c5fd",
@@ -113,6 +115,7 @@ The schema in `src/themes/schema.ts` enforces compact values:
 - spacing 2–12 px;
 - node padding 2–8 px;
 - label padding 2–10 px;
+- label resize corner 8–28 px;
 - node border 0.5–3 px;
 - edge width 0.5–3 px;
 - font size 10–16 px.

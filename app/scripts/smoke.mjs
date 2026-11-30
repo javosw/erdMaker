@@ -42,7 +42,7 @@ try {
   const entity = page.locator(".eer-entity").first();
   const relationship = page.locator(".eer-relationship").first();
   await entity.click();
-  await relationship.click({ modifiers: ["Shift"] });
+  await relationship.click({ modifiers: ["Control"] });
   const selectedText = await page.locator(".status-selected").textContent();
   if (!selectedText?.includes("2 selected")) throw new Error(`Multi-select failed: ${selectedText}`);
 

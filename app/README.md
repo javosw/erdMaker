@@ -50,8 +50,8 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 ## Interaction cheat sheet
 
 - Click: select.
-- Shift+click: multi-select.
-- Drag empty canvas: selection box.
+- Ctrl/Cmd+click or Shift+click: multi-select.
+- Drag empty canvas: pan. Shift+drag: selection box.
 - Right-click canvas: add an entity, relationship or label.
 - Double-click: open the property popup.
 - Zoom and fit view: grouped in the canvas controls at the bottom-left.

@@ -171,6 +171,8 @@ function canonicalTheme(theme: DiagramTheme): DiagramTheme {
     labelFill: theme.labelFill,
     labelStroke: theme.labelStroke ?? theme.edge,
     labelText: theme.labelText,
+    labelResizeFill: theme.labelResizeFill ?? theme.selection,
+    labelResizeSize: theme.labelResizeSize ?? 16,
     selection: theme.selection,
     connectionHalo: theme.connectionHalo,
     accentLine: theme.accentLine,

@@ -101,6 +101,7 @@ export function Canvas() {
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
+  const modifiedClickSelection = useRef<{ nodeId: string; ids: string[] } | null>(null);
 
   const nodeCache = useRef<FlowNodeCache>(new Map());
   const nodes = useMemo(
@@ -235,6 +236,20 @@ export function Canvas() {
     endTransaction();
   };
 
+  const onNodeClick = (
+    event: ReactMouseEvent,
+    node: EerFlowNode,
+  ) => {
+    if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return;
+    const snapshot = modifiedClickSelection.current;
+    modifiedClickSelection.current = null;
+    if (!snapshot || snapshot.nodeId !== node.id) return;
+    const next = snapshot.ids.includes(node.id)
+      ? snapshot.ids.filter((id) => id !== node.id)
+      : [...snapshot.ids, node.id];
+    setSelection(next);
+  };
+
   const openCanvasMenu = (event: MouseEvent | ReactMouseEvent) => {
     event.preventDefault();
     const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
@@ -256,6 +271,33 @@ export function Canvas() {
     if (kind === "label") api.addLabel(canvasMenu.flowX, canvasMenu.flowY);
     setCanvasMenu(null);
   };
+
+  // React Flow's multiSelectionKeyCode would make Ctrl/Cmd+drag a group drag,
+  // which conflicts with the coherent attribute-cluster drag. Capture the
+  // modifier + selection before React Flow handles the click and apply the
+  // toggle ourselves after onNodeClick.
+  useEffect(() => {
+    const captureModifiedClick = (event: PointerEvent) => {
+      if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
+        modifiedClickSelection.current = null;
+        return;
+      }
+      const target = event.target;
+      const nodeElement =
+        target instanceof Element ? target.closest(".react-flow__node") : null;
+      const nodeId = nodeElement?.getAttribute("data-id");
+      if (!nodeId) {
+        modifiedClickSelection.current = null;
+        return;
+      }
+      modifiedClickSelection.current = {
+        nodeId,
+        ids: [...useDiagramStore.getState().selectedIds],
+      };
+    };
+    window.addEventListener("pointerdown", captureModifiedClick, true);
+    return () => window.removeEventListener("pointerdown", captureModifiedClick, true);
+  }, []);
 
   useEffect(() => {
     if (!canvasMenu) return;
@@ -289,6 +331,7 @@ export function Canvas() {
         maxZoom={MAX_ZOOM}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
+        onNodeClick={onNodeClick}
         onNodeDoubleClick={(_event, node) => openInspector(node.id)}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
@@ -303,13 +346,12 @@ export function Canvas() {
           setCanvasMenu(null);
         }}
         connectionMode={ConnectionMode.Loose}
-        selectionOnDrag
-        panOnDrag={[1, 2]}
+        panOnDrag={[0, 1, 2]}
         panOnScroll
         zoomOnScroll
         zoomActivationKeyCode={["Meta", "Control"]}
-        selectionKeyCode={null}
-        multiSelectionKeyCode="Shift"
+        selectionKeyCode="Shift"
+        multiSelectionKeyCode="Alt"
         deleteKeyCode={null}
         connectOnClick={false}
         connectionRadius={32}

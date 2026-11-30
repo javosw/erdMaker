@@ -519,6 +519,10 @@ export function Inspector() {
   const viewport = useViewport(); // Re-position the popup when the canvas moves or zooms.
 
   const [dragOffset, setDragOffset] = useState({ x: 0, y: 0 });
+  const [windowSize, setWindowSize] = useState(() => ({
+    width: window.innerWidth,
+    height: window.innerHeight,
+  }));
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -526,6 +530,13 @@ export function Inspector() {
     originX: number;
     originY: number;
   } | null>(null);
+
+  useEffect(() => {
+    const onResize = () =>
+      setWindowSize({ width: window.innerWidth, height: window.innerHeight });
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   const node =
     inspectorNodeId && selectedIds.includes(inspectorNodeId)
@@ -541,22 +552,30 @@ export function Inspector() {
     const size = nodeSize(node);
     const right = flowToScreenPosition({ x: node.x + size.width + 16, y: node.y });
     const left = flowToScreenPosition({ x: node.x - 384, y: node.y });
-    const x = right.x + 360 > window.innerWidth ? left.x : right.x;
+    const x = right.x + 360 > windowSize.width ? left.x : right.x;
     return {
-      left: Math.max(12, Math.min(x, window.innerWidth - 376)),
-      top: Math.max(76, Math.min(right.y, window.innerHeight - 420)),
+      left: Math.max(12, Math.min(x, windowSize.width - 376)),
+      top: Math.max(76, Math.min(right.y, Math.max(76, windowSize.height - 240))),
     };
-  }, [flowToScreenPosition, node, viewport]);
+  }, [flowToScreenPosition, node, viewport, windowSize]);
 
   if (!node) return null;
 
+  const top = Math.max(
+    76,
+    Math.min(basePosition.top + dragOffset.y, Math.max(76, windowSize.height - 240)),
+  );
   const position = {
-    left: Math.max(12, Math.min(basePosition.left + dragOffset.x, window.innerWidth - 376)),
-    top: Math.max(76, Math.min(basePosition.top + dragOffset.y, window.innerHeight - 160)),
+    left: Math.max(
+      12,
+      Math.min(basePosition.left + dragOffset.x, windowSize.width - 376),
+    ),
+    top,
   };
+  const maxHeight = Math.min(620, Math.max(220, windowSize.height - top - 12));
 
   return (
-    <div className="inspector-popup" style={position}>
+    <div className="inspector-popup" style={{ ...position, maxHeight }}>
       <div
         className="inspector-head inspector-drag-handle"
         style={{ touchAction: "none" }}

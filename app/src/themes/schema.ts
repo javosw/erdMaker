@@ -53,6 +53,8 @@ export const diagramThemeTokensSchema = z.object({
   labelFill: color,
   labelStroke: color.optional(),
   labelText: color,
+  labelResizeFill: color.optional(),
+  labelResizeSize: z.number().min(8).max(28).optional(),
   selection: color,
   connectionHalo: color.default("#2563eb"),
   accentLine: color,
@@ -101,6 +103,8 @@ export function diagramThemeFromFile(file: DiagramThemeFile): DiagramTheme {
     name: file.name,
     ...file.tokens,
     labelStroke: file.tokens.labelStroke ?? file.tokens.edge,
+    labelResizeFill: file.tokens.labelResizeFill ?? file.tokens.selection,
+    labelResizeSize: file.tokens.labelResizeSize ?? 16,
   };
 }
 

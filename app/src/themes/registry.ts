@@ -72,6 +72,8 @@ export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   labelFill: "#ffffff",
   labelStroke: "#1f2430",
   labelText: "#1f2430",
+  labelResizeFill: "#d62839",
+  labelResizeSize: 16,
   selection: "#d62839",
   connectionHalo: "#2563eb",
   accentLine: "#93c5fd",
@@ -175,6 +177,12 @@ export function normalizeDiagramTheme(value: unknown): DiagramTheme {
     ...parsed.data,
     labelStroke:
       parsed.data.labelStroke ?? parsed.data.edge ?? FALLBACK_DIAGRAM_THEME.labelStroke,
+    labelResizeFill:
+      parsed.data.labelResizeFill ??
+      parsed.data.selection ??
+      FALLBACK_DIAGRAM_THEME.labelResizeFill,
+    labelResizeSize:
+      parsed.data.labelResizeSize ?? FALLBACK_DIAGRAM_THEME.labelResizeSize,
     id: typeof input.id === "string" ? input.id : FALLBACK_DIAGRAM_THEME.id,
     name: typeof input.name === "string" ? input.name : FALLBACK_DIAGRAM_THEME.name,
     revision:

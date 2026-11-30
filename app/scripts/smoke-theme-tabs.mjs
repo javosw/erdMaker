@@ -85,6 +85,20 @@ try {
     throw new Error(`Unexpected current theme: ${currentTheme}`);
   }
 
+  await page.getByRole("button", { name: /Lines, labels & halo/ }).click();
+  if (
+    (await page.locator(".color-field", { hasText: "Label resize corner" }).count()) !== 1
+  ) {
+    throw new Error("The label resize corner color token is not editable.");
+  }
+  await page.getByRole("button", { name: /Geometry & typography/ }).click();
+  if (
+    (await page.locator(".theme-metrics label", { hasText: "Label resize size" }).count()) !==
+    1
+  ) {
+    throw new Error("The label resize size token is not editable.");
+  }
+
   // Editing the canvas token must repaint the real React Flow surface, not
   // only the CSS variable or the small preview inside the dialog.
   const canvasInput = page.locator(".theme-color-grid input[type=color]").first();
