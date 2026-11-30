@@ -18,9 +18,14 @@ import { DIAGRAM_COLOR_FIELDS } from "../domain/theme";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
-const HIGH_CONTRAST_IDS = [
+const HIGH_CONTRAST_APP_IDS = [
   "high-contrast-colorful",
   "high-contrast-colorful-dark",
+  "high-contrast-reserved",
+  "high-contrast-reserved-dark",
+];
+
+const HIGH_CONTRAST_DIAGRAM_IDS = [
   "high-contrast-reserved",
   "high-contrast-reserved-dark",
 ];
@@ -30,10 +35,6 @@ const NEW_THEME_IDS = [
   "black-white-dark",
   "grayscale",
   "grayscale-dark",
-  "paper",
-  "paper-dark",
-  "paper-color",
-  "paper-color-dark",
 ];
 
 function relativeLuminance(hex: string): number {
@@ -56,7 +57,7 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe("theme registry", () => {
-  it("ships the Classic, high-contrast, monochrome, grayscale and paper themes", () => {
+  it("ships the trimmed Classic, high-contrast, monochrome and grayscale themes", () => {
     expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
       "aero-compact",
       "aero-compact-dark",
@@ -68,10 +69,6 @@ describe("theme registry", () => {
       "high-contrast-colorful-dark",
       "high-contrast-reserved",
       "high-contrast-reserved-dark",
-      "paper",
-      "paper-color",
-      "paper-color-dark",
-      "paper-dark",
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
       "black-white",
@@ -80,14 +77,8 @@ describe("theme registry", () => {
       "classic-compact-dark",
       "grayscale",
       "grayscale-dark",
-      "high-contrast-colorful",
-      "high-contrast-colorful-dark",
       "high-contrast-reserved",
       "high-contrast-reserved-dark",
-      "paper",
-      "paper-color",
-      "paper-color-dark",
-      "paper-dark",
     ]);
   });
 
@@ -98,14 +89,14 @@ describe("theme registry", () => {
   });
 
   it("loads the bundled app themes", () => {
-    expect(APP_THEMES.length).toBeGreaterThanOrEqual(6);
+    expect(APP_THEMES.length).toBe(10);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact-dark")).toBe(true);
     expect(getAppTheme("aero-compact-dark").mode).toBe("dark");
   });
 
   it("loads the bundled diagram themes", () => {
-    expect(DIAGRAM_THEMES.length).toBeGreaterThanOrEqual(6);
+    expect(DIAGRAM_THEMES.length).toBe(8);
     expect(getDiagramTheme("classic-compact").canvas).toBe("#ffffff");
     expect(getDiagramTheme("classic-compact").entityFill).toBe("#ffdd91");
     expect(getDiagramTheme("classic-compact-dark").canvas).toBe("#111318");
@@ -114,7 +105,7 @@ describe("theme registry", () => {
   });
 
   it("loads the high-contrast app pairs with solid, compact chrome", () => {
-    for (const id of HIGH_CONTRAST_IDS) {
+    for (const id of HIGH_CONTRAST_APP_IDS) {
       const theme = getAppTheme(id);
       expect(theme.id).toBe(id);
       expect(theme.uiRadius).toBe(0);
@@ -128,8 +119,8 @@ describe("theme registry", () => {
     expect(getAppTheme("high-contrast-reserved-dark").mode).toBe("dark");
   });
 
-  it("loads high-contrast diagram pairs with semantic colours", () => {
-    for (const id of HIGH_CONTRAST_IDS) {
+  it("loads the high-contrast reserved diagram pair with semantic colours", () => {
+    for (const id of HIGH_CONTRAST_DIAGRAM_IDS) {
       const theme = getDiagramTheme(id);
       const fills = [
         theme.entityFill,
@@ -145,14 +136,13 @@ describe("theme registry", () => {
       expect(new Set(fills).size).toBe(4);
     }
 
-    // Dark high-contrast themes deliberately avoid pure black so the diagram
+    // The dark reserved canvas deliberately avoids pure black so the diagram
     // stays legible even with a dark application theme.
-    expect(getDiagramTheme("high-contrast-colorful-dark").canvas).not.toBe("#000000");
     expect(getDiagramTheme("high-contrast-reserved-dark").canvas).not.toBe("#000000");
   });
 
   it("keeps high-contrast text readable on every node surface", () => {
-    for (const id of HIGH_CONTRAST_IDS) {
+    for (const id of HIGH_CONTRAST_DIAGRAM_IDS) {
       const theme = getDiagramTheme(id);
       const pairs: Array<[string, string]> = [
         [theme.entityText, theme.entityFill],
@@ -167,7 +157,7 @@ describe("theme registry", () => {
       }
     }
 
-    for (const id of HIGH_CONTRAST_IDS) {
+    for (const id of HIGH_CONTRAST_APP_IDS) {
       const theme = getAppTheme(id);
       expect(contrastRatio(theme.uiText, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(theme.uiMuted, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
@@ -188,6 +178,9 @@ describe("theme registry", () => {
       "uiAccent",
       "uiAccentText",
       "uiAccentLine",
+      "uiMinimapBackground",
+      "uiMinimapMask",
+      "uiMinimapViewport",
     ];
     for (const id of ["black-white", "black-white-dark"]) {
       const diagram = getDiagramTheme(id);
@@ -221,12 +214,9 @@ describe("theme registry", () => {
     }
   });
 
-  it("uses paper textures in both paper families", () => {
-    for (const id of ["paper", "paper-dark", "paper-color", "paper-color-dark"]) {
-      const theme = getDiagramTheme(id);
-      expect(theme.canvasTexture).toBe("paper");
-      expect(theme.nodeTexture).toBe("paper");
-      expect(theme.textureStrength).toBeGreaterThan(0);
+  it("keeps the minimap viewport border legible on every app theme", () => {
+    for (const theme of APP_THEMES) {
+      expect(contrastRatio(theme.uiMinimapViewport, theme.uiMinimapBackground)).toBeGreaterThanOrEqual(3);
     }
   });
 
@@ -302,7 +292,14 @@ describe("theme file codec", () => {
   });
 
   it("round-trips the surface texture tokens", () => {
-    const theme = getDiagramTheme("paper");
+    const theme = {
+      ...getDiagramTheme("grayscale"),
+      id: "paper-texture-test",
+      name: "Paper texture test",
+      canvasTexture: "paper" as const,
+      nodeTexture: "paper" as const,
+      textureStrength: 0.16,
+    };
     const file = diagramThemeToFile(theme);
     const parsed = parseThemeFile(JSON.stringify(file));
     expect(parsed.scope).toBe("diagram");

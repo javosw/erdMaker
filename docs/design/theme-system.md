@@ -22,10 +22,6 @@ app/src/themes/
 │   ├── black-white-dark.json
 │   ├── grayscale.json
 │   ├── grayscale-dark.json
-│   ├── paper.json
-│   ├── paper-dark.json
-│   ├── paper-color.json
-│   ├── paper-color-dark.json
 │   ├── high-contrast-colorful.json
 │   ├── high-contrast-colorful-dark.json
 │   ├── high-contrast-reserved.json
@@ -37,12 +33,6 @@ app/src/themes/
 │   ├── black-white-dark.json
 │   ├── grayscale.json
 │   ├── grayscale-dark.json
-│   ├── paper.json
-│   ├── paper-dark.json
-│   ├── paper-color.json
-│   ├── paper-color-dark.json
-│   ├── high-contrast-colorful.json
-│   ├── high-contrast-colorful-dark.json
 │   ├── high-contrast-reserved.json
 │   └── high-contrast-reserved-dark.json
 ├── schema.ts
@@ -115,9 +105,24 @@ No bundled theme uses large radii or expansive spacing. User themes are validate
 - Text: `uiText`, `uiMuted`.
 - Lines: `uiBorder`, `uiAccentLine`.
 - Accent: `uiAccent`, `uiAccentText`.
+- Minimap: `uiMinimapBackground`, `uiMinimapMask`, `uiMinimapViewport`.
 - Metrics: `uiRadius`, `uiBorderWidth`, `uiAccentLineWidth`, `uiToolbarHeight`, `uiControlHeight`, `uiSpaceXs/Sm/Md`, `uiFontSize`, `uiFontFamily`.
 
 Mapped to `--ui-*` variables by `appThemeToCssVars`.
+
+### Minimap
+
+The minimap is part of the app chrome, not the diagram snapshot:
+
+- the frame uses `uiBorder`, `uiBorderWidth`, `uiRadius` and the app shadow;
+- `uiMinimapBackground` paints the minimap surface;
+- `uiMinimapMask` dims the area outside the viewport rectangle;
+- `uiMinimapViewport` is the stroke of the viewport rectangle.
+
+Every app theme must keep `uiMinimapViewport` at a contrast ratio of at least
+3:1 against `uiMinimapBackground` and against the effective masked surface. The
+`smoke:minimap` test verifies the computed colours, the frame inheritance and the
+contrast for the default and Aero dark themes.
 
 ## 6. Diagram theme tokens
 
@@ -139,10 +144,11 @@ also survive the PNG export. Labels and the theme preview use the same texture
 as an inline SVG data URL.
 
 The pure **Black & White** pair deliberately uses `none` and a strength of `0`,
-so it contains only `#000000` and `#ffffff`. **Grayscale** uses `grain`;
-**Paper** and **Colored Paper** use `paper`. The paper tile is made of short,
-seeded fibres and specks rather than long waves, so it reads as paper at normal
-zoom and stays legible behind text.
+so it contains only `#000000` and `#ffffff`. **Grayscale** uses `grain`. The
+`paper` texture kind remains available for user-authored themes even though the
+bundled Paper and Colored Paper families were removed. The paper tile is made
+of short, seeded fibres and specks rather than long waves, so it reads as paper
+at normal zoom and stays legible behind text.
 
 ### Canvas painting
 
@@ -160,10 +166,10 @@ on top. This keeps textured exports identical to the on-screen canvas.
 
 ## 7. Bundled themes
 
-The app ships fourteen app themes and fourteen diagram themes: the Aero pair,
-the two high-contrast light/dark families, the Classic diagram pair, and the
-Black & White, Grayscale, Paper and Colored Paper light/dark families in both
-scopes.
+The app ships ten app themes and eight diagram themes: the Aero pair, the
+High Contrast Colorful app pair, the High Contrast Reserved pair in both
+scopes, the Black & White and Grayscale pairs in both scopes, and the Classic
+diagram pair.
 
 **High Contrast Reserved** is the default app theme. It uses a formal
 blue/slate palette, solid panels, 1.5 px borders, no blur and 48 px compact
@@ -179,45 +185,42 @@ themes in the Custom tab.
 
 ### High contrast pairs
 
-Two extra theme families ship as light/dark pairs:
+- **High Contrast Colorful** is an app-only light/dark pair and uses saturated,
+  clearly different hues.
+- **High Contrast Reserved** ships for both app and diagram themes with a formal
+  office/technical palette: entities blue, relationships amber, attributes
+  violet and extensions green.
 
-- **High Contrast Colorful** uses saturated, clearly different hues:
-  entities are yellow, relationships cyan, attributes pink and extensions green.
-- **High Contrast Reserved** uses a formal office/technical palette:
-  entities blue, relationships amber, attributes violet and extensions green.
-
-Both families use a zero radius, 2 px diagram borders, 2.5 px lines, 700-weight
-labels and solid panels (no blur). The dark diagram canvases are `#0b1020` and
-`#0f172a`, never pure black, so light strokes and labels remain readable.
+The diagram Reserved pair uses zero radius, 2 px borders, 2.5 px lines,
+700-weight labels and a `#0f172a` dark canvas, never pure black, so light
+strokes and labels remain readable. Both app pairs use solid panels (no blur).
 
 ### Semantic diagram colours
 
-| Element | Colorful | Reserved |
-|---|---|---|
-| Entity | Yellow | Blue |
-| Relationship | Cyan | Amber |
-| Attribute | Pink | Violet |
-| Extension | Green | Green/slate |
-| Label | Neutral surface | Neutral surface |
+| Element | Reserved |
+|---|---|
+| Entity | Blue |
+| Relationship | Amber |
+| Attribute | Violet |
+| Extension | Green/slate |
+| Label | Neutral surface |
 
 The semantic hue is kept across the light/dark pair; only the fill lightness,
 stroke brightness and text colour change. This keeps the meaning of each shape
 stable when switching appearances.
 
-### Monochrome, grayscale and paper families
+### Monochrome and grayscale families
 
 | Family | Light / dark ids | Palette | Texture |
 |---|---|---|---|
 | **Black & White** | `black-white`, `black-white-dark` | Only `#000000` and `#ffffff`; no gray tokens | None |
 | **Grayscale** | `grayscale`, `grayscale-dark` | Neutral grays with a subtle tonal hierarchy | `grain` |
-| **Paper** | `paper`, `paper-dark` | Warm neutral paper tones | `paper` |
-| **Colored Paper** | `paper-color`, `paper-color-dark` | Cream canvas with yellow, blue, pink and green paper notes | `paper` |
 
-Both scopes ship all four families. In the diagram scope the texture is visible
-on the canvas, the EER shapes and the labels; app themes use the same palette
-without adding texture to the chrome. Selected nodes use a slightly thicker
-border, which keeps the pure black-and-white pair distinguishable without
-introducing a gray or a colour.
+Both scopes ship both families. In the diagram scope the grain is visible on
+the canvas, the EER shapes and the labels; the app themes use the same neutral
+palette without adding texture to the chrome. Selected nodes use a slightly
+thicker border, which keeps the pure black-and-white pair distinguishable
+without introducing a gray or a colour.
 
 Existing theme stores from before the default change are migrated once to
 High Contrast Reserved; their user-imported diagram themes are preserved and

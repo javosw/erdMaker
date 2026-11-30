@@ -104,10 +104,10 @@ try {
     throw new Error(`Classic did not restore a white canvas: ${JSON.stringify(restored)}`);
   }
 
-  await clickTheme("High Contrast Colorful");
-  const colorful = await backgrounds();
-  if (colorful.svg !== rgb("#fffdf7")) {
-    throw new Error(`The colorful light canvas did not apply: ${colorful.svg}`);
+  await clickTheme("Grayscale");
+  const grayscale = await backgrounds();
+  if (grayscale.svg !== rgb("#f5f5f5")) {
+    throw new Error(`The grayscale light canvas did not apply: ${grayscale.svg}`);
   }
 
   if (errors.length) throw new Error(errors.join("\n"));
@@ -116,7 +116,7 @@ try {
     darkDiagram: darkDiagram.svg,
     darkApp: darkApp.svg,
     restored: restored.svg,
-    colorful: colorful.svg,
+    grayscale: grayscale.svg,
   });
 } finally {
   await browser.close();

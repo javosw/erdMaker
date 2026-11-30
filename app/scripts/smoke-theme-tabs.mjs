@@ -139,7 +139,7 @@ try {
   }
 
   await search.fill("High Contrast");
-  if ((await page.locator(".theme-card").count()) !== 4) {
+  if ((await page.locator(".theme-card").count()) !== 2) {
     throw new Error("The high-contrast diagram themes are not all listed.");
   }
   await search.fill("");
@@ -154,8 +154,8 @@ try {
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  await page.getByRole("button", { name: /High Contrast Colorful Dark/ }).first().click();
-  if ((await cssVar("--erd-canvas")) !== "#0b1020") {
+  await page.getByRole("button", { name: /High Contrast Reserved Dark/ }).first().click();
+  if ((await cssVar("--erd-canvas")) !== "#0f172a") {
     throw new Error("The high-contrast diagram theme did not apply.");
   }
   if ((await cssVar("--ui-background-top")) !== "#121a2e") {
@@ -164,7 +164,7 @@ try {
   const highContrastBackground = await page
     .locator(".react-flow")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  if (highContrastBackground !== "rgb(11, 16, 32)") {
+  if (highContrastBackground !== "rgb(15, 23, 42)") {
     throw new Error(`The high-contrast canvas did not repaint: ${highContrastBackground}`);
   }
 
@@ -172,7 +172,7 @@ try {
   console.log("Theme tabs smoke passed", {
     tabs: 3,
     appTheme: "High Contrast Colorful Dark",
-    diagramTheme: "High Contrast Colorful Dark",
+    diagramTheme: "High Contrast Reserved Dark",
   });
 } finally {
   await browser.close();

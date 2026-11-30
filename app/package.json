@@ -19,6 +19,7 @@
     "smoke:theme-matrix": "node scripts/smoke-theme-matrix.mjs",
     "smoke:theme-reset": "node scripts/smoke-theme-reset.mjs",
     "smoke:dark-canvas": "node scripts/smoke-dark-canvas.mjs",
+    "smoke:minimap": "node scripts/smoke-minimap.mjs",
     "smoke:default-theme": "node scripts/smoke-default-theme.mjs",
     "smoke:extension-placement": "node scripts/smoke-extension-placement.mjs",
     "smoke:label": "node scripts/smoke-label.mjs",

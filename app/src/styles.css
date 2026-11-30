@@ -588,8 +588,8 @@ button:disabled {
   overflow: hidden;
   border: var(--ui-border-width) solid var(--ui-border);
   border-radius: var(--ui-radius);
-  background: var(--ui-panel) !important;
-  box-shadow: 0 6px 22px rgb(15 23 42 / 12%);
+  background: var(--ui-minimap-background, var(--ui-panel)) !important;
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--ui-text) 14%, transparent);
 }
 
 .react-flow__attribution {

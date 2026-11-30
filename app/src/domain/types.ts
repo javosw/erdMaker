@@ -102,6 +102,9 @@ export interface AppTheme {
   uiAccent: string;
   uiAccentText: string;
   uiAccentLine: string;
+  uiMinimapBackground: string;
+  uiMinimapMask: string;
+  uiMinimapViewport: string;
   uiRadius: number;
   uiBorderWidth: number;
   uiAccentLineWidth: number;

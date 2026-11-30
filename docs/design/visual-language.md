@@ -19,25 +19,27 @@ The associative-entity diamond is inscribed so its corners touch the four sides 
 
 Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Black & White** pair where the normal and selection strokes are both black or both white.
 
-The high-contrast families keep the same semantic mapping with stronger borders
-and solid fills: **Colorful** uses yellow entities, cyan relationships, pink
-attributes and green extensions; **Reserved** uses blue, amber, violet and
-green. Their dark canvases are `#0b1020` and `#0f172a` rather than pure black.
+The **High Contrast Reserved** diagram pair keeps the semantic mapping with
+stronger borders and solid fills: blue entities, amber relationships, violet
+attributes and green extensions. Its dark canvas is `#0f172a` rather than pure
+black. **High Contrast Colorful** remains available as an app-only palette.
 **Classic Compact Dark** keeps the legacy flat hue mapping on a `#111318`
 canvas with bright strokes.
 
-Four additional families are available in light/dark pairs:
+Two additional families are available in light/dark pairs:
 
 - **Black & White** uses only `#000000` and `#ffffff`, with no grays and no
   texture.
 - **Grayscale** uses neutral tonal steps with a subtle grain texture.
-- **Paper** uses warm neutral paper tones with a short-fibre paper texture on
-  the canvas, nodes and labels.
-- **Colored Paper** keeps the paper texture and uses yellow, blue, pink and
-  green note colours on a cream canvas.
 
 Textures never introduce extra colours: they are drawn with the theme's edge or
-node-stroke colour at `textureStrength` opacity. See `theme-system.md`.
+node-stroke colour at `textureStrength` opacity. The `paper` texture kind
+remains available for user-authored themes even though the bundled Paper and
+Colored Paper families were removed. See `theme-system.md`.
+
+The minimap frame inherits the app theme border, radius and shadow. Its
+background, mask and viewport-border colours are app theme tokens, and the
+viewport border always keeps a legible contrast against the minimap surface.
 
 Labels use the theme’s `labelStroke` token and the same node border width as the
 other EER shapes. A selected label paints its bottom-right corner with the

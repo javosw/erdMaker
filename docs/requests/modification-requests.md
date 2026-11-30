@@ -44,12 +44,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
 | T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero Compact/Aero Compact Dark (app) plus Classic Compact (diagram). Later requests added the pairs below. |
-| T-21 | High contrast theme pairs | Done | Colorful and Reserved light/dark pairs for app and diagram, with semantic shape colours and non-black dark canvases. |
+| T-21 | High contrast theme pairs | Superseded | Colorful remains an app-only pair; Reserved remains available for app and diagram. The Colorful diagram pair was removed by T-27. |
 | T-22 | Classic Compact Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
 | T-23 | Default app theme | Done | High Contrast Reserved (light) is the fresh-install default; version-0 stores migrate once. |
 | T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
-| T-25 | Black & White, Grayscale, Paper and Colored Paper pairs | Done | Light/dark pairs in both app and diagram scopes. Black & White uses only `#000000`/`#ffffff`; Grayscale uses grain; the paper families use a seeded short-fibre paper texture. |
-| T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. |
+| T-25 | Black & White, Grayscale, Paper and Colored Paper pairs | Superseded | Black & White and Grayscale remain in both scopes. The app and diagram Paper/Colored Paper pairs were removed by T-27. |
+| T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. The `paper` kind remains available for user themes. |
+| T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. The library now has ten app themes and eight diagram themes. |
+| T-28 | Themeable minimap | Done | The frame inherits the app border, radius and shadow. New app tokens `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` control the surface, mask and viewport border with a 3:1 contrast requirement. |
 
 ### Theme update policy
 
@@ -215,8 +217,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 14. Ctrl/Cmd+drag moves only the coherent attribute cluster.
 15. Associative entities render a rectangle with an inset diamond and edges use the rectangle.
 16. Extension child and union/specialization markers match the reference notation.
-17. High Contrast Colorful and Reserved are available as light/dark pairs for app and diagram themes.
-18. Dark high-contrast diagram themes use non-black canvases and semantic shape colours.
+17. High Contrast Colorful is available as an app pair; High Contrast Reserved is available as app and diagram pairs.
+18. The dark Reserved diagram theme uses a non-black canvas and semantic shape colours.
 19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.
 20. With the OS in dark mode, Classic Compact and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.
 21. Right-clicking the canvas opens the themed add menu; the toolbar has no add buttons.
@@ -228,4 +230,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 27. A relationship inspector near the bottom edge clamps to the viewport, scrolls to its last control and adapts to window resize.
 28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.
 29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
-30. Black & White, Grayscale, Paper and Colored Paper are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export.
+30. Black & White and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
+31. The minimap frame inherits the app theme, and the viewport rectangle uses a theme colour that contrasts with both the minimap background and the masked area.

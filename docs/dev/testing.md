@@ -20,9 +20,10 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, the high-contrast light/dark pairs, Classic Compact and Classic Compact Dark.
+- Aero Compact/Aero Compact Dark, High Contrast Colorful (app), High Contrast Reserved (app and diagram), Classic Compact, Black & White and Grayscale.
 - The Black & White pair uses only `#000000` and `#ffffff`.
-- Grayscale uses neutral grays and grain; Paper and Colored Paper use paper textures.
+- Grayscale uses neutral grays and grain.
+- Every app theme keeps the minimap viewport border at 3:1 contrast.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
 - Invalid theme rejection.
@@ -51,6 +52,7 @@ npm run smoke:export
 npm run smoke:export-full
 npm run smoke:theme
 npm run smoke:theme-matrix
+npm run smoke:minimap
 npm run smoke:theme-reset
 npm run smoke:dark-canvas
 npm run smoke:default-theme
@@ -118,14 +120,21 @@ npm run smoke:inspector-bottom
 - the two-pane workbench layout,
 - a canvas colour edit repainting the real React Flow surface,
 - switching from a dark/custom canvas back to Classic repainting the canvas,
-- the High Contrast Colorful and Reserved pairs applying independently in app and diagram scopes.
+- High Contrast Colorful (app) and High Contrast Reserved (app/diagram) applying independently in their scopes.
 
 `npm run smoke:theme-matrix` covers:
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - app and diagram scopes remaining independent for every pair,
-- the Black & White, Grayscale, Paper and Colored Paper pairs in both scopes.
+- the ten app themes and eight diagram themes left after the library trim.
+
+`npm run smoke:minimap` covers:
+
+- the minimap frame inheriting `uiBorder`, `uiBorderWidth` and `uiRadius`,
+- `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` reaching the SVG,
+- a 3:1 viewport-border contrast against the minimap and the masked surface,
+- the tokens updating when switching to Aero Compact Dark.
 
 `npm run smoke:inspector-bottom` covers:
 

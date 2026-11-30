@@ -380,7 +380,10 @@ export function Canvas() {
           pannable
           zoomable
           nodeStrokeWidth={2}
-          maskColor="var(--ui-background)"
+          bgColor="var(--ui-minimap-background)"
+          maskColor="var(--ui-minimap-mask)"
+          maskStrokeColor="var(--ui-minimap-viewport)"
+          maskStrokeWidth={2}
           nodeColor={(node) => {
             const kind = (node.data as { node?: { kind?: string } } | undefined)?.node?.kind;
             if (kind === "entity") return "var(--erd-entity-fill)";

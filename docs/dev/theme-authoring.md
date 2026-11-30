@@ -30,6 +30,9 @@ Required shape:
     "uiAccent": "#0891b2",
     "uiAccentText": "#ffffff",
     "uiAccentLine": "#7dd3e5",
+    "uiMinimapBackground": "#ffffff",
+    "uiMinimapMask": "rgba(16,49,58,0.18)",
+    "uiMinimapViewport": "#0e7490",
     "uiRadius": 0,
     "uiBorderWidth": 1,
     "uiAccentLineWidth": 1,
@@ -45,9 +48,22 @@ Required shape:
 }
 ```
 
+### Minimap tokens
+
+The minimap inherits the app frame (`uiBorder`, `uiBorderWidth`, `uiRadius`) and
+adds three colours:
+
+- `uiMinimapBackground`: minimap surface.
+- `uiMinimapMask`: dim overlay outside the viewport rectangle.
+- `uiMinimapViewport`: viewport rectangle stroke.
+
+Keep `uiMinimapViewport` at 3:1 contrast or better against both
+`uiMinimapBackground` and the effective masked surface. `smoke:minimap` checks
+those computed colours.
+
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark**, the high-contrast pairs, and the **Black & White**, **Grayscale**, **Paper** and **Colored Paper** light/dark families; users can import additional themes at runtime.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark**, the **High Contrast Reserved** pair, and the **Black & White** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes.
 
 ```json
 {
@@ -162,10 +178,10 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact/Aero Compact Dark, high-contrast light/dark pairs, Classic Compact and Classic Compact Dark themes exist;
+- the Aero Compact pair, the High Contrast Colorful app pair, the High Contrast Reserved app/diagram pair, the Black & White and Grayscale pairs, and the Classic Compact pair exist;
 - the Black & White pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;
-- the Paper and Colored Paper pairs use paper textures;
+- every app theme keeps the minimap viewport border at 3:1 contrast;
 - every bundled theme respects compact metrics;
 - diagram theme file round-trip;
 - invalid themes are rejected;

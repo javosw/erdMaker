@@ -97,7 +97,7 @@ checks:
 2. High Contrast Reserved Dark paints `#0f172a`.
 3. Switching the app to Aero Compact Dark does not change that canvas.
 4. Switching back to Classic restores white.
-5. High Contrast Colorful paints `#fffdf7`.
+5. Grayscale paints `#f5f5f5`.
 6. No console or page errors.
 
 ## Guardrails kept
