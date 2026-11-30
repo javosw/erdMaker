@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "black-white",
+  "name": "Black & White",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#ffffff",
+    "uiBackgroundTop": "#ffffff",
+    "uiBackgroundBottom": "#ffffff",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "#ffffff",
+    "uiPanelBottom": "#ffffff",
+    "uiText": "#000000",
+    "uiMuted": "#000000",
+    "uiBorder": "#000000",
+    "uiAccent": "#000000",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#000000",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

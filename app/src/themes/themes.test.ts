@@ -14,6 +14,7 @@ import {
 } from "./schema";
 import { getThemeUpdateStatus } from "./updates";
 import { createEmptyDocument } from "../domain/document";
+import { DIAGRAM_COLOR_FIELDS } from "../domain/theme";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
@@ -22,6 +23,17 @@ const HIGH_CONTRAST_IDS = [
   "high-contrast-colorful-dark",
   "high-contrast-reserved",
   "high-contrast-reserved-dark",
+];
+
+const NEW_THEME_IDS = [
+  "black-white",
+  "black-white-dark",
+  "grayscale",
+  "grayscale-dark",
+  "paper",
+  "paper-dark",
+  "paper-color",
+  "paper-color-dark",
 ];
 
 function relativeLuminance(hex: string): number {
@@ -44,22 +56,38 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe("theme registry", () => {
-  it("ships the Aero pair, the high-contrast pairs and the Classic diagram theme", () => {
+  it("ships the Classic, high-contrast, monochrome, grayscale and paper themes", () => {
     expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
       "aero-compact",
       "aero-compact-dark",
+      "black-white",
+      "black-white-dark",
+      "grayscale",
+      "grayscale-dark",
       "high-contrast-colorful",
       "high-contrast-colorful-dark",
       "high-contrast-reserved",
       "high-contrast-reserved-dark",
+      "paper",
+      "paper-color",
+      "paper-color-dark",
+      "paper-dark",
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
+      "black-white",
+      "black-white-dark",
       "classic-compact",
       "classic-compact-dark",
+      "grayscale",
+      "grayscale-dark",
       "high-contrast-colorful",
       "high-contrast-colorful-dark",
       "high-contrast-reserved",
       "high-contrast-reserved-dark",
+      "paper",
+      "paper-color",
+      "paper-color-dark",
+      "paper-dark",
     ]);
   });
 
@@ -146,6 +174,83 @@ describe("theme registry", () => {
     }
   });
 
+  it("ships a pure black-and-white pair for both scopes", () => {
+    const appColorKeys: Array<keyof ReturnType<typeof getAppTheme>> = [
+      "uiBackground",
+      "uiBackgroundTop",
+      "uiBackgroundBottom",
+      "uiPanel",
+      "uiPanelTop",
+      "uiPanelBottom",
+      "uiText",
+      "uiMuted",
+      "uiBorder",
+      "uiAccent",
+      "uiAccentText",
+      "uiAccentLine",
+    ];
+    for (const id of ["black-white", "black-white-dark"]) {
+      const diagram = getDiagramTheme(id);
+      for (const field of DIAGRAM_COLOR_FIELDS) {
+        expect(["#000000", "#ffffff"]).toContain(
+          (diagram[field.key] as string).toLowerCase(),
+        );
+      }
+      expect(diagram.canvasTexture).toBe("none");
+      expect(diagram.nodeTexture).toBe("none");
+      expect(diagram.textureStrength).toBe(0);
+
+      const app = getAppTheme(id);
+      for (const key of appColorKeys) {
+        expect(["#000000", "#ffffff"]).toContain((app[key] as string).toLowerCase());
+      }
+    }
+  });
+
+  it("uses only neutral grays in the grayscale pair", () => {
+    for (const id of ["grayscale", "grayscale-dark"]) {
+      const theme = getDiagramTheme(id);
+      for (const field of DIAGRAM_COLOR_FIELDS) {
+        const value = (theme[field.key] as string).toLowerCase();
+        const channels = [1, 3, 5].map((offset) => value.slice(offset, offset + 2));
+        expect(new Set(channels).size).toBe(1);
+      }
+      expect(theme.canvasTexture).toBe("grain");
+      expect(theme.nodeTexture).toBe("grain");
+      expect(theme.textureStrength).toBeGreaterThan(0);
+    }
+  });
+
+  it("uses paper textures in both paper families", () => {
+    for (const id of ["paper", "paper-dark", "paper-color", "paper-color-dark"]) {
+      const theme = getDiagramTheme(id);
+      expect(theme.canvasTexture).toBe("paper");
+      expect(theme.nodeTexture).toBe("paper");
+      expect(theme.textureStrength).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps the new theme text readable on every surface", () => {
+    for (const id of NEW_THEME_IDS) {
+      const theme = getDiagramTheme(id);
+      const pairs: Array<[string, string]> = [
+        [theme.entityText, theme.entityFill],
+        [theme.relationshipStroke, theme.relationshipFill],
+        [theme.attributeStroke, theme.attributeFill],
+        [theme.extensionStroke, theme.extensionFill],
+        [theme.labelText, theme.labelFill],
+        [theme.edge, theme.canvas],
+      ];
+      for (const [foreground, background] of pairs) {
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+      }
+
+      const app = getAppTheme(id);
+      expect(contrastRatio(app.uiText, app.uiPanel)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(app.uiMuted, app.uiPanel)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("normalizes older themes with the connection-halo and label-border defaults", () => {
     const {
       connectionHalo,
@@ -194,6 +299,18 @@ describe("theme file codec", () => {
     const parsed = parseThemeFile(JSON.stringify(file));
     expect(parsed.scope).toBe("diagram");
     expect(parsed.theme).toEqual(theme);
+  });
+
+  it("round-trips the surface texture tokens", () => {
+    const theme = getDiagramTheme("paper");
+    const file = diagramThemeToFile(theme);
+    const parsed = parseThemeFile(JSON.stringify(file));
+    expect(parsed.scope).toBe("diagram");
+    if (parsed.scope !== "diagram") throw new Error("Unexpected theme scope.");
+    expect(parsed.theme).toEqual(theme);
+    expect(parsed.theme.canvasTexture).toBe("paper");
+    expect(parsed.theme.nodeTexture).toBe("paper");
+    expect(parsed.theme.textureStrength).toBeGreaterThan(0);
   });
 
   it("rejects invalid theme files", () => {

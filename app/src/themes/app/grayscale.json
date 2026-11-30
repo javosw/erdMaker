@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "grayscale",
+  "name": "Grayscale",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#f4f4f5",
+    "uiBackgroundTop": "#ffffff",
+    "uiBackgroundBottom": "#e4e4e7",
+    "uiPanel": "#ffffff",
+    "uiPanelTop": "#ffffff",
+    "uiPanelBottom": "#f4f4f5",
+    "uiText": "#18181b",
+    "uiMuted": "#52525b",
+    "uiBorder": "#a1a1aa",
+    "uiAccent": "#3f3f46",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#71717a",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

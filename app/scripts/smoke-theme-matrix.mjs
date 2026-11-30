@@ -17,19 +17,35 @@ page.on("console", (message) => {
 const APP_THEMES = [
   ["Aero Compact", "#f4fdff"],
   ["Aero Compact Dark", "#0c2028"],
+  ["Black & White", "#ffffff"],
+  ["Black & White Dark", "#000000"],
+  ["Colored Paper", "#fffaf0"],
+  ["Colored Paper Dark", "#262320"],
+  ["Grayscale", "#ffffff"],
+  ["Grayscale Dark", "#27272a"],
   ["High Contrast Colorful", "#ffffff"],
   ["High Contrast Colorful Dark", "#121a2e"],
   ["High Contrast Reserved", "#ffffff"],
   ["High Contrast Reserved Dark", "#1e293b"],
+  ["Paper", "#fbf8f0"],
+  ["Paper Dark", "#29251f"],
 ];
 
 const DIAGRAM_THEMES = [
+  ["Black & White", "#ffffff"],
+  ["Black & White Dark", "#000000"],
   ["Classic Compact", "#ffffff"],
   ["Classic Compact Dark", "#111318"],
+  ["Colored Paper", "#f6f0e2"],
+  ["Colored Paper Dark", "#1f1c18"],
+  ["Grayscale", "#f5f5f5"],
+  ["Grayscale Dark", "#1c1c1c"],
   ["High Contrast Colorful", "#fffdf7"],
   ["High Contrast Colorful Dark", "#0b1020"],
   ["High Contrast Reserved", "#ffffff"],
   ["High Contrast Reserved Dark", "#0f172a"],
+  ["Paper", "#f4efe3"],
+  ["Paper Dark", "#211e19"],
 ];
 
 function rgb(hex) {

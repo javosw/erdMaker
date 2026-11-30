@@ -31,7 +31,7 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: "erdmaker.themes.v1",
-      version: 1,
+      version: 2,
       migrate: (persistedState, version) => {
         const persisted = (persistedState ?? {}) as {
           appThemeId?: string;
@@ -42,6 +42,9 @@ export const useThemeStore = create<ThemeStore>()(
           labelStroke: theme.labelStroke ?? theme.edge,
           labelResizeFill: theme.labelResizeFill ?? theme.selection,
           labelResizeSize: theme.labelResizeSize ?? 16,
+          canvasTexture: theme.canvasTexture ?? "none",
+          nodeTexture: theme.nodeTexture ?? "none",
+          textureStrength: theme.textureStrength ?? 0.14,
         }));
         if (version < 1) {
           return { appThemeId: DEFAULT_APP_THEME_ID, userDiagramThemes };

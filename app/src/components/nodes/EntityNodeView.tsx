@@ -5,6 +5,7 @@ import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
+import { NodeTexturePattern } from "./NodeTexture";
 
 export const EntityNodeView = memo(function EntityNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: EntityNode }).node;
@@ -12,9 +13,11 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.entity;
   const stroke = selected ? "var(--erd-selection)" : theme.entityStroke;
+  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
   const isAssociative = node.entityKind === "associative";
   const isWeak = node.entityKind === "weak";
   const gradientId = `entity-gradient-${node.id}`;
+  const textureId = `entity-texture-${node.id}`;
 
   return (
     <div className={`eer-node eer-entity${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
@@ -25,6 +28,12 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
             <stop offset="0%" stopColor={theme.entityFill} />
             <stop offset="100%" stopColor={theme.entityFillAlt} />
           </linearGradient>
+          <NodeTexturePattern
+            id={textureId}
+            kind={theme.nodeTexture}
+            color={theme.entityStroke}
+            opacity={theme.textureStrength}
+          />
         </defs>
         <rect
           x={1}
@@ -34,8 +43,19 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
           rx={theme.nodeRadius}
           fill={`url(#${gradientId})`}
           stroke={stroke}
-          strokeWidth={theme.nodeBorderWidth}
+          strokeWidth={borderWidth}
         />
+        {theme.nodeTexture !== "none" && (
+          <rect
+            x={1}
+            y={1}
+            width={width - 2}
+            height={height - 2}
+            rx={theme.nodeRadius}
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
         {isAssociative && (
           <polygon
             points={`${width / 2},1 ${width - 1},${height / 2} ${width / 2},${height - 1} 1,${height / 2}`}

@@ -5,6 +5,7 @@ import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
+import { NodeTexturePattern } from "./NodeTexture";
 
 export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: ExtensionNode }).node;
@@ -12,7 +13,9 @@ export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selecte
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.extension;
   const stroke = selected ? "var(--erd-selection)" : theme.extensionStroke;
+  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
   const gradientId = `extension-gradient-${node.id}`;
+  const textureId = `extension-texture-${node.id}`;
   const text =
     node.extensionKind === "union"
       ? "U"
@@ -29,6 +32,12 @@ export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selecte
             <stop offset="0%" stopColor={theme.extensionFill} />
             <stop offset="100%" stopColor={theme.extensionFillAlt} />
           </linearGradient>
+          <NodeTexturePattern
+            id={textureId}
+            kind={theme.nodeTexture}
+            color={theme.extensionStroke}
+            opacity={theme.textureStrength}
+          />
         </defs>
         <circle
           cx={width / 2}
@@ -36,8 +45,17 @@ export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selecte
           r={width / 2 - 2}
           fill={`url(#${gradientId})`}
           stroke={stroke}
-          strokeWidth={theme.nodeBorderWidth}
+          strokeWidth={borderWidth}
         />
+        {theme.nodeTexture !== "none" && (
+          <circle
+            cx={width / 2}
+            cy={height / 2}
+            r={width / 2 - 2}
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
       </svg>
       <div
         className="eer-node-title eer-extension-title"

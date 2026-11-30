@@ -43,11 +43,13 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
-| T-20 | Reduce bundled themes | Done | Bundled set is now Aero Compact and Aero Compact Dark (app) plus Classic Compact (diagram). |
+| T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero Compact/Aero Compact Dark (app) plus Classic Compact (diagram). Later requests added the pairs below. |
 | T-21 | High contrast theme pairs | Done | Colorful and Reserved light/dark pairs for app and diagram, with semantic shape colours and non-black dark canvases. |
 | T-22 | Classic Compact Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
 | T-23 | Default app theme | Done | High Contrast Reserved (light) is the fresh-install default; version-0 stores migrate once. |
 | T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
+| T-25 | Black & White, Grayscale, Paper and Colored Paper pairs | Done | Light/dark pairs in both app and diagram scopes. Black & White uses only `#000000`/`#ffffff`; Grayscale uses grain; the paper families use a seeded short-fibre paper texture. |
+| T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. |
 
 ### Theme update policy
 
@@ -183,6 +185,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-12 | Extension splines were missing | Done | Specialization uses child-line splines; union uses the parent-line spline. |
 | B-13 | Adding an extension closed the inspector | Done | The parent stays selected and the new extension pulses. |
 | B-14 | Diagram canvas stayed black in system dark mode | Done | React Flow's Background SVG defaulted to `light-dark(transparent, #141414)` and covered the theme. The SVG now receives `bgColor={meta.theme.canvas}`; white fallback and embedded-theme reset remain as safeguards. See `docs/analysis/dark-mode-canvas.md`. |
+| B-15 | Whole-diagram PNG contained selection strokes and blue hover halos | Done | A clean export flag rebuilds the flow nodes as unselected without touching the store selection. `html-to-image` deep-clones SVG without descendant CSS, so the halo SVG root is hidden by `.react-flow.exporting .eer-halo-visual`. Covered by `smoke:export-full`. |
 
 ## 11. Decisions
 
@@ -224,3 +227,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 26. The label resize corner is painted inside the border and its fill/size are theme tokens.
 27. A relationship inspector near the bottom edge clamps to the viewport, scrolls to its last control and adapts to window resize.
 28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.
+29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
+30. Black & White, Grayscale, Paper and Colored Paper are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export.

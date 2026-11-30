@@ -47,7 +47,7 @@ Required shape:
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark** and the high-contrast pairs; users can import additional themes at runtime.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark**, the high-contrast pairs, and the **Black & White**, **Grayscale**, **Paper** and **Colored Paper** light/dark families; users can import additional themes at runtime.
 
 ```json
 {
@@ -59,6 +59,9 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
     "revision": 3,
     "canvas": "#ffffff",
     "grid": "#e5e9f0",
+    "canvasTexture": "none",
+    "nodeTexture": "none",
+    "textureStrength": 0.14,
     "entityFill": "#ffdd91",
     "entityFillAlt": "#ffdd91",
     "entityStroke": "#1f2430",
@@ -98,6 +101,16 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
 }
 ```
 
+### Textures
+
+- `canvasTexture` and `nodeTexture`: `none`, `paper` or `grain`.
+- `textureStrength`: ink opacity from `0` to `0.30`.
+
+The texture colour is derived from the theme's `edge` token on the canvas and
+from each shape's stroke token on nodes, so textures never add an independent
+palette. Use `none` for pure high-contrast themes. The **Black & White** pair
+must contain only `#000000` and `#ffffff`; the unit tests enforce that.
+
 ## Revisions
 
 Every theme has an integer `revision`. Bump it whenever the visual tokens change in a way users should be able to adopt.
@@ -116,6 +129,7 @@ The schema in `src/themes/schema.ts` enforces compact values:
 - node padding 2–8 px;
 - label padding 2–10 px;
 - label resize corner 8–28 px;
+- texture strength 0–0.30;
 - node border 0.5–3 px;
 - edge width 0.5–3 px;
 - font size 10–16 px.
@@ -149,6 +163,9 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 
 - all bundled app/diagram themes load;
 - the Aero Compact/Aero Compact Dark, high-contrast light/dark pairs, Classic Compact and Classic Compact Dark themes exist;
+- the Black & White pair contains only `#000000` and `#ffffff`;
+- the Grayscale pair uses neutral grays and grain textures;
+- the Paper and Colored Paper pairs use paper textures;
 - every bundled theme respects compact metrics;
 - diagram theme file round-trip;
 - invalid themes are rejected;

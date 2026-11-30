@@ -25,10 +25,14 @@ import { diagramThemeToFile, parseThemeFile } from "../themes/schema";
 import {
   DIAGRAM_COLOR_FIELDS,
   DIAGRAM_METRIC_FIELDS,
+  DIAGRAM_TEXTURE_FIELDS,
+  DIAGRAM_TEXTURE_OPTIONS,
   cloneTheme,
 } from "../domain/theme";
 import type { AppTheme, DiagramTheme } from "../domain/types";
 import { downloadJsonFile, openThemeFile } from "../lib/fileSystem";
+import { textureDataUrl } from "../lib/textures";
+import { NodeTexturePattern } from "./nodes/NodeTexture";
 import { CommitInput } from "./CommitInput";
 
 type Tab = "app" | "diagram" | "custom";
@@ -67,9 +71,21 @@ const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = 
 ];
 
 function DiagramThumb({ theme }: { theme: DiagramTheme }) {
+  const textureId = `thumb-texture-${theme.id}`;
   return (
     <svg className="theme-thumb" viewBox="0 0 82 50" aria-hidden="true">
+      <defs>
+        <NodeTexturePattern
+          id={textureId}
+          kind={theme.canvasTexture}
+          color={theme.edge}
+          opacity={theme.textureStrength}
+        />
+      </defs>
       <rect width="82" height="50" fill={theme.canvas} />
+      {theme.canvasTexture !== "none" && (
+        <rect width="82" height="50" fill={`url(#${textureId})`} />
+      )}
       <rect x="5" y="10" width="28" height="18" rx={theme.nodeRadius} fill={theme.entityFill} stroke={theme.entityStroke} strokeWidth="1.2" />
       <polygon points="47,5 64,19 47,33 30,19" fill={theme.relationshipFill} stroke={theme.relationshipStroke} strokeWidth="1.2" />
       <ellipse cx="70" cy="11" rx="10" ry="6" fill={theme.attributeFill} stroke={theme.attributeStroke} strokeWidth="1.2" />
@@ -119,14 +135,33 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
   const relationshipFill = `preview-relationship-${id}`;
   const attributeFill = `preview-attribute-${id}`;
   const extensionFill = `preview-extension-${id}`;
+  const textureId = `preview-texture-${id}`;
+  const canvasTexture = textureDataUrl(
+    theme.canvasTexture,
+    theme.edge,
+    theme.textureStrength * 0.5,
+  );
 
   return (
-    <div className="theme-preview" style={{ background: theme.canvas }}>
+    <div
+      className="theme-preview"
+      style={{
+        backgroundColor: theme.canvas,
+        backgroundImage: canvasTexture,
+        backgroundRepeat: canvasTexture ? "repeat" : undefined,
+      }}
+    >
       <svg viewBox="0 0 420 220" role="img" aria-label={`${theme.name} preview`}>
         <defs>
           <pattern id={gridId} width="20" height="20" patternUnits="userSpaceOnUse">
             <circle cx="2" cy="2" r="1" fill={theme.grid} />
           </pattern>
+          <NodeTexturePattern
+            id={textureId}
+            kind={theme.nodeTexture}
+            color={theme.edge}
+            opacity={theme.textureStrength}
+          />
           <linearGradient id={entityFill} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={theme.entityFill} />
             <stop offset="100%" stopColor={theme.entityFillAlt} />
@@ -156,6 +191,17 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
           stroke={theme.entityStroke}
           strokeWidth={theme.nodeBorderWidth}
         />
+        {theme.nodeTexture !== "none" && (
+          <rect
+            x="25"
+            y="65"
+            width="105"
+            height="54"
+            rx={theme.nodeRadius}
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
         <rect
           x="20"
           y="60"
@@ -186,6 +232,14 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
           strokeWidth={theme.nodeBorderWidth}
           strokeLinejoin="round"
         />
+        {theme.nodeTexture !== "none" && (
+          <polygon
+            points="235,52 290,92 235,132 180,92"
+            fill={`url(#${textureId})`}
+            stroke="none"
+            strokeLinejoin="round"
+          />
+        )}
         <text
           x="235"
           y="96"
@@ -207,6 +261,16 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
           stroke={theme.attributeStroke}
           strokeWidth={theme.nodeBorderWidth}
         />
+        {theme.nodeTexture !== "none" && (
+          <ellipse
+            cx="352"
+            cy="72"
+            rx="45"
+            ry="24"
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
         <ellipse
           cx="352"
           cy="72"
@@ -236,6 +300,15 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
           stroke={theme.extensionStroke}
           strokeWidth={theme.nodeBorderWidth}
         />
+        {theme.nodeTexture !== "none" && (
+          <circle
+            cx="350"
+            cy="168"
+            r="23"
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
         <text
           x="350"
           y="173"
@@ -745,6 +818,30 @@ export function ThemePanel() {
                         </div>
                       </EditorGroup>
                     ))}
+
+                    <EditorGroup label="Surface texture">
+                      <div className="theme-texture-grid">
+                        {DIAGRAM_TEXTURE_FIELDS.map((field) => (
+                          <label key={field.key} className="texture-field">
+                            <span>{field.label}</span>
+                            <select
+                              value={currentTheme[field.key]}
+                              onChange={(event) =>
+                                updateTheme({
+                                  [field.key]: event.target.value as DiagramTheme[typeof field.key],
+                                })
+                              }
+                            >
+                              {DIAGRAM_TEXTURE_OPTIONS.map((option) => (
+                                <option key={option.value} value={option.value}>
+                                  {option.label}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        ))}
+                      </div>
+                    </EditorGroup>
 
                     <EditorGroup label="Geometry & typography">
                       <div className="theme-metrics">

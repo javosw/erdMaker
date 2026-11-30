@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "paper-dark",
+  "name": "Paper Dark",
+  "tokens": {
+    "revision": 1,
+    "mode": "dark",
+    "uiBackground": "#1f1d19",
+    "uiBackgroundTop": "#29251f",
+    "uiBackgroundBottom": "#171512",
+    "uiPanel": "#26221d",
+    "uiPanelTop": "rgba(38,34,29,0.98)",
+    "uiPanelBottom": "rgba(31,29,25,0.98)",
+    "uiText": "#f4ecdc",
+    "uiMuted": "#b3a995",
+    "uiBorder": "#6b6357",
+    "uiAccent": "#e7dfcf",
+    "uiAccentText": "#1b1915",
+    "uiAccentLine": "#9a8f7a",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

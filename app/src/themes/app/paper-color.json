@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "paper-color",
+  "name": "Colored Paper",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#f6f0e2",
+    "uiBackgroundTop": "#fffaf0",
+    "uiBackgroundBottom": "#ece4d2",
+    "uiPanel": "#fffaf0",
+    "uiPanelTop": "rgba(255,250,240,0.98)",
+    "uiPanelBottom": "rgba(246,240,226,0.98)",
+    "uiText": "#2d2a24",
+    "uiMuted": "#6b6357",
+    "uiBorder": "#b9ad94",
+    "uiAccent": "#2f6f6b",
+    "uiAccentText": "#ffffff",
+    "uiAccentLine": "#7fb8af",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

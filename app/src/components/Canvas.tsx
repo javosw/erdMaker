@@ -55,6 +55,7 @@ const edgeTypes: EdgeTypes = {
 
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 2.5;
+const NO_SELECTION: string[] = [];
 
 declare global {
   interface Window {
@@ -100,15 +101,20 @@ export function Canvas() {
   } = useReactFlow();
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
+  const exporting = useUiStore((state) => state.exporting);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
   const modifiedClickSelection = useRef<{ nodeId: string; ids: string[] } | null>(null);
 
   const nodeCache = useRef<FlowNodeCache>(new Map());
+  const renderedSelection = exporting ? NO_SELECTION : selectedIds;
   const nodes = useMemo(
-    () => buildFlowNodes(document, selectedIds, nodeCache.current),
-    [document, selectedIds],
+    () => buildFlowNodes(document, renderedSelection, nodeCache.current),
+    [document, renderedSelection],
   );
-  const edges = useMemo(() => buildFlowEdges(document, selectedIds), [document, selectedIds]);
+  const edges = useMemo(
+    () => buildFlowEdges(document, renderedSelection),
+    [document, renderedSelection],
+  );
   const dragContext = useRef<DragContext | null>(null);
 
   // The Linux shell forwards native touchpad pinch gestures through this bridge.
@@ -361,6 +367,7 @@ export function Canvas() {
         fitView={false}
         defaultEdgeOptions={{ type: "eer" }}
       >
+        <div className="canvas-texture" aria-hidden="true" />
         <Background
           variant={BackgroundVariant.Dots}
           gap={22}

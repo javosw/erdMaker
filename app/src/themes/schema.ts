@@ -2,6 +2,7 @@ import { z } from "zod";
 import type { AppTheme, DiagramTheme } from "../domain/types";
 
 const color = z.string().min(1);
+const texture = z.enum(["none", "paper", "grain"]);
 
 export const appThemeTokensSchema = z.object({
   revision: z.number().int().min(1).default(1),
@@ -35,6 +36,9 @@ export const diagramThemeTokensSchema = z.object({
   revision: z.number().int().min(1).default(1),
   canvas: color,
   grid: color,
+  canvasTexture: texture.default("none"),
+  nodeTexture: texture.default("none"),
+  textureStrength: z.number().min(0).max(0.3).default(0.14),
   entityFill: color,
   entityFillAlt: color,
   entityStroke: color,

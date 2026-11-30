@@ -41,6 +41,7 @@ npm run dev -- --host 127.0.0.1 --port 4173
 npm run smoke
 npm run smoke:neighbors
 npm run smoke:export
+npm run smoke:export-full
 ```
 
 ## Document format
@@ -67,6 +68,8 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Bundled in `src/themes/app/` and `src/themes/diagram/`.
 - App default: **High Contrast Reserved** (light); diagram default: **Classic Compact** (**Classic Compact Dark** available).
 - High-contrast light/dark pairs: **High Contrast Colorful** and **High Contrast Reserved**, available for both app and diagram themes.
+- Monochrome, grayscale and paper light/dark families: **Black & White**, **Grayscale**, **Paper** and **Colored Paper**, available for both app and diagram themes.
+- Diagram paper/grain textures are token-driven and survive PNG export.
 - Users can import/export diagram themes as `.erd-theme.json`.
 - The diagram YAML embeds its diagram-theme snapshot.
 

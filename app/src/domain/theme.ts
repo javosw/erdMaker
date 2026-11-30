@@ -1,4 +1,5 @@
 import type { AppTheme, DiagramTheme } from "./types";
+import { canvasTextureUrl } from "../lib/textures";
 import {
   APP_THEMES,
   DEFAULT_APP_THEME_ID,
@@ -57,6 +58,7 @@ export function diagramThemeToCssVars(theme: DiagramTheme): Record<string, strin
   return {
     "--erd-canvas": theme.canvas,
     "--erd-grid": theme.grid,
+    "--erd-canvas-texture": canvasTextureUrl(theme) ?? "none",
     "--erd-entity-fill": theme.entityFill,
     "--erd-entity-fill-alt": theme.entityFillAlt,
     "--erd-entity-stroke": theme.entityStroke,
@@ -125,6 +127,20 @@ export const DIAGRAM_COLOR_FIELDS: Array<{
   { key: "accentLine", label: "Accent line" },
 ];
 
+export const DIAGRAM_TEXTURE_FIELDS: Array<{
+  key: "canvasTexture" | "nodeTexture";
+  label: string;
+}> = [
+  { key: "canvasTexture", label: "Canvas texture" },
+  { key: "nodeTexture", label: "Node texture" },
+];
+
+export const DIAGRAM_TEXTURE_OPTIONS = [
+  { value: "none", label: "None" },
+  { value: "paper", label: "Paper" },
+  { value: "grain", label: "Grain" },
+] as const;
+
 export const DIAGRAM_METRIC_FIELDS: Array<{
   key: keyof DiagramTheme;
   label: string;
@@ -139,6 +155,7 @@ export const DIAGRAM_METRIC_FIELDS: Array<{
   { key: "labelRadius", label: "Label radius", min: 0, max: 2, step: 0.5 },
   { key: "labelPadding", label: "Label padding", min: 2, max: 10, step: 1 },
   { key: "labelResizeSize", label: "Label resize size", min: 8, max: 28, step: 1 },
+  { key: "textureStrength", label: "Texture strength", min: 0, max: 0.3, step: 0.02 },
   { key: "edgeWidth", label: "Line width", min: 0.5, max: 3, step: 0.5 },
   { key: "edgeSelectedWidth", label: "Selected line width", min: 0.5, max: 4, step: 0.5 },
   { key: "fontSize", label: "Font size", min: 10, max: 16, step: 1 },

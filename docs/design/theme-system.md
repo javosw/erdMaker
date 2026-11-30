@@ -18,6 +18,14 @@ app/src/themes/
 ├── app/
 │   ├── aero-compact.json
 │   ├── aero-compact-dark.json
+│   ├── black-white.json
+│   ├── black-white-dark.json
+│   ├── grayscale.json
+│   ├── grayscale-dark.json
+│   ├── paper.json
+│   ├── paper-dark.json
+│   ├── paper-color.json
+│   ├── paper-color-dark.json
 │   ├── high-contrast-colorful.json
 │   ├── high-contrast-colorful-dark.json
 │   ├── high-contrast-reserved.json
@@ -25,6 +33,14 @@ app/src/themes/
 ├── diagram/
 │   ├── classic-compact.json
 │   ├── classic-compact-dark.json
+│   ├── black-white.json
+│   ├── black-white-dark.json
+│   ├── grayscale.json
+│   ├── grayscale-dark.json
+│   ├── paper.json
+│   ├── paper-dark.json
+│   ├── paper-color.json
+│   ├── paper-color-dark.json
 │   ├── high-contrast-colorful.json
 │   ├── high-contrast-colorful-dark.json
 │   ├── high-contrast-reserved.json
@@ -46,6 +62,9 @@ app/src/themes/
   "tokens": {
     "revision": 3,
     "canvas": "#ffffff",
+    "canvasTexture": "none",
+    "nodeTexture": "none",
+    "textureStrength": 0.14,
     "entityFill": "#ffdd91",
     "relationshipFill": "#94dfea",
     "attributeFill": "#ff9b8e",
@@ -82,6 +101,7 @@ The schema enforces compact values:
 | Diagram node padding | 2–8 px |
 | Diagram label padding | 2–10 px |
 | Diagram label resize corner | 8–28 px |
+| Diagram texture strength | 0–0.30 |
 | Diagram edge width | 0.5–3 px |
 | Diagram font size | 10–16 px |
 
@@ -101,12 +121,28 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 
 ## 6. Diagram theme tokens
 
-- Surface: `canvas`, `grid`.
+- Surface: `canvas`, `grid`, `canvasTexture`, `nodeTexture`, `textureStrength`.
 - Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
+
+### Surface textures
+
+`canvasTexture` and `nodeTexture` accept `none`, `paper` or `grain`.
+`textureStrength` is the ink opacity (0–0.30), so a texture always inherits the
+theme's own foreground colour instead of introducing new colours. The canvas
+texture is painted by `.canvas-texture` above React Flow's background SVG and
+below the node renderer. Node textures use SVG `<pattern>` paint servers, which
+also survive the PNG export. Labels and the theme preview use the same texture
+as an inline SVG data URL.
+
+The pure **Black & White** pair deliberately uses `none` and a strength of `0`,
+so it contains only `#000000` and `#ffffff`. **Grayscale** uses `grain`;
+**Paper** and **Colored Paper** use `paper`. The paper tile is made of short,
+seeded fibres and specks rather than long waves, so it reads as paper at normal
+zoom and stays legible behind text.
 
 ### Canvas painting
 
@@ -116,11 +152,18 @@ Without it, React Flow 13 falls back to
 `#141414` over the diagram in a dark OS colour scheme. The app theme must never
 be used for this prop. See [`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
 
+The export captures `.react-flow__viewport`, which is inside the background SVG
+but outside the canvas texture layer. `exportDiagramImage` therefore captures
+the viewport with a transparent background and composites the final PNG: theme
+canvas colour first, the repeating texture tile second, and the captured nodes
+on top. This keeps textured exports identical to the on-screen canvas.
+
 ## 7. Bundled themes
 
-The app ships six app themes and six diagram themes: the Aero pair, the two
-high-contrast light/dark families, the Classic diagram pair and the Classic
-diagram baseline.
+The app ships fourteen app themes and fourteen diagram themes: the Aero pair,
+the two high-contrast light/dark families, the Classic diagram pair, and the
+Black & White, Grayscale, Paper and Colored Paper light/dark families in both
+scopes.
 
 **High Contrast Reserved** is the default app theme. It uses a formal
 blue/slate palette, solid panels, 1.5 px borders, no blur and 48 px compact
@@ -161,6 +204,21 @@ The semantic hue is kept across the light/dark pair; only the fill lightness,
 stroke brightness and text colour change. This keeps the meaning of each shape
 stable when switching appearances.
 
+### Monochrome, grayscale and paper families
+
+| Family | Light / dark ids | Palette | Texture |
+|---|---|---|---|
+| **Black & White** | `black-white`, `black-white-dark` | Only `#000000` and `#ffffff`; no gray tokens | None |
+| **Grayscale** | `grayscale`, `grayscale-dark` | Neutral grays with a subtle tonal hierarchy | `grain` |
+| **Paper** | `paper`, `paper-dark` | Warm neutral paper tones | `paper` |
+| **Colored Paper** | `paper-color`, `paper-color-dark` | Cream canvas with yellow, blue, pink and green paper notes | `paper` |
+
+Both scopes ship all four families. In the diagram scope the texture is visible
+on the canvas, the EER shapes and the labels; app themes use the same palette
+without adding texture to the chrome. Selected nodes use a slightly thicker
+border, which keeps the pure black-and-white pair distinguishable without
+introducing a gray or a colour.
+
 Existing theme stores from before the default change are migrated once to
 High Contrast Reserved; their user-imported diagram themes are preserved and
 receive the `labelStroke` fallback when needed.
@@ -185,8 +243,8 @@ The toolbar exposes one **Theme** button. The dialog has three tabs:
 The dialog uses a two-pane workbench: a searchable theme library on the left and
 a live preview plus actions/editor on the right. Theme cards show a real
 miniature EER or app-chrome preview. The diagram editor groups tokens into
-Canvas, Entity, Relationship, Attribute, Extension, Lines/labels/halo and
-Geometry sections. The dialog opens on the Diagram tab. Selecting an app theme
+Canvas, Entity, Relationship, Attribute, Extension, Lines/labels/halo, Surface
+texture and Geometry sections. The dialog opens on the Diagram tab. Selecting an app theme
 never changes the diagram theme, and selecting a diagram theme never changes the
 app theme.
 

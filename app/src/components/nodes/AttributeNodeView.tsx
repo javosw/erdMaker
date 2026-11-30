@@ -5,6 +5,7 @@ import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle } from "../NodeHalo";
+import { NodeTexturePattern } from "./NodeTexture";
 
 export const AttributeNodeView = memo(function AttributeNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: AttributeNode }).node;
@@ -12,8 +13,10 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.attribute;
   const stroke = selected ? "var(--erd-selection)" : theme.attributeStroke;
+  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
   const label = node.flags.composite ? `(${node.name})` : node.name;
   const gradientId = `attribute-gradient-${node.id}`;
+  const textureId = `attribute-texture-${node.id}`;
 
   return (
     <div className={`eer-node eer-attribute${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
@@ -23,6 +26,12 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
             <stop offset="0%" stopColor={theme.attributeFill} />
             <stop offset="100%" stopColor={theme.attributeFillAlt} />
           </linearGradient>
+          <NodeTexturePattern
+            id={textureId}
+            kind={theme.nodeTexture}
+            color={theme.attributeStroke}
+            opacity={theme.textureStrength}
+          />
         </defs>
         <ellipse
           cx={width / 2}
@@ -31,9 +40,19 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
           ry={height / 2 - 2}
           fill={`url(#${gradientId})`}
           stroke={stroke}
-          strokeWidth={theme.nodeBorderWidth}
+          strokeWidth={borderWidth}
           strokeDasharray={node.flags.derived ? "8 4" : undefined}
         />
+        {theme.nodeTexture !== "none" && (
+          <ellipse
+            cx={width / 2}
+            cy={height / 2}
+            rx={width / 2 - 2}
+            ry={height / 2 - 2}
+            fill={`url(#${textureId})`}
+            stroke="none"
+          />
+        )}
         {node.flags.multivalued && (
           <ellipse
             cx={width / 2}

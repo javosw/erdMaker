@@ -1,5 +1,5 @@
 import { getViewportForBounds } from "@xyflow/react";
-import { toPng } from "html-to-image";
+import { toCanvas } from "html-to-image";
 import type { EerFlowNode } from "./flowMapping";
 import { downloadDataUrl, sanitizeFileName } from "./fileSystem";
 
@@ -9,11 +9,21 @@ interface ExportImageOptions {
   bounds: { x: number; y: number; width: number; height: number };
   fileName: string;
   backgroundColor: string;
+  backgroundTexture?: string;
 }
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}
+
+function loadImage(source: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const image = new Image();
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("The texture image could not be loaded."));
+    image.src = source;
   });
 }
 
@@ -23,6 +33,7 @@ export async function exportDiagramImage({
   bounds,
   fileName,
   backgroundColor,
+  backgroundTexture,
 }: ExportImageOptions): Promise<void> {
   const selectedNodes = selectionOnly ? nodes.filter((node) => node.selected) : nodes;
   if (!selectedNodes.length) {
@@ -50,8 +61,9 @@ export async function exportDiagramImage({
   try {
     const maxDimension = Math.max(width, height);
     const pixelRatio = maxDimension > 6000 ? 1 : 2;
-    const dataUrl = await toPng(viewportElement, {
-      backgroundColor,
+    // Capture with a transparent background. The final canvas is composed
+    // below so the texture is painted behind the viewport, not on top of it.
+    const captured = await toCanvas(viewportElement, {
       width,
       height,
       pixelRatio,
@@ -63,8 +75,39 @@ export async function exportDiagramImage({
         transform: `translate(${viewport.x}px, ${viewport.y}px) scale(${viewport.zoom})`,
       },
     });
+
+    const canvas = document.createElement("canvas");
+    canvas.width = captured.width;
+    canvas.height = captured.height;
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Could not prepare the image canvas.");
+
+    context.fillStyle = backgroundColor;
+    context.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (backgroundTexture) {
+      try {
+        const texture = await loadImage(backgroundTexture);
+        const pattern = context.createPattern(texture, "repeat");
+        if (pattern) {
+          const scale = canvas.width / width;
+          context.save();
+          context.scale(scale, scale);
+          context.fillStyle = pattern;
+          context.fillRect(0, 0, width, height);
+          context.restore();
+        }
+      } catch {
+        // Keep the solid theme canvas if a texture cannot be decoded.
+      }
+    }
+
+    context.drawImage(captured, 0, 0);
     const base = sanitizeFileName(fileName).replace(/\.erd\.yaml$/i, "");
-    await downloadDataUrl(dataUrl, `${base}${selectionOnly ? "-selection" : ""}.png`);
+    await downloadDataUrl(
+      canvas.toDataURL("image/png"),
+      `${base}${selectionOnly ? "-selection" : ""}.png`,
+    );
   } finally {
     flowElement.classList.remove("exporting");
     flowElement.classList.remove("exporting-selection");

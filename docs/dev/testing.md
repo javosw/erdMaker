@@ -21,6 +21,8 @@ Covered:
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
 - Aero Compact/Aero Compact Dark, the high-contrast light/dark pairs, Classic Compact and Classic Compact Dark.
+- The Black & White pair uses only `#000000` and `#ffffff`.
+- Grayscale uses neutral grays and grain; Paper and Colored Paper use paper textures.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
 - Invalid theme rejection.
@@ -46,6 +48,7 @@ cd app
 npm run smoke
 npm run smoke:neighbors
 npm run smoke:export
+npm run smoke:export-full
 npm run smoke:theme
 npm run smoke:theme-matrix
 npm run smoke:theme-reset
@@ -87,6 +90,13 @@ npm run smoke:inspector-bottom
 - Export → PNG selection,
 - PNG signature and dimensions.
 
+`npm run smoke:export-full` covers:
+
+- a whole-diagram export while two nodes are selected,
+- no selection-colour pixels in the PNG,
+- no connection-halo pixels in the PNG,
+- the editor selection surviving the export.
+
 `npm run smoke:inspector` covers:
 
 - inspector double-click,
@@ -103,6 +113,7 @@ npm run smoke:inspector-bottom
 - diagram theme changes not affecting the app theme,
 - import/export/save controls in the Custom tab,
 - label border and label resize corner fields in the Custom editor,
+- canvas/node texture selectors and the canvas texture CSS variable,
 - theme search and live preview,
 - the two-pane workbench layout,
 - a canvas colour edit repainting the real React Flow surface,
@@ -113,7 +124,8 @@ npm run smoke:inspector-bottom
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
-- app and diagram scopes remaining independent for every pair.
+- app and diagram scopes remaining independent for every pair,
+- the Black & White, Grayscale, Paper and Colored Paper pairs in both scopes.
 
 `npm run smoke:inspector-bottom` covers:
 

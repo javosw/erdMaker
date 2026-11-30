@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "paper",
+  "name": "Paper",
+  "tokens": {
+    "revision": 1,
+    "mode": "light",
+    "uiBackground": "#f3efe4",
+    "uiBackgroundTop": "#fbf8f0",
+    "uiBackgroundBottom": "#e9e2d2",
+    "uiPanel": "#fbf8f0",
+    "uiPanelTop": "rgba(251,248,240,0.98)",
+    "uiPanelBottom": "rgba(243,239,228,0.98)",
+    "uiText": "#2b2620",
+    "uiMuted": "#6b6357",
+    "uiBorder": "#a89f8c",
+    "uiAccent": "#4a4238",
+    "uiAccentText": "#fbf8f0",
+    "uiAccentLine": "#7a7060",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

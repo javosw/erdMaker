@@ -83,6 +83,8 @@ export interface Connection {
 
 export type ThemeMode = "light" | "dark";
 
+export type DiagramTexture = "none" | "paper" | "grain";
+
 export interface AppTheme {
   id: string;
   name: string;
@@ -119,6 +121,9 @@ export interface DiagramTheme {
   revision: number;
   canvas: string;
   grid: string;
+  canvasTexture: DiagramTexture;
+  nodeTexture: DiagramTexture;
+  textureStrength: number;
   entityFill: string;
   entityFillAlt: string;
   entityStroke: string;

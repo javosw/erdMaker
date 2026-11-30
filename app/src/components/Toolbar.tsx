@@ -26,7 +26,14 @@ import {
 } from "../lib/fileSystem";
 import { buildFlowNodes } from "../lib/flowMapping";
 import { exportDiagramImage } from "../lib/imageExport";
+import { canvasTextureSource } from "../lib/textures";
 import { CommitInput } from "./CommitInput";
+
+function waitForCanvasPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}
 
 export function Toolbar() {
   const document = useDiagramStore((state) => state.document);
@@ -44,6 +51,7 @@ export function Toolbar() {
   const showToast = useUiStore((state) => state.showToast);
   const setSourceOpen = useUiStore((state) => state.setSourceOpen);
   const setThemeOpen = useUiStore((state) => state.setThemeOpen);
+  const setExporting = useUiStore((state) => state.setExporting);
   const fileHandle = useRef<FileHandleLike | null>(null);
 
   useEffect(() => {
@@ -151,13 +159,26 @@ export function Toolbar() {
       if (!visibleNodes.length) {
         throw new Error("Select at least one element before exporting the selection.");
       }
-      await exportDiagramImage({
-        nodes,
-        selectionOnly,
-        bounds: getNodesBounds(visibleNodes),
-        fileName: state.fileName,
-        backgroundColor: state.document.meta.theme.canvas,
-      });
+      const theme = state.document.meta.theme;
+      // Whole-diagram exports must not contain interaction chrome: selection
+      // strokes, resize grips or the blue hover rings. The UI flag rebuilds the
+      // flow nodes as unselected without touching the real selection.
+      if (!selectionOnly) {
+        setExporting(true);
+        await waitForCanvasPaint();
+      }
+      try {
+        await exportDiagramImage({
+          nodes,
+          selectionOnly,
+          bounds: getNodesBounds(visibleNodes),
+          fileName: state.fileName,
+          backgroundColor: theme.canvas,
+          backgroundTexture: canvasTextureSource(theme),
+        });
+      } finally {
+        if (!selectionOnly) setExporting(false);
+      }
       showToast(
         selectionOnly ? "Selection exported as PNG." : "Diagram exported as PNG.",
         "success",

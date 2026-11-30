@@ -14,6 +14,7 @@
     "smoke": "node scripts/smoke.mjs",
     "smoke:neighbors": "node scripts/smoke-neighbors.mjs",
     "smoke:export": "node scripts/smoke-export-selection.mjs",
+    "smoke:export-full": "node scripts/smoke-export-full.mjs",
     "smoke:theme": "node scripts/smoke-theme-tabs.mjs",
     "smoke:theme-matrix": "node scripts/smoke-theme-matrix.mjs",
     "smoke:theme-reset": "node scripts/smoke-theme-reset.mjs",

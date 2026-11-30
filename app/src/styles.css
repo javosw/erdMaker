@@ -275,6 +275,20 @@ button:disabled {
   user-select: none;
 }
 
+/*
+ * A texture layer above React Flow's background SVG and below the node
+ * renderer. Keeping it as a direct child of .react-flow means the dots and the
+ * texture can be themed independently.
+ */
+.canvas-texture {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image: var(--erd-canvas-texture, none);
+  background-repeat: repeat;
+  pointer-events: none;
+}
+
 .react-flow__pane {
   -webkit-user-select: none;
   user-select: none;
@@ -527,6 +541,16 @@ button:disabled {
 .react-flow.exporting-selection .react-flow__node:not(.selected),
 .react-flow.exporting-selection .react-flow__edge:not(.export-selected) {
   visibility: hidden;
+}
+
+/*
+ * html-to-image deep-clones SVG subtrees without inlining descendant CSS, so
+ * hiding the halo path via opacity did not survive the export and every node
+ * was painted with its blue hover ring. Hiding the SVG root works because the
+ * root's computed display style is inlined by the exporter.
+ */
+.react-flow.exporting .eer-halo-visual {
+  display: none !important;
 }
 
 .react-flow.exporting .eer-halo-visible {
@@ -1576,6 +1600,31 @@ button:disabled {
   .theme-detail {
     overflow: visible;
   }
+}
+
+.theme-texture-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-xs);
+}
+
+.texture-field {
+  display: grid !important;
+  gap: 4px !important;
+  padding: var(--ui-space-xs) var(--ui-space-sm);
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+}
+
+.texture-field span {
+  color: var(--ui-text);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.texture-field select {
+  min-height: var(--ui-control-height);
 }
 
 .theme-metrics {

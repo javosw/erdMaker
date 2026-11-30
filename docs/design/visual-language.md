@@ -17,7 +17,7 @@ The rewrite keeps the EER notation of the legacy editor. The default diagram the
 
 The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
-Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`.
+Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Black & White** pair where the normal and selection strokes are both black or both white.
 
 The high-contrast families keep the same semantic mapping with stronger borders
 and solid fills: **Colorful** uses yellow entities, cyan relationships, pink
@@ -25,6 +25,19 @@ attributes and green extensions; **Reserved** uses blue, amber, violet and
 green. Their dark canvases are `#0b1020` and `#0f172a` rather than pure black.
 **Classic Compact Dark** keeps the legacy flat hue mapping on a `#111318`
 canvas with bright strokes.
+
+Four additional families are available in light/dark pairs:
+
+- **Black & White** uses only `#000000` and `#ffffff`, with no grays and no
+  texture.
+- **Grayscale** uses neutral tonal steps with a subtle grain texture.
+- **Paper** uses warm neutral paper tones with a short-fibre paper texture on
+  the canvas, nodes and labels.
+- **Colored Paper** keeps the paper texture and uses yellow, blue, pink and
+  green note colours on a cream canvas.
+
+Textures never introduce extra colours: they are drawn with the theme's edge or
+node-stroke colour at `textureStrength` opacity. See `theme-system.md`.
 
 Labels use the theme’s `labelStroke` token and the same node border width as the
 other EER shapes. A selected label paints its bottom-right corner with the

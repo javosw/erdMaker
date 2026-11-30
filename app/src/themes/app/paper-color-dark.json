@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "scope": "app",
+  "id": "paper-color-dark",
+  "name": "Colored Paper Dark",
+  "tokens": {
+    "revision": 1,
+    "mode": "dark",
+    "uiBackground": "#1c1a18",
+    "uiBackgroundTop": "#262320",
+    "uiBackgroundBottom": "#141210",
+    "uiPanel": "#262320",
+    "uiPanelTop": "rgba(38,35,32,0.98)",
+    "uiPanelBottom": "rgba(28,26,24,0.98)",
+    "uiText": "#f4ecdd",
+    "uiMuted": "#b9ad9a",
+    "uiBorder": "#6d6456",
+    "uiAccent": "#7dd3c7",
+    "uiAccentText": "#13201e",
+    "uiAccentLine": "#4b7f78",
+    "uiRadius": 0,
+    "uiBorderWidth": 1.5,
+    "uiAccentLineWidth": 2,
+    "uiToolbarHeight": 48,
+    "uiControlHeight": 28,
+    "uiSpaceXs": 4,
+    "uiSpaceSm": 6,
+    "uiSpaceMd": 8,
+    "uiFontSize": 12,
+    "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
+    "uiPanelBlur": 0
+  }
+}

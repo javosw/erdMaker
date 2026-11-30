@@ -8,6 +8,7 @@ import type { LabelNode } from "../../domain/types";
 import { useDiagramStore } from "../../store/useDiagramStore";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
+import { textureDataUrl } from "../../lib/textures";
 
 export const LabelNodeView = memo(function LabelNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: LabelNode }).node;
@@ -17,6 +18,11 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
   const updateNodeTransient = useDiagramStore((state) => state.updateNodeTransient);
   const endTransaction = useDiagramStore((state) => state.endTransaction);
   const textRef = useRef<HTMLDivElement>(null);
+  const texture = textureDataUrl(
+    theme.nodeTexture,
+    theme.labelStroke,
+    theme.textureStrength * 0.8,
+  );
 
   // React Flow pans/zooms on wheel. When the label content overflows, the
   // wheel belongs to the label scroll area instead of the canvas.
@@ -46,9 +52,14 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         height: node.height,
         borderRadius: theme.labelRadius,
         padding: theme.labelPadding,
+        borderWidth: selected
+          ? `${theme.nodeBorderWidth + 1}px`
+          : `${theme.nodeBorderWidth}px`,
         borderColor: selected
           ? "var(--erd-selection)"
           : "var(--erd-label-stroke, var(--erd-edge, #1f2430))",
+        backgroundImage: texture,
+        backgroundRepeat: texture ? "repeat" : undefined,
         color: theme.labelText,
       }}
     >

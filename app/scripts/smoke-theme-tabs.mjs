@@ -99,6 +99,21 @@ try {
     throw new Error("The label resize size token is not editable.");
   }
 
+  await page.getByRole("button", { name: /Surface texture/ }).click();
+  if ((await page.locator(".texture-field").count()) !== 2) {
+    throw new Error("The canvas and node texture tokens are not editable.");
+  }
+  await page.locator(".texture-field select").first().selectOption("grain");
+  await page.waitForTimeout(120);
+  const canvasTexture = await page
+    .locator(".app")
+    .evaluate((element) =>
+      getComputedStyle(element).getPropertyValue("--erd-canvas-texture").trim(),
+    );
+  if (!canvasTexture.includes("data:image/svg")) {
+    throw new Error("The canvas texture token did not reach the canvas layer.");
+  }
+
   // Editing the canvas token must repaint the real React Flow surface, not
   // only the CSS variable or the small preview inside the dialog.
   const canvasInput = page.locator(".theme-color-grid input[type=color]").first();

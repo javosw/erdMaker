@@ -5,6 +5,7 @@ import { NODE_SIZE } from "../../lib/flowMapping";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
+import { NodeTexturePattern } from "./NodeTexture";
 
 export const RelationshipNodeView = memo(function RelationshipNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: RelationshipNode }).node;
@@ -12,7 +13,9 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.relationship;
   const stroke = selected ? "var(--erd-selection)" : theme.relationshipStroke;
+  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
   const gradientId = `relationship-gradient-${node.id}`;
+  const textureId = `relationship-texture-${node.id}`;
   const points = `${width / 2},2 ${width - 2},${height / 2} ${width / 2},${height - 2} 2,${height / 2}`;
   const innerPoints = `${width / 2},10 ${width - 12},${height / 2} ${width / 2},${height - 10} 12,${height / 2}`;
 
@@ -25,14 +28,28 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
             <stop offset="0%" stopColor={theme.relationshipFill} />
             <stop offset="100%" stopColor={theme.relationshipFillAlt} />
           </linearGradient>
+          <NodeTexturePattern
+            id={textureId}
+            kind={theme.nodeTexture}
+            color={theme.relationshipStroke}
+            opacity={theme.textureStrength}
+          />
         </defs>
         <polygon
           points={points}
           fill={`url(#${gradientId})`}
           stroke={stroke}
-          strokeWidth={theme.nodeBorderWidth}
+          strokeWidth={borderWidth}
           strokeLinejoin="round"
         />
+        {theme.nodeTexture !== "none" && (
+          <polygon
+            points={points}
+            fill={`url(#${textureId})`}
+            stroke="none"
+            strokeLinejoin="round"
+          />
+        )}
         {node.weak && (
           <polygon
             points={innerPoints}

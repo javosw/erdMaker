@@ -57,12 +57,13 @@ app/
     │
     ├── store/
     │   ├── useDiagramStore.ts  document, selection, viewport, history
-    │   └── useUiStore.ts       toast, dialogs, inspector target
+    │   └── useUiStore.ts       toast, dialogs, inspector target, clean-export flag
     │
     ├── lib/
     │   ├── flowMapping.ts    domain → React Flow nodes/edges
     │   ├── fileSystem.ts     open/save/download + File System Access API
     │   ├── imageExport.ts    PNG, crop, selection-only
+    │   ├── textures.ts       seeded paper/grain SVG tiles and data URLs
     │   └── spawn.ts          staggered spawn positions
     │
     └── components/
@@ -78,6 +79,7 @@ app/
         ├── NodeHalo.tsx      shape-aware connection halo + edge anchors
         ├── AddNodeButton.tsx in-place add confirmation
         ├── nodes/
+        │   ├── NodeTexture.tsx   SVG paper/grain pattern paint server
         │   ├── EntityNodeView.tsx
         │   ├── RelationshipNodeView.tsx
         │   ├── AttributeNodeView.tsx
