@@ -21,7 +21,10 @@ app/
 │   ├── smoke-theme-matrix.mjs
 │   ├── smoke-theme-reset.mjs
 │   ├── smoke-dark-canvas.mjs
+│   ├── smoke-default-theme.mjs
+│   ├── smoke-extension-placement.mjs
 │   ├── smoke-label.mjs
+│   ├── smoke-helpers.mjs
 │   ├── smoke-pinch-selection.mjs
 │   ├── smoke-halo-connections.mjs
 │   └── release.mjs
@@ -62,8 +65,8 @@ app/
     │   └── spawn.ts          staggered spawn positions
     │
     └── components/
-        ├── Canvas.tsx        React Flow host, selection/drag/connect
-        ├── Toolbar.tsx       file, undo/redo, add, export, theme, source
+        ├── Canvas.tsx        React Flow host, selection/drag/connect, context menu
+        ├── Toolbar.tsx       file, undo/redo, export, theme, source
         ├── Inspector.tsx     floating editor for the selected node
         ├── EmptyState.tsx
         ├── StatusBar.tsx

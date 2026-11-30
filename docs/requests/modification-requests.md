@@ -31,8 +31,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-05 | User can load their own diagram themes | Done | Import `.erd-theme.json` from the Custom tab of the Theme dialog. |
 | T-06 | User can export/remove diagram themes | Done | Export current, save current, remove custom theme. |
 | T-07 | App and diagram themes must be compact | Done | Zod enforces compact radii, spacing, padding and border ranges. |
-| T-08 | Aero Compact default | Done | Glossy light app palette; Classic Compact is the default diagram theme. |
-| T-09 | Aero Compact Dark | Done | App variant only; the bundled diagram theme is Classic Compact. |
+| T-08 | Aero Compact default | Done | Initially the app default; superseded by T-23. |
+| T-09 | Aero Compact Dark | Done | App variant; still available. |
 | T-10 | Diagram theme discoverability | Done | One Theme button opens a dialog with App, Diagram and Custom tabs. |
 | T-11 | Theme revisioning | Done | Every theme has a `revision`; newer library revisions produce a manual update banner. |
 | T-12 | Never update themes automatically | Done | Opening and saving preserve the embedded snapshot; applying is explicit. |
@@ -45,6 +45,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
 | T-20 | Reduce bundled themes | Done | Bundled set is now Aero Compact and Aero Compact Dark (app) plus Classic Compact (diagram). |
 | T-21 | High contrast theme pairs | Done | Colorful and Reserved light/dark pairs for app and diagram, with semantic shape colours and non-black dark canvases. |
+| T-22 | Classic Compact Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
+| T-23 | Default app theme | Done | High Contrast Reserved (light) is the fresh-install default; version-0 stores migrate once. |
 
 ### Theme update policy
 
@@ -72,6 +74,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-11 | Extension visual parity | Done | Specialization/union splines restored; inspector stays open on add; circle size kept at 56 px. |
 | C-12 | Extension child linking by halo | Done | Extension halo adds child entities only; parent remains fixed. |
 | C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
+| C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
+| C-15 | Group zoom and fit view | Done | Zoom in, zoom out and fit view share the React Flow controls; the toolbar fit button is gone. |
 
 ## 4. Selection and movement
 
@@ -88,7 +92,9 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-09 | Selection remains after move | Done | Model only changes positions. |
 | S-10 | No native text selection on the canvas | Done | `user-select: none` on the canvas prevents WebKitGTK from painting a text-selection flash during box selection. |
 | S-11 | Coherent Ctrl+drag | Done | Entity/relationship + recursive attributes; attribute + descendants; extension/label alone. |
-| S-12 | Label resize UX | Done | Eight larger handles, live dimensions while dragging, one undo entry per resize. |
+| S-12 | Label resize UX | Done | Single triangular bottom-right grip, live dimensions while dragging, one undo entry per resize. |
+| S-13 | Label border | Done | Labels use the diagram theme `labelStroke` token and the same node border width as other shapes. |
+| S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
 
 ## 5. Inspector and popups
 
@@ -206,3 +212,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 18. Dark high-contrast diagram themes use non-black canvases and semantic shape colours.
 19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.
 20. With the OS in dark mode, Classic Compact and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.
+21. Right-clicking the canvas opens the themed add menu; the toolbar has no add buttons.
+22. A selected label shows one triangular resize grip and a visible theme border.
+23. Zoom and fit view are grouped in the canvas controls; the toolbar has no fit button.
+24. Classic Compact Dark is available and uses the same semantic shape colours.
+25. New attributes and extensions share the same clockwise radial placement.

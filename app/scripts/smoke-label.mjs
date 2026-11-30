@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -45,9 +46,27 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
 
-  await page.locator(".add-group button", { hasText: "Label" }).click();
-  await page.waitForSelector(".eer-label");
+  await addNodeFromCanvas(page, "Label", 600, 400);
   await page.locator(".eer-label").click();
+
+  const resizeControls = await page
+    .locator(".eer-label .react-flow__resize-control")
+    .count();
+  const grips = await page.locator(".eer-label-resize-grip").count();
+  if (resizeControls !== 1 || grips !== 1) {
+    throw new Error(`Expected one triangular resize grip, got ${resizeControls} controls.`);
+  }
+  const border = await page.locator(".eer-label").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      width: Number.parseFloat(style.borderTopWidth),
+      style: style.borderTopStyle,
+      color: style.borderTopColor,
+    };
+  });
+  if (border.style === "none" || border.width <= 0 || border.color === "rgba(0, 0, 0, 0)") {
+    throw new Error(`The label border is not visible: ${JSON.stringify(border)}`);
+  }
 
   const initial = await labelBox();
   const bottomRight = await handle("bottom right handle");

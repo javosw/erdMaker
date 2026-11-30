@@ -23,6 +23,7 @@
     "edge": "#e2e8f0",
     "edgeSelected": "#fb7185",
     "labelFill": "#111c2e",
+    "labelStroke": "#e2e8f0",
     "labelText": "#e2e8f0",
     "selection": "#fb7185",
     "connectionHalo": "#60a5fa",

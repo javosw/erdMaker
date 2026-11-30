@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -64,8 +65,7 @@ async function clickTheme(name) {
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
-  await page.locator(".add-group button", { hasText: "Entity" }).click();
-  await page.waitForSelector(".eer-entity");
+  await addNodeFromCanvas(page, "Entity", 600, 400);
 
   const initial = await backgrounds();
   if (!initial.prefersDark) throw new Error("The dark colour-scheme emulation is not active.");

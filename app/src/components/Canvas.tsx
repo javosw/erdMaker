@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useRef } from "react";
+import {
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type MouseEvent as ReactMouseEvent,
+} from "react";
 import {
   Background,
   BackgroundVariant,
@@ -14,6 +20,7 @@ import {
   type OnNodeDrag,
   useReactFlow,
 } from "@xyflow/react";
+import { Box, Diamond, Type } from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
 import {
@@ -24,7 +31,6 @@ import {
 } from "../lib/flowMapping";
 import { getCoherentDragIds } from "../domain/neighbors";
 import { canConnectNodes } from "../domain/connections";
-import { staggeredSpawn } from "../lib/spawn";
 import { EntityNodeView } from "./nodes/EntityNodeView";
 import { RelationshipNodeView } from "./nodes/RelationshipNodeView";
 import { AttributeNodeView } from "./nodes/AttributeNodeView";
@@ -63,6 +69,15 @@ interface DragContext {
   neighborStarts: Array<{ id: string; x: number; y: number }>;
 }
 
+interface CanvasMenu {
+  x: number;
+  y: number;
+  flowX: number;
+  flowY: number;
+}
+
+type NewNodeKind = "entity" | "relationship" | "label";
+
 export function Canvas() {
   const document = useDiagramStore((state) => state.document);
   const selectedIds = useDiagramStore((state) => state.selectedIds);
@@ -85,6 +100,7 @@ export function Canvas() {
   } = useReactFlow();
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
+  const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
 
   const nodeCache = useRef<FlowNodeCache>(new Map());
   const nodes = useMemo(
@@ -219,17 +235,47 @@ export function Canvas() {
     endTransaction();
   };
 
-  const addAtCenter = (kind: "entity" | "relationship" | "label") => {
-    const point = screenToFlowPosition({
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
+  const openCanvasMenu = (event: MouseEvent | ReactMouseEvent) => {
+    event.preventDefault();
+    const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+    setCanvasMenu({
+      x: event.clientX,
+      y: event.clientY,
+      flowX: point.x,
+      flowY: point.y,
     });
-    const api = useDiagramStore.getState();
-    const spawn = staggeredSpawn(point.x, point.y, api.document.nodes.length);
-    if (kind === "entity") api.addEntity(spawn.x, spawn.y);
-    if (kind === "relationship") api.addRelationship(spawn.x, spawn.y);
-    if (kind === "label") api.addLabel(spawn.x, spawn.y);
   };
+
+  const addAtMenu = (kind: NewNodeKind) => {
+    if (!canvasMenu) return;
+    const api = useDiagramStore.getState();
+    if (kind === "entity") api.addEntity(canvasMenu.flowX, canvasMenu.flowY);
+    if (kind === "relationship") {
+      api.addRelationship(canvasMenu.flowX, canvasMenu.flowY);
+    }
+    if (kind === "label") api.addLabel(canvasMenu.flowX, canvasMenu.flowY);
+    setCanvasMenu(null);
+  };
+
+  useEffect(() => {
+    if (!canvasMenu) return;
+    const closeOnPointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Element && target.closest(".canvas-context-menu")) {
+        return;
+      }
+      setCanvasMenu(null);
+    };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setCanvasMenu(null);
+    };
+    window.addEventListener("pointerdown", closeOnPointerDown);
+    window.addEventListener("keydown", closeOnEscape);
+    return () => {
+      window.removeEventListener("pointerdown", closeOnPointerDown);
+      window.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [canvasMenu]);
 
   return (
     <div className="canvas-shell">
@@ -247,10 +293,14 @@ export function Canvas() {
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
+        onMoveStart={() => setCanvasMenu(null)}
         onMoveEnd={(_event, nextViewport) => setViewport(nextViewport)}
+        onPaneContextMenu={openCanvasMenu}
+        onNodeContextMenu={(event) => openCanvasMenu(event)}
         onPaneClick={() => {
           clearSelection();
           closeInspector();
+          setCanvasMenu(null);
         }}
         connectionMode={ConnectionMode.Loose}
         selectionOnDrag
@@ -292,12 +342,43 @@ export function Canvas() {
           }}
         />
       </ReactFlow>
-      {document.nodes.length === 0 && (
-        <EmptyState
-          onAddEntity={() => addAtCenter("entity")}
-          onAddRelationship={() => addAtCenter("relationship")}
-          onAddLabel={() => addAtCenter("label")}
-        />
+      {document.nodes.length === 0 && <EmptyState />}
+      {canvasMenu && (
+        <div
+          className="canvas-context-menu"
+          role="menu"
+          aria-label="Add diagram element"
+          style={{
+            left: Math.max(8, Math.min(canvasMenu.x, window.innerWidth - 208)),
+            top: Math.max(8, Math.min(canvasMenu.y, window.innerHeight - 178)),
+          }}
+        >
+          <span className="canvas-context-title">Add to diagram</span>
+          <button
+            type="button"
+            className="canvas-context-item"
+            role="menuitem"
+            onClick={() => addAtMenu("entity")}
+          >
+            <Box size={15} /> Entity
+          </button>
+          <button
+            type="button"
+            className="canvas-context-item"
+            role="menuitem"
+            onClick={() => addAtMenu("relationship")}
+          >
+            <Diamond size={15} /> Relationship
+          </button>
+          <button
+            type="button"
+            className="canvas-context-item"
+            role="menuitem"
+            onClick={() => addAtMenu("label")}
+          >
+            <Type size={15} /> Label
+          </button>
+        </div>
       )}
       <Inspector />
     </div>

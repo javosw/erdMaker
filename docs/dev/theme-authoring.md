@@ -6,7 +6,7 @@ There are two kinds of themes: **app themes** and **diagram themes**.
 
 Location: `app/src/themes/app/<id>.json`.
 
-App themes are bundled with the application. A user can select them but cannot import them at runtime.
+App themes are bundled with the application. A user can select them but cannot import them at runtime. The default is `high-contrast-reserved`.
 
 Required shape:
 
@@ -47,7 +47,7 @@ Required shape:
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram theme is **Classic Compact**; users can import additional themes at runtime.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic Compact**, **Classic Compact Dark** and the high-contrast pairs; users can import additional themes at runtime.
 
 ```json
 {
@@ -75,6 +75,7 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
     "edge": "#252b36",
     "edgeSelected": "#2563eb",
     "labelFill": "#ffffff",
+    "labelStroke": "#1f2430",
     "labelText": "#1f2430",
     "selection": "#d62839",
     "connectionHalo": "#2563eb",
@@ -144,7 +145,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact/Aero Compact Dark, high-contrast light/dark pairs and Classic Compact themes exist;
+- the Aero Compact/Aero Compact Dark, high-contrast light/dark pairs, Classic Compact and Classic Compact Dark themes exist;
 - every bundled theme respects compact metrics;
 - diagram theme file round-trip;
 - invalid themes are rejected;

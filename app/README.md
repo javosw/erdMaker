@@ -52,7 +52,9 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Click: select.
 - Shift+click: multi-select.
 - Drag empty canvas: selection box.
+- Right-click canvas: add an entity, relationship or label.
 - Double-click: open the property popup.
+- Zoom and fit view: grouped in the canvas controls at the bottom-left.
 - Ctrl/Cmd+drag: move a node and its attribute cluster.
 - Ctrl/Cmd+Z: undo.
 - Delete/Backspace: delete selection.
@@ -63,7 +65,7 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 
 - App themes and diagram themes are separate.
 - Bundled in `src/themes/app/` and `src/themes/diagram/`.
-- App default: **Aero Compact** (**Aero Compact Dark** variant); diagram default: **Classic Compact**.
+- App default: **High Contrast Reserved** (light); diagram default: **Classic Compact** (**Classic Compact Dark** available).
 - High-contrast light/dark pairs: **High Contrast Colorful** and **High Contrast Reserved**, available for both app and diagram themes.
 - Users can import/export diagram themes as `.erd-theme.json`.
 - The diagram YAML embeds its diagram-theme snapshot.

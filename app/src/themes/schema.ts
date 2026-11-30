@@ -51,6 +51,7 @@ export const diagramThemeTokensSchema = z.object({
   edge: color,
   edgeSelected: color,
   labelFill: color,
+  labelStroke: color.optional(),
   labelText: color,
   selection: color,
   connectionHalo: color.default("#2563eb"),
@@ -95,7 +96,12 @@ export function appThemeFromFile(file: AppThemeFile): AppTheme {
 }
 
 export function diagramThemeFromFile(file: DiagramThemeFile): DiagramTheme {
-  return { id: file.id, name: file.name, ...file.tokens };
+  return {
+    id: file.id,
+    name: file.name,
+    ...file.tokens,
+    labelStroke: file.tokens.labelStroke ?? file.tokens.edge,
+  };
 }
 
 export function appThemeToFile(theme: AppTheme): AppThemeFile {

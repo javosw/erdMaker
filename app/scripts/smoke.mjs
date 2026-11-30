@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const executablePath = process.env.CHROMIUM_PATH || "/usr/bin/chromium";
 const baseUrl = process.env.BASE_URL || "http://127.0.0.1:4173/";
@@ -23,11 +24,8 @@ try {
   const initialTitle = await page.title();
   if (!initialTitle.includes("ERD Maker")) throw new Error(`Unexpected title: ${initialTitle}`);
 
-  await page.getByRole("button", { name: "+ Entity" }).first().click();
-  await page.waitForSelector(".eer-entity");
-
-  await page.locator(".add-group button", { hasText: "Relationship" }).click();
-  await page.waitForSelector(".eer-relationship");
+  await addNodeFromCanvas(page, "Entity", 600, 400);
+  await addNodeFromCanvas(page, "Relationship", 850, 400);
 
   await page.locator(".eer-relationship").dblclick();
   await page.waitForSelector(".inspector-popup");

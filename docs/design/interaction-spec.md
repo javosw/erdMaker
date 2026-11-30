@@ -54,13 +54,16 @@ Connected entities, relationships, extension parents and extension children are 
 
 | Action | Where |
 |---|---|
-| Entity / Relationship / Label | Toolbar buttons and empty-state card |
+| Entity / Relationship / Label | Right-click the canvas and choose from the context menu |
 | Attribute | Entity or relationship inspector |
 | Child attribute | Composite attribute inspector |
 | Extension | Entity inspector |
 | Relationship connection | Relationship inspector (entity + cardinality) |
 
-New nodes are staggered around the viewport centre so they do not overlap. Attributes and extensions spawn around their parent.
+The context menu inherits the app theme and adds the node at the clicked canvas
+position. The toolbar has no add buttons. Attributes and extensions share the
+same radial placement around their parent: the first child goes above, then the
+next spots advance clockwise at 45° increments.
 
 ## Connections
 
@@ -91,8 +94,11 @@ parent is fixed; a drag only adds children.
 
 ## Labels
 
-- Labels expose eight resize handles (four edges and four corners); the box
-  follows the pointer while dragging and the whole resize is one undo entry.
+- Labels use a visible border from the diagram theme (`labelStroke`, same node
+  border width as the other shapes).
+- A selected label exposes one triangular resize grip in the bottom-right
+  corner instead of eight handles. The box follows the pointer while dragging
+  and the whole resize is one undo entry.
 - Text that exceeds the box scrolls inside it with thin scrollbars. The wheel
   over an overflowing label scrolls the label instead of panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
@@ -122,6 +128,8 @@ File System Access API is used when available. Other browsers fall back to a fil
 
 ## Themes and updates
 
+- The default app theme is **High Contrast Reserved** (light).
+- The default diagram theme is **Classic Compact**.
 - The toolbar has one **Theme** button.
 - The dialog has three tabs: **App**, **Diagram** and **Custom**.
 - The modal is a two-pane workbench: searchable theme library plus live preview and editor.
@@ -141,7 +149,8 @@ File System Access API is used when available. Other browsers fall back to a fil
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
   Linux shell disables WebKitGTK's native page zoom and forwards the gesture to
   the canvas.
-- Fit view: toolbar button and React Flow control.
+- Zoom in, zoom out and fit view live together in the React Flow controls at
+  the bottom-left. The toolbar no longer has a separate fit-view button.
 - Infinite coordinates: no node bounds.
 - Selection box is enabled on left drag over empty canvas.
 

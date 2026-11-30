@@ -19,25 +19,25 @@ const diagramModules = import.meta.glob("./diagram/*.json", {
 }) as Record<string, unknown>;
 
 export const FALLBACK_APP_THEME: AppTheme = {
-  id: "aero-compact",
-  name: "Aero Compact",
+  id: "high-contrast-reserved",
+  name: "High Contrast Reserved",
   revision: 1,
   mode: "light",
-  uiBackground: "#e9f8fc",
-  uiBackgroundTop: "#f4fdff",
-  uiBackgroundBottom: "#dff3fa",
+  uiBackground: "#f8fafc",
+  uiBackgroundTop: "#ffffff",
+  uiBackgroundBottom: "#eef2f7",
   uiPanel: "#ffffff",
-  uiPanelTop: "rgba(255,255,255,0.94)",
-  uiPanelBottom: "rgba(235,250,255,0.88)",
-  uiText: "#10313a",
-  uiMuted: "#5b7a84",
-  uiBorder: "#a9dce8",
-  uiAccent: "#0891b2",
+  uiPanelTop: "rgba(255,255,255,0.98)",
+  uiPanelBottom: "rgba(248,250,252,0.98)",
+  uiText: "#0f172a",
+  uiMuted: "#475569",
+  uiBorder: "#64748b",
+  uiAccent: "#1d4ed8",
   uiAccentText: "#ffffff",
-  uiAccentLine: "#7dd3e5",
+  uiAccentLine: "#1e40af",
   uiRadius: 0,
-  uiBorderWidth: 1,
-  uiAccentLineWidth: 1,
+  uiBorderWidth: 1.5,
+  uiAccentLineWidth: 2,
   uiToolbarHeight: 48,
   uiControlHeight: 28,
   uiSpaceXs: 4,
@@ -45,7 +45,7 @@ export const FALLBACK_APP_THEME: AppTheme = {
   uiSpaceMd: 8,
   uiFontSize: 12,
   uiFontFamily: '"Inter", "Segoe UI", sans-serif',
-  uiPanelBlur: 10,
+  uiPanelBlur: 0,
 };
 
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
@@ -70,6 +70,7 @@ export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   edge: "#252b36",
   edgeSelected: "#2563eb",
   labelFill: "#ffffff",
+  labelStroke: "#1f2430",
   labelText: "#1f2430",
   selection: "#d62839",
   connectionHalo: "#2563eb",
@@ -121,13 +122,14 @@ export const DIAGRAM_THEMES: DiagramTheme[] = loadDiagramThemes().sort((a, b) =>
   a.name.localeCompare(b.name),
 );
 
-export const DEFAULT_APP_THEME_ID = "aero-compact";
+export const DEFAULT_APP_THEME_ID = "high-contrast-reserved";
 export const DEFAULT_DIAGRAM_THEME_ID = "classic-compact";
 
 const APP_THEME_ALIASES: Record<string, string> = {};
 
 const DIAGRAM_THEME_ALIASES: Record<string, string> = {
   classic: "classic-compact",
+  "classic-dark": "classic-compact-dark",
 };
 
 export function getAppTheme(id: string): AppTheme {
@@ -171,6 +173,8 @@ export function normalizeDiagramTheme(value: unknown): DiagramTheme {
   return {
     ...FALLBACK_DIAGRAM_THEME,
     ...parsed.data,
+    labelStroke:
+      parsed.data.labelStroke ?? parsed.data.edge ?? FALLBACK_DIAGRAM_THEME.labelStroke,
     id: typeof input.id === "string" ? input.id : FALLBACK_DIAGRAM_THEME.id,
     name: typeof input.name === "string" ? input.name : FALLBACK_DIAGRAM_THEME.name,
     revision:

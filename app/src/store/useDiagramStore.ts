@@ -16,6 +16,7 @@ import type {
 import { DEFAULT_VIEWPORT } from "../domain/types";
 import { normalizeDiagramTheme } from "../domain/theme";
 import { canConnectNodes } from "../domain/connections";
+import { radialChildSpawn } from "../lib/spawn";
 import {
   ATTRIBUTE_DEFAULT_FLAGS,
   addConnectionToDocument,
@@ -338,12 +339,14 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
     addAttribute: (parentId, x, y, selectNew = true) => {
       const parent = getNode(get().document, parentId);
       if (!parent) return null;
-      const attributes = get().document.nodes.filter(
-        (node) => node.kind === "attribute" && node.parentId === parentId,
+      const siblings = get().document.nodes.filter(
+        (node) =>
+          (node.kind === "attribute" || node.kind === "extension") &&
+          node.parentId === parentId,
       );
-      const angle = -Math.PI / 2 + attributes.length * (Math.PI / 4);
-      const spawnX = x ?? parent.x + Math.cos(angle) * 150;
-      const spawnY = y ?? parent.y + Math.sin(angle) * 110;
+      const spawn = radialChildSpawn(parent.x, parent.y, siblings.length);
+      const spawnX = x ?? spawn.x;
+      const spawnY = y ?? spawn.y;
       const newId = commitAndSelect((draft) => {
         const id = nextNodeId("attribute", draft.nodes);
         draft.nodes.push({
@@ -363,6 +366,12 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
     addExtension: (parentId, x, y, selectNew = true) => {
       const parent = getNode(get().document, parentId);
       if (!parent || parent.kind !== "entity") return null;
+      const siblings = get().document.nodes.filter(
+        (node) =>
+          (node.kind === "attribute" || node.kind === "extension") &&
+          node.parentId === parentId,
+      );
+      const spawn = radialChildSpawn(parent.x, parent.y, siblings.length);
       const id = commitAndSelect((draft) => {
         const newId = nextNodeId("extension", draft.nodes);
         draft.nodes.push({
@@ -373,8 +382,8 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           participation: "partial",
           cardinality: "disjoint",
           childIds: [],
-          x: x ?? parent.x,
-          y: y ?? parent.y + 150,
+          x: x ?? spawn.x,
+          y: y ?? spawn.y,
         });
         return newId;
       });

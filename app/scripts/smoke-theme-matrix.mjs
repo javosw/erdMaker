@@ -25,6 +25,7 @@ const APP_THEMES = [
 
 const DIAGRAM_THEMES = [
   ["Classic Compact", "#ffffff"],
+  ["Classic Compact Dark", "#111318"],
   ["High Contrast Colorful", "#fffdf7"],
   ["High Contrast Colorful Dark", "#0b1020"],
   ["High Contrast Reserved", "#ffffff"],

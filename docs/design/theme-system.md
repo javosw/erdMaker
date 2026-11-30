@@ -24,6 +24,7 @@ app/src/themes/
 │   └── high-contrast-reserved-dark.json
 ├── diagram/
 │   ├── classic-compact.json
+│   ├── classic-compact-dark.json
 │   ├── high-contrast-colorful.json
 │   ├── high-contrast-colorful-dark.json
 │   ├── high-contrast-reserved.json
@@ -48,6 +49,8 @@ app/src/themes/
     "entityFill": "#ffdd91",
     "relationshipFill": "#94dfea",
     "attributeFill": "#ff9b8e",
+    "labelFill": "#ffffff",
+    "labelStroke": "#1f2430",
     "nodeRadius": 0,
     "nodeBorderWidth": 1.5,
     "nodePadding": 4,
@@ -96,7 +99,7 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 ## 6. Diagram theme tokens
 
 - Surface: `canvas`, `grid`.
-- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Text`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
+- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
@@ -112,24 +115,21 @@ be used for this prop. See [`analysis/dark-mode-canvas.md`](../analysis/dark-mod
 
 ## 7. Bundled themes
 
-The app ships six app themes and five diagram themes: the Aero pair, the two
-high-contrast light/dark families and the Classic diagram baseline.
+The app ships six app themes and six diagram themes: the Aero pair, the two
+high-contrast light/dark families, the Classic diagram pair and the Classic
+diagram baseline.
 
-**Aero Compact** is the default app theme:
-
-- glossy light gradients;
-- cyan/teal accent lines;
-- glassy panels with a light blur;
-- sharp corners (`radius: 0`);
-- 4–8 px spacing;
-- 48 px toolbar, 28 px controls.
-
-**Aero Compact Dark** mirrors the same metrics with a dark glass palette.
+**High Contrast Reserved** is the default app theme. It uses a formal
+blue/slate palette, solid panels, 1.5 px borders, no blur and 48 px compact
+chrome. The **Aero Compact** light/dark pair remains available for the glossy
+glass look.
 
 **Classic Compact** is the default diagram theme. It restores the flat legacy
 palette (`#ffdd91` entities, `#94dfea` relationships and `#ff9b8e` attributes)
-with sharp corners, thin dark strokes and short internal padding. Users can
-still import or build additional diagram themes in the Custom tab.
+with sharp corners, thin dark strokes and short internal padding.
+**Classic Compact Dark** keeps the same flat semantics on a `#111318` canvas
+with bright legacy strokes. Users can still import or build additional diagram
+themes in the Custom tab.
 
 ### High contrast pairs
 
@@ -157,6 +157,10 @@ labels and solid panels (no blur). The dark diagram canvases are `#0b1020` and
 The semantic hue is kept across the light/dark pair; only the fill lightness,
 stroke brightness and text colour change. This keeps the meaning of each shape
 stable when switching appearances.
+
+Existing theme stores from before the default change are migrated once to
+High Contrast Reserved; their user-imported diagram themes are preserved and
+receive the `labelStroke` fallback when needed.
 
 ## 7.1 Theme revisions and updates
 

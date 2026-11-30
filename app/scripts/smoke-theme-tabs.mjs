@@ -61,7 +61,7 @@ try {
   }
   const search = page.locator(".theme-search input");
   await search.fill("Classic");
-  if ((await page.locator(".theme-card").count()) !== 1) {
+  if ((await page.locator(".theme-card").count()) !== 2) {
     throw new Error("Theme search did not filter the diagram library.");
   }
   await search.fill("");

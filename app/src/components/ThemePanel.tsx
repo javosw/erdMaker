@@ -53,7 +53,15 @@ const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = 
   },
   {
     label: "Lines, labels & halo",
-    keys: ["edge", "edgeSelected", "labelFill", "labelText", "selection", "connectionHalo"],
+    keys: [
+      "edge",
+      "edgeSelected",
+      "labelFill",
+      "labelStroke",
+      "labelText",
+      "selection",
+      "connectionHalo",
+    ],
   },
 ];
 

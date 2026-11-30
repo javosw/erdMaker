@@ -1,5 +1,9 @@
 import { memo, useEffect, useRef } from "react";
-import { NodeResizer, type NodeProps } from "@xyflow/react";
+import {
+  NodeResizeControl,
+  ResizeControlVariant,
+  type NodeProps,
+} from "@xyflow/react";
 import type { LabelNode } from "../../domain/types";
 import { useDiagramStore } from "../../store/useDiagramStore";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
@@ -42,39 +46,53 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         height: node.height,
         borderRadius: theme.labelRadius,
         padding: theme.labelPadding,
-        borderColor: selected ? "var(--erd-selection)" : "transparent",
+        borderColor: selected
+          ? "var(--erd-selection)"
+          : "var(--erd-label-stroke, var(--erd-edge, #1f2430))",
         color: theme.labelText,
       }}
     >
-      <NodeResizer
-        isVisible={selected}
-        minWidth={80}
-        minHeight={36}
-        maxWidth={600}
-        maxHeight={400}
-        color="var(--erd-selection)"
-        onResizeStart={beginTransaction}
-        onResizeEnd={(_event, params) => {
-          const current = useDiagramStore
-            .getState()
-            .document.nodes.find((item) => item.id === node.id);
-          if (
-            current?.kind === "label" &&
-            (current.x !== params.x ||
-              current.y !== params.y ||
-              current.width !== params.width ||
-              current.height !== params.height)
-          ) {
-            updateNodeTransient(node.id, {
-              x: params.x,
-              y: params.y,
-              width: params.width,
-              height: params.height,
-            });
-          }
-          endTransaction();
-        }}
-      />
+      {selected && (
+        <NodeResizeControl
+          nodeId={node.id}
+          position="bottom-right"
+          variant={ResizeControlVariant.Handle}
+          className="eer-label-resize-control"
+          minWidth={80}
+          minHeight={36}
+          maxWidth={600}
+          maxHeight={400}
+          onResizeStart={beginTransaction}
+          onResizeEnd={(_event, params) => {
+            const current = useDiagramStore
+              .getState()
+              .document.nodes.find((item) => item.id === node.id);
+            if (
+              current?.kind === "label" &&
+              (current.x !== params.x ||
+                current.y !== params.y ||
+                current.width !== params.width ||
+                current.height !== params.height)
+            ) {
+              updateNodeTransient(node.id, {
+                x: params.x,
+                y: params.y,
+                width: params.width,
+                height: params.height,
+              });
+            }
+            endTransaction();
+          }}
+        >
+          <svg
+            className="eer-label-resize-grip"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path d="M15 1 L15 15 L1 15 Z" />
+          </svg>
+        </NodeResizeControl>
+      )}
       <div
         ref={textRef}
         className={`eer-label-text${node.wrapText !== false ? " is-wrapped" : " is-nowrap"}`}

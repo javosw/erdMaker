@@ -341,7 +341,7 @@ button:disabled {
   align-items: stretch;
   justify-content: stretch;
   padding: var(--erd-label-padding);
-  border: var(--ui-border-width) solid transparent;
+  border: var(--erd-node-border-width) solid var(--erd-label-stroke, var(--erd-edge, #1f2430));
   border-radius: var(--erd-label-radius);
   background: var(--erd-label-fill);
   color: var(--erd-label-text);
@@ -369,6 +369,30 @@ button:disabled {
   white-space: pre;
   overflow-wrap: normal;
   word-break: normal;
+}
+
+/* Labels use a single triangular grip in the bottom-right corner. */
+.react-flow__resize-control.eer-label-resize-control {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  translate: -100% -100%;
+  display: grid;
+  place-items: end;
+  z-index: 9;
+  cursor: nwse-resize;
+}
+
+.eer-label-resize-grip {
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+}
+
+.eer-label-resize-grip path {
+  fill: var(--erd-selection);
 }
 
 .eer-label-text::-webkit-scrollbar {
@@ -867,7 +891,7 @@ button:disabled {
   background: var(--ui-panel);
   box-shadow: 0 24px 70px rgb(15 23 42 / 14%);
   text-align: left;
-  pointer-events: auto;
+  pointer-events: none;
 }
 
 .empty-kicker {
@@ -891,16 +915,53 @@ button:disabled {
   line-height: 1.55;
 }
 
-.empty-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 18px 0;
-}
-
 .empty-hint {
   margin-top: 4px;
   font-size: 11.5px !important;
+}
+
+/* Canvas context menu ------------------------------------------------------ */
+.canvas-context-menu {
+  position: fixed;
+  z-index: 45;
+  width: 200px;
+  padding: var(--ui-space-xs);
+  border: var(--ui-border-width) solid var(--ui-border);
+  border-radius: var(--ui-radius);
+  background: var(--ui-panel);
+  box-shadow: 0 16px 40px rgb(15 23 42 / 20%);
+  color: var(--ui-text);
+  font-family: var(--ui-font);
+  font-size: var(--ui-font-size);
+}
+
+.canvas-context-title {
+  display: block;
+  padding: 3px 7px 5px;
+  color: var(--ui-muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.canvas-context-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 7px;
+  border: 0;
+  border-radius: var(--ui-radius);
+  background: transparent;
+  color: var(--ui-text);
+  text-align: left;
+}
+
+.canvas-context-item:hover,
+.canvas-context-item:focus-visible {
+  background: color-mix(in srgb, var(--ui-accent) 14%, var(--ui-panel));
+  outline: none;
 }
 
 /* Dialogs ------------------------------------------------------------------ */

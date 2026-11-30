@@ -169,6 +169,7 @@ function canonicalTheme(theme: DiagramTheme): DiagramTheme {
     edge: theme.edge,
     edgeSelected: theme.edgeSelected,
     labelFill: theme.labelFill,
+    labelStroke: theme.labelStroke ?? theme.edge,
     labelText: theme.labelText,
     selection: theme.selection,
     connectionHalo: theme.connectionHalo,

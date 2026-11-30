@@ -84,7 +84,7 @@ The store implements a snapshot history directly, without an extra dependency:
 - `src/themes/registry.ts` auto-loads and validates them with Zod.
 - App theme: `localStorage`; diagram theme: embedded in `meta.theme`.
 - Node SVGs use `var(--erd-*)`; UI chrome uses `var(--ui-*)`.
-- Bundled presets are **Aero Compact/Aero Compact Dark**, the **High Contrast Colorful** and **High Contrast Reserved** light/dark pairs for the app, and **Classic Compact** plus the same high-contrast pairs for diagrams.
+- Bundled presets are **Aero Compact/Aero Compact Dark**, the **High Contrast Colorful** and **High Contrast Reserved** light/dark pairs for the app, and **Classic Compact/Classic Compact Dark** plus the same high-contrast pairs for diagrams.
 - Users can import/export/remove their own diagram themes. App themes are bundled.
 - A separate theme file is a template; the diagram keeps its own snapshot.
 - Themes carry a revision. A newer library revision produces a manual “Theme update available” banner; opening and saving never overwrite the diagram theme automatically.

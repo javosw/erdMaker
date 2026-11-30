@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   APP_THEMES,
+  DEFAULT_APP_THEME_ID,
+  DEFAULT_DIAGRAM_THEME_ID,
   DIAGRAM_THEMES,
   getAppTheme,
   getDiagramTheme,
@@ -53,11 +55,18 @@ describe("theme registry", () => {
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
       "classic-compact",
+      "classic-compact-dark",
       "high-contrast-colorful",
       "high-contrast-colorful-dark",
       "high-contrast-reserved",
       "high-contrast-reserved-dark",
     ]);
+  });
+
+  it("uses High Contrast Reserved as the default app theme", () => {
+    expect(DEFAULT_APP_THEME_ID).toBe("high-contrast-reserved");
+    expect(getAppTheme(DEFAULT_APP_THEME_ID).name).toBe("High Contrast Reserved");
+    expect(DEFAULT_DIAGRAM_THEME_ID).toBe("classic-compact");
   });
 
   it("loads the bundled app themes", () => {
@@ -67,10 +76,12 @@ describe("theme registry", () => {
     expect(getAppTheme("aero-compact-dark").mode).toBe("dark");
   });
 
-  it("loads the bundled diagram theme", () => {
-    expect(DIAGRAM_THEMES.length).toBeGreaterThanOrEqual(5);
+  it("loads the bundled diagram themes", () => {
+    expect(DIAGRAM_THEMES.length).toBeGreaterThanOrEqual(6);
     expect(getDiagramTheme("classic-compact").canvas).toBe("#ffffff");
     expect(getDiagramTheme("classic-compact").entityFill).toBe("#ffdd91");
+    expect(getDiagramTheme("classic-compact-dark").canvas).toBe("#111318");
+    expect(getDiagramTheme("classic-compact-dark").labelStroke).toBe("#d8e2ea");
   });
 
   it("loads the high-contrast app pairs with solid, compact chrome", () => {
@@ -134,13 +145,20 @@ describe("theme registry", () => {
     }
   });
 
-  it("normalizes older themes with the connection-halo defaults", () => {
-    const { connectionHalo, connectionHaloWidth, ...older } = getDiagramTheme("classic-compact");
+  it("normalizes older themes with the connection-halo and label-border defaults", () => {
+    const {
+      connectionHalo,
+      connectionHaloWidth,
+      labelStroke,
+      ...older
+    } = getDiagramTheme("classic-compact");
     const normalized = normalizeDiagramTheme(older);
     expect(normalized.connectionHalo).toBe("#2563eb");
     expect(normalized.connectionHaloWidth).toBe(4);
+    expect(normalized.labelStroke).toBe(older.edge);
     expect(connectionHalo.length).toBeGreaterThan(0);
     expect(connectionHaloWidth).toBeGreaterThan(0);
+    expect(labelStroke).toBe("#1f2430");
   });
 
   it("enforces the compact layout on every bundled theme", () => {
@@ -183,6 +201,15 @@ describe("theme file codec", () => {
         }),
       ),
     ).toThrow(/Invalid theme file/);
+  });
+
+  it("adds a label border to theme files that predate the token", () => {
+    const theme = getDiagramTheme("classic-compact");
+    const file = diagramThemeToFile(theme);
+    delete file.tokens.labelStroke;
+    const parsed = parseThemeFile(JSON.stringify(file));
+    if (parsed.scope !== "diagram") throw new Error("Unexpected theme scope.");
+    expect(parsed.theme.labelStroke).toBe(theme.edge);
   });
 
   it("migrates an old diagram theme without losing its colors", () => {

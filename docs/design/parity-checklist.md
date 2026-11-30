@@ -24,7 +24,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Cardinality circle/bar/crow’s foot | Yes | Yes | ✅ |
 | Role/exact tag | Yes | Yes | ✅ |
 | Selection outline | Red stroke | Theme selection token | ✅ |
-| Label box and resize | Yes | Yes (React Flow resizer) | ✅ |
+| Label box and resize | Yes | Yes (theme border + triangular grip) | ✅ |
 
 ## Interaction
 

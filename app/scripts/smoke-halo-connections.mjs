@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -18,12 +19,9 @@ const node = (id) => page.locator(`.react-flow__node[data-id="${id}"]`);
 
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.locator(".empty-state button").first().click();
-  await page.waitForSelector(".eer-entity");
-  await page.locator(".add-group button", { hasText: "Relationship" }).click();
-  await page.waitForSelector(".eer-relationship");
-  await page.locator(".add-group button", { hasText: "Entity" }).click();
-  await page.waitForTimeout(250);
+  await addNodeFromCanvas(page, "Entity", 450, 450);
+  await addNodeFromCanvas(page, "Relationship", 700, 450);
+  await addNodeFromCanvas(page, "Entity", 950, 300);
   await page.keyboard.press("Escape");
 
   // Move the second entity away so the halo drags are unambiguous.
@@ -31,7 +29,7 @@ try {
   if (!second) throw new Error("No second entity box");
   await page.mouse.move(second.x + second.width / 2, second.y + second.height / 2);
   await page.mouse.down();
-  await page.mouse.move(second.x + second.width / 2 + 350, second.y + second.height / 2 + 250, {
+  await page.mouse.move(second.x + second.width / 2 + 250, second.y + second.height / 2 + 200, {
     steps: 10,
   });
   await page.mouse.up();

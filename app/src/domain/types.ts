@@ -135,6 +135,7 @@ export interface DiagramTheme {
   edge: string;
   edgeSelected: string;
   labelFill: string;
+  labelStroke: string;
   labelText: string;
   selection: string;
   connectionHalo: string;

@@ -1,5 +1,6 @@
 import { chromium } from "playwright-core";
 import { readFile } from "node:fs/promises";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({ executablePath: "/usr/bin/chromium", headless: true, args: ["--no-sandbox"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
@@ -12,10 +13,8 @@ page.on("console", (message) => {
 
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "+ Entity" }).first().click();
-  await page.waitForSelector(".eer-entity");
-  await page.locator(".add-group button", { hasText: "Relationship" }).click();
-  await page.waitForSelector(".eer-relationship");
+  await addNodeFromCanvas(page, "Entity", 600, 400);
+  await addNodeFromCanvas(page, "Relationship", 850, 400);
   await page.locator(".eer-entity").click();
   await page.locator(".eer-relationship").click({ modifiers: ["Shift"] });
   await page.waitForTimeout(100);

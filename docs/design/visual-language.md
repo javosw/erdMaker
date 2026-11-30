@@ -1,6 +1,6 @@
 # Visual Language
 
-The rewrite keeps the EER notation of the legacy editor. The default diagram theme is **Classic Compact**, which restores the flat legacy palette with sharp corners and compact padding. The Aero palette remains available for the application chrome. All colours and visual geometry are CSS variables.
+The rewrite keeps the EER notation of the legacy editor. The default diagram theme is **Classic Compact**, which restores the flat legacy palette with sharp corners and compact padding. The default app theme is **High Contrast Reserved**; the Aero pair remains available for the glossy application chrome. All colours and visual geometry are CSS variables.
 
 ## Shapes
 
@@ -13,7 +13,7 @@ The rewrite keeps the EER notation of the legacy editor. The default diagram the
 | Identifying relationship | Diamond + inner diamond | `#94dfea` | `#1f2430` |
 | Attribute | Ellipse | `#ff9b8e` | `#1f2430` |
 | Extension | Circle | `#ffffff` | `#1f2430` |
-| Label | Rectangle | `#ffffff` | transparent until selected |
+| Label | Rectangle | `#ffffff` | `#1f2430` |
 
 The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
@@ -23,6 +23,12 @@ The high-contrast families keep the same semantic mapping with stronger borders
 and solid fills: **Colorful** uses yellow entities, cyan relationships, pink
 attributes and green extensions; **Reserved** uses blue, amber, violet and
 green. Their dark canvases are `#0b1020` and `#0f172a` rather than pure black.
+**Classic Compact Dark** keeps the legacy flat hue mapping on a `#111318`
+canvas with bright strokes.
+
+Labels use the theme’s `labelStroke` token and the same node border width as the
+other EER shapes. A selected label shows a single triangular resize grip in the
+bottom-right corner instead of eight handles.
 
 ## Attribute decorations
 

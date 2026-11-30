@@ -8,9 +8,7 @@ import {
   FilePlus2,
   FolderOpen,
   Image,
-  Maximize,
   Palette,
-  Plus,
   Redo2,
   Save,
   Undo2,
@@ -28,7 +26,6 @@ import {
 } from "../lib/fileSystem";
 import { buildFlowNodes } from "../lib/flowMapping";
 import { exportDiagramImage } from "../lib/imageExport";
-import { staggeredSpawn } from "../lib/spawn";
 import { CommitInput } from "./CommitInput";
 
 export function Toolbar() {
@@ -43,10 +40,7 @@ export function Toolbar() {
   const markSaved = useDiagramStore((state) => state.markSaved);
   const undo = useDiagramStore((state) => state.undo);
   const redo = useDiagramStore((state) => state.redo);
-  const addEntity = useDiagramStore((state) => state.addEntity);
-  const addRelationship = useDiagramStore((state) => state.addRelationship);
-  const addLabel = useDiagramStore((state) => state.addLabel);
-  const { screenToFlowPosition, fitView, getNodesBounds } = useReactFlow();
+  const { fitView, getNodesBounds } = useReactFlow();
   const showToast = useUiStore((state) => state.showToast);
   const setSourceOpen = useUiStore((state) => state.setSourceOpen);
   const setThemeOpen = useUiStore((state) => state.setThemeOpen);
@@ -63,17 +57,6 @@ export function Toolbar() {
 
   const focusCanvas = () => {
     window.setTimeout(() => fitView({ padding: 0.25, duration: 280 }), 50);
-  };
-
-  const addAtCenter = (kind: "entity" | "relationship" | "label") => {
-    const point = screenToFlowPosition({
-      x: window.innerWidth / 2,
-      y: window.innerHeight / 2,
-    });
-    const spawn = staggeredSpawn(point.x, point.y, document.nodes.length);
-    if (kind === "entity") addEntity(spawn.x, spawn.y);
-    if (kind === "relationship") addRelationship(spawn.x, spawn.y);
-    if (kind === "label") addLabel(spawn.x, spawn.y);
   };
 
   const handleNew = () => {
@@ -278,22 +261,6 @@ export function Toolbar() {
         </button>
       </div>
 
-      <div className="toolbar-group add-group">
-        <button type="button" className="toolbar-button" onClick={() => addAtCenter("entity")}>
-          <Plus size={15} /> Entity
-        </button>
-        <button
-          type="button"
-          className="toolbar-button"
-          onClick={() => addAtCenter("relationship")}
-        >
-          <Plus size={15} /> Relationship
-        </button>
-        <button type="button" className="toolbar-button" onClick={() => addAtCenter("label")}>
-          <Plus size={15} /> Label
-        </button>
-      </div>
-
       <div className="title-wrap">
         <CommitInput
           className="title-input"
@@ -342,14 +309,6 @@ export function Toolbar() {
             </DropdownMenu.Content>
           </DropdownMenu.Portal>
         </DropdownMenu.Root>
-        <button
-          type="button"
-          className="toolbar-icon"
-          title="Fit view"
-          onClick={() => fitView({ padding: 0.2, duration: 280 })}
-        >
-          <Maximize size={17} />
-        </button>
       </div>
 
       <div className="file-name" title={fileName}>

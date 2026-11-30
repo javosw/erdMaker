@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -16,8 +17,7 @@ page.on("console", (message) => {
 
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "+ Entity" }).first().click();
-  await page.waitForSelector(".eer-entity");
+  await addNodeFromCanvas(page, "Entity", 600, 400);
   await page.locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
 

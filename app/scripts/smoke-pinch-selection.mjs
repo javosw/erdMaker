@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -23,10 +24,8 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
   await page.waitForTimeout(250);
-  await page.locator(".empty-state button").first().click();
-  await page.waitForSelector(".eer-entity");
-  await page.locator(".add-group button", { hasText: "Entity" }).click();
-  await page.waitForTimeout(150);
+  await addNodeFromCanvas(page, "Entity", 500, 400);
+  await addNodeFromCanvas(page, "Entity", 850, 400);
 
   for (const selector of [".canvas-shell", ".react-flow", ".react-flow__pane"]) {
     const userSelect = await page

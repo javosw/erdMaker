@@ -1,4 +1,5 @@
 import { chromium } from "playwright-core";
+import { addNodeFromCanvas } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -33,10 +34,8 @@ const ctrlDrag = async (selector, dx, dy) => {
 
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.locator(".empty-state button").first().click();
-  await page.waitForSelector(".eer-entity");
-  await page.locator(".add-group button", { hasText: "Relationship" }).click();
-  await page.waitForSelector(".eer-relationship");
+  await addNodeFromCanvas(page, "Entity", 500, 400);
+  await addNodeFromCanvas(page, "Relationship", 850, 400);
 
   // Relationship connection and one attribute owned by the relationship.
   await page.locator(".eer-relationship").dblclick();

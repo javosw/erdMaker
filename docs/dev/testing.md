@@ -20,7 +20,7 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, the high-contrast light/dark pairs and the Classic Compact diagram theme.
+- Aero Compact/Aero Compact Dark, the high-contrast light/dark pairs, Classic Compact and Classic Compact Dark.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
 - Invalid theme rejection.
@@ -50,6 +50,8 @@ npm run smoke:theme
 npm run smoke:theme-matrix
 npm run smoke:theme-reset
 npm run smoke:dark-canvas
+npm run smoke:default-theme
+npm run smoke:extension-placement
 npm run smoke:label
 npm run smoke:pinch
 npm run smoke:halo
@@ -59,7 +61,7 @@ npm run smoke:inspector
 `npm run smoke` covers:
 
 - boot and title,
-- add entity/relationship/attribute,
+- add entity/relationship through the canvas context menu and attribute through the inspector,
 - relationship inspector,
 - connection creation,
 - multi-selection,
@@ -128,6 +130,17 @@ npm run smoke:inspector
 This test exists because the default light colour scheme hid the React Flow
 `light-dark()` background overlay. See
 [`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
+
+`npm run smoke:default-theme` covers:
+
+- a fresh install starting on High Contrast Reserved,
+- migration of a version-0 theme store from an older app theme.
+
+`npm run smoke:extension-placement` covers:
+
+- the first child attribute above the parent,
+- the first extension at the next 45° radial slot,
+- the second extension at the next clockwise slot.
 
 `npm run smoke:label` covers:
 
