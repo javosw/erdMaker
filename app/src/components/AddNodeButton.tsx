@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from "react";
 import { Check, Plus } from "lucide-react";
+import { ADDED_NODE_PULSE_MS } from "../store/useUiStore";
 
 interface AddNodeButtonProps {
   label: string;
   onAdd: () => string | null;
+  onConfirmed?: (id: string) => void;
 }
 
 /**
@@ -11,7 +13,7 @@ interface AddNodeButtonProps {
  * moment, but the label and dimensions stay the same so the inspector does not
  * reflow or change height.
  */
-export function AddNodeButton({ label, onAdd }: AddNodeButtonProps) {
+export function AddNodeButton({ label, onAdd, onConfirmed }: AddNodeButtonProps) {
   const [confirmed, setConfirmed] = useState(false);
   const timer = useRef<number | null>(null);
 
@@ -30,7 +32,8 @@ export function AddNodeButton({ label, onAdd }: AddNodeButtonProps) {
     timer.current = window.setTimeout(() => {
       setConfirmed(false);
       timer.current = null;
-    }, 900);
+      onConfirmed?.(id);
+    }, ADDED_NODE_PULSE_MS);
   };
 
   return (

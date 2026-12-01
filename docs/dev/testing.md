@@ -74,7 +74,8 @@ npm run smoke:notation
 - connection creation,
 - multi-selection with Ctrl/Cmd+click,
 - node drag and undo,
-- source dialog contains YAML,
+- no Source button in the top bar,
+- the source dialog opening from **Export → Diagram source (YAML)** and containing YAML,
 - theme switch to Dark,
 - whole-diagram PNG download,
 - reload and localStorage recovery.
@@ -105,7 +106,9 @@ npm run smoke:notation
 
 - inspector double-click,
 - draggable popup header,
-- adding two attributes without closing the parent inspector,
+- the add button confirming for one 240 ms pulse,
+- a new attribute opening in its own inspector,
+- the new element's name field being focused and fully selected,
 - the Theme dialog and diagram theme selection.
 
 `npm run smoke:theme` covers:
@@ -178,6 +181,7 @@ This test exists because the default light colour scheme hid the React Flow
 
 `npm run smoke:label` covers:
 
+- a new label's inspector opening with its `<New>` text focused and selected,
 - live resize from the bottom-right handle,
 - undo after a resize,
 - vertical overflow with wrapped text,
@@ -200,9 +204,9 @@ This test exists because the default light colour scheme hid the React Flow
 - relationship/entity connection via the halo border,
 - valid target halos during a drag,
 - extension-to-entity child creation,
-- the extension inspector staying open,
 - the add button confirming in place without adding a pill,
 - the 240 ms add pulse on the new extension,
+- the new extension inspector opening after that pulse,
 - the rectangle-plus-diamond associative entity,
 - the halo being hidden while the export class is active.
 
@@ -215,6 +219,7 @@ This test exists because the default light colour scheme hid the React Flow
 - a unique attribute under a weak entity rendering a dashed **Partially Unique** underline,
 - unchecking **Composite** deleting child attributes and undo restoring them,
 - **Add Attribute to Parent** creating a sibling and opening its inspector,
+- new attributes opening their inspector with the `<New>` name focused and selected,
 - the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Select an Entity** and **Add Connection** microcopy.
 
 ## WebKitGTK rendering check

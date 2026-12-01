@@ -1,5 +1,9 @@
 import { chromium } from "playwright-core";
-import { addNodeFromCanvas } from "./smoke-helpers.mjs";
+import {
+  addNodeFromCanvas,
+  assertNameSelected,
+  waitForNewInspector,
+} from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -105,11 +109,11 @@ try {
   // Partial key: unique attribute under a weak entity.
   await page.locator(".eer-entity").first().dblclick();
   await page.locator(".inspector-popup label", { hasText: "Weak" }).locator("input").check();
+  const entityInspectorId = await page.locator(".inspector-popup").getAttribute("data-node-id");
   await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForSelector(".eer-attribute");
-  await closeInspector();
-
-  await page.locator(".eer-attribute").first().dblclick();
+  await waitForNewInspector(page, entityInspectorId);
+  const addedName = await assertNameSelected(page, "<New>");
   await page.locator(".inspector-popup label", { hasText: "Partially Unique" }).locator("input").check();
   await page.waitForTimeout(100);
   const partialKey = page.locator(".eer-attribute .eer-node-title.is-partial-key");
@@ -135,8 +139,14 @@ try {
     .locator(".inspector-popup label", { hasText: "Composite" })
     .locator("input")
     .check();
+  const parentAttributeId = await page.locator(".inspector-popup").getAttribute("data-node-id");
   await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForFunction(() => document.querySelectorAll(".eer-attribute").length === 2);
+  await waitForNewInspector(page, parentAttributeId);
+  const childName = await assertNameSelected(page, "<New>");
+  await closeInspector();
+
+  await page.locator(".eer-attribute").first().dblclick();
   await page
     .locator(".inspector-popup label", { hasText: "Composite" })
     .locator("input")
@@ -145,8 +155,9 @@ try {
   await page.getByTitle("Undo (Ctrl/Cmd+Z)").click();
   await page.waitForFunction(() => document.querySelectorAll(".eer-attribute").length === 2);
 
-  // Add Attribute to Parent creates a sibling without changing the inspector.
+  // Add Attribute to Parent creates a sibling and opens its inspector.
   const beforeSibling = await page.locator(".eer-attribute").count();
+  const currentAttributeId = await page.locator(".inspector-popup").getAttribute("data-node-id");
   await page
     .locator(".inspector-popup .add-node-button", { hasText: "Add Attribute to Parent" })
     .click();
@@ -154,17 +165,17 @@ try {
     (count) => document.querySelectorAll(".eer-attribute").length === count + 1,
     beforeSibling,
   );
-  const kicker = await page.locator(".inspector-head .inspector-kicker").textContent();
-  const title = await page.locator(".inspector-head strong").first().textContent();
-  if (kicker !== "Attribute" || title !== "<New>") {
-    throw new Error(`Add Attribute to Parent opened ${kicker} / ${title}.`);
-  }
+  await waitForNewInspector(page, currentAttributeId);
+  const siblingName = await assertNameSelected(page, "<New>");
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Notation/editing smoke passed", {
     zeroOne: { circles: 1, lines: 1 },
     zeroMany: { circles: 1, lines: 3 },
     partialKey: decoration,
+    addedName,
+    childName,
+    siblingName,
     compositeCascade: "restored by undo",
     addAttributeToParent: "opened sibling inspector",
   });

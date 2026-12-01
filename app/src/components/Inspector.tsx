@@ -31,6 +31,14 @@ const ENTITY_KIND_LABEL: Record<EntityNode["entityKind"], string> = {
   associative: "Associative",
 };
 
+/** Select the new node and open its inspector after the button confirmation. */
+function revealAddedNode(id: string) {
+  const store = useDiagramStore.getState();
+  if (!getNode(store.document, id)) return;
+  store.selectOnly(id);
+  useUiStore.getState().openInspector(id);
+}
+
 function ConnectionEditor({ connectionId }: { connectionId: string }) {
   const document = useDiagramStore((state) => state.document);
   const updateConnection = useDiagramStore((state) => state.updateConnection);
@@ -162,7 +170,12 @@ function EntityInspector({ node }: { node: EntityNode }) {
     <>
       <label>
         Name
-        <CommitInput value={node.name} maxLength={80} onCommit={(name) => updateNode(node.id, { name })} />
+        <CommitInput
+          value={node.name}
+          maxLength={80}
+          data-autoselect
+          onCommit={(name) => updateNode(node.id, { name })}
+        />
       </label>
       <fieldset>
         <legend>Type</legend>
@@ -188,6 +201,7 @@ function EntityInspector({ node }: { node: EntityNode }) {
             if (id) flashAddedNode(id);
             return id;
           }}
+          onConfirmed={revealAddedNode}
         />
         <AddNodeButton
           label="Extend"
@@ -196,6 +210,7 @@ function EntityInspector({ node }: { node: EntityNode }) {
             if (id) flashAddedNode(id);
             return id;
           }}
+          onConfirmed={revealAddedNode}
         />
       </div>
       <div className="button-row wrap">
@@ -233,7 +248,12 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
     <>
       <label>
         Name
-        <CommitInput value={node.name} maxLength={80} onCommit={(name) => updateNode(node.id, { name })} />
+        <CommitInput
+          value={node.name}
+          maxLength={80}
+          data-autoselect
+          onCommit={(name) => updateNode(node.id, { name })}
+        />
       </label>
       <fieldset>
         <legend>Type</legend>
@@ -254,6 +274,7 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
             if (id) flashAddedNode(id);
             return id;
           }}
+          onConfirmed={revealAddedNode}
         />
       </div>
       <div className="inspector-section">
@@ -305,7 +326,6 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
-  const openInspector = useUiStore((state) => state.openInspector);
   const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const parent = getNode(document, node.parentId);
@@ -324,7 +344,12 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
     <>
       <label>
         Name
-        <CommitInput value={node.name} maxLength={80} onCommit={(name) => updateNode(node.id, { name })} />
+        <CommitInput
+          value={node.name}
+          maxLength={80}
+          data-autoselect
+          onCommit={(name) => updateNode(node.id, { name })}
+        />
       </label>
       <p className="muted">
         Parent: <strong>{parent?.kind === "entity" || parent?.kind === "relationship" || parent?.kind === "attribute" ? (parent as { name?: string }).name ?? parent.id : "unattached"}</strong>
@@ -353,13 +378,11 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
           label="Add Attribute to Parent"
           onAdd={() => {
             if (!parent) return null;
-            const id = addAttribute(parent.id);
-            if (id) {
-              flashAddedNode(id);
-              openInspector(id);
-            }
+            const id = addAttribute(parent.id, undefined, undefined, false);
+            if (id) flashAddedNode(id);
             return id;
           }}
+          onConfirmed={revealAddedNode}
         />
       )}
       {node.flags.composite && (
@@ -370,6 +393,7 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
             if (id) flashAddedNode(id);
             return id;
           }}
+          onConfirmed={revealAddedNode}
         />
       )}
       <div className="button-row wrap">
@@ -494,6 +518,7 @@ function LabelInspector({ node }: { node: LabelNode }) {
         <CommitTextarea
           value={node.text}
           rows={4}
+          data-autoselect
           onCommit={(text) => updateNode(node.id, { text })}
         />
       </label>
@@ -563,6 +588,7 @@ export function Inspector() {
     originX: number;
     originY: number;
   } | null>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onResize = () =>
@@ -578,6 +604,21 @@ export function Inspector() {
 
   useEffect(() => {
     setDragOffset({ x: 0, y: 0 });
+  }, [node?.id]);
+
+  // Legacy behaviour: opening an inspector focuses its name field and selects
+  // the current text, so a new element can be renamed immediately.
+  useEffect(() => {
+    if (!node) return;
+    const frame = window.requestAnimationFrame(() => {
+      const field = bodyRef.current?.querySelector<
+        HTMLInputElement | HTMLTextAreaElement
+      >("[data-autoselect]");
+      if (!field) return;
+      field.focus();
+      field.select();
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [node?.id]);
 
   const basePosition = useMemo(() => {
@@ -608,7 +649,11 @@ export function Inspector() {
   const maxHeight = Math.min(620, Math.max(220, windowSize.height - top - 12));
 
   return (
-    <div className="inspector-popup" style={{ ...position, maxHeight }}>
+    <div
+      className="inspector-popup"
+      data-node-id={node.id}
+      style={{ ...position, maxHeight }}
+    >
       <div
         className="inspector-head inspector-drag-handle"
         style={{ touchAction: "none" }}
@@ -655,7 +700,7 @@ export function Inspector() {
           ×
         </button>
       </div>
-      <div className="inspector-body">
+      <div className="inspector-body" ref={bodyRef}>
         {node.kind === "entity" && <EntityInspector node={node} />}
         {node.kind === "relationship" && <RelationshipInspector node={node} />}
         {node.kind === "attribute" && <AttributeInspector node={node} />}

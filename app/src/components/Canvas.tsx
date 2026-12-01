@@ -101,6 +101,7 @@ export function Canvas() {
   } = useReactFlow();
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
+  const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const exporting = useUiStore((state) => state.exporting);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
   const modifiedClickSelection = useRef<{ nodeId: string; ids: string[] } | null>(null);
@@ -270,11 +271,16 @@ export function Canvas() {
   const addAtMenu = (kind: NewNodeKind) => {
     if (!canvasMenu) return;
     const api = useDiagramStore.getState();
-    if (kind === "entity") api.addEntity(canvasMenu.flowX, canvasMenu.flowY);
+    let id: string | null = null;
+    if (kind === "entity") id = api.addEntity(canvasMenu.flowX, canvasMenu.flowY);
     if (kind === "relationship") {
-      api.addRelationship(canvasMenu.flowX, canvasMenu.flowY);
+      id = api.addRelationship(canvasMenu.flowX, canvasMenu.flowY);
     }
-    if (kind === "label") api.addLabel(canvasMenu.flowX, canvasMenu.flowY);
+    if (kind === "label") id = api.addLabel(canvasMenu.flowX, canvasMenu.flowY);
+    if (id) {
+      flashAddedNode(id);
+      openInspector(id);
+    }
     setCanvasMenu(null);
   };
 

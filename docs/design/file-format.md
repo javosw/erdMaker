@@ -16,7 +16,7 @@
 | Session state | **Workspace / autosave** | Restores the last local session (document + viewport). Not the portable file. |
 | Visual export | **Export → PNG** | Renders an image; optional selection-only export. |
 | Derived code | **Export → Mermaid/DBML** (future) | Generates another language; lossy. |
-| Source view | **Source** | Shows/edits the same YAML document. |
+| Source view | **Export → Diagram source (YAML)** | Shows/edits the same YAML document. |
 
 There is no separate “export code” step for saving. The native file **is** code. “Export” is reserved for derived formats.
 

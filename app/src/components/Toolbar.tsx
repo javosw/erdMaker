@@ -294,9 +294,6 @@ export function Toolbar() {
       </div>
 
       <div className="toolbar-group right">
-        <button type="button" className="toolbar-button" onClick={() => setSourceOpen(true)}>
-          <Code2 size={16} /> Source
-        </button>
         <button
           type="button"
           className="toolbar-button"

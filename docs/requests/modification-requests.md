@@ -83,7 +83,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-08 | Visible connection handles | Replaced | Handles were replaced by a shape-aware connection halo. |
 | C-09 | Connection border instead of handles | Done | Hover/connection halo; drag from the shape border; valid targets light up. |
 | C-10 | Associative entity shape | Done | Outer rectangle plus inset diamond; edges attach to the rectangle. |
-| C-11 | Extension visual parity | Done | Specialization/union splines restored; inspector stays open on add; circle size kept at 56 px. |
+| C-11 | Extension visual parity | Done | Specialization/union splines restored; the new extension inspector opens after the add pulse; circle size kept at 56 px. |
 | C-12 | Extension child linking by halo | Done | Extension halo adds child entities only; parent remains fixed. |
 | C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
 | C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
@@ -118,14 +118,17 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-02 | Popup opens near the element | Done | Anchored from node screen position with viewport clamping. |
 | I-03 | Popup can be moved | Done | Drag the inspector header; tested in browser. |
 | I-04 | Popup inherits app theme | Done | Solid panel, root-level theme variables and accent styling. |
-| I-05 | Add multiple attributes without closing | Done | Parent stays selected; browser test added two attributes without closing. |
-| I-06 | Add multiple child attributes without closing | Done | Same path for composite attributes. |
+| I-05 | Add multiple attributes without closing | Superseded | Replaced by I-13: the new attribute opens its own inspector, as in the legacy editor. |
+| I-06 | Add multiple child attributes without closing | Superseded | Replaced by I-13 for composite children. |
 | I-07 | Remove “offline” from the title | Done | Toolbar badge removed; document and Tauri window title use “ERD Maker”. |
 | I-08 | Complex forms in dialogs | Done | Source, theme and confirmation dialogs. |
-| I-09 | Keep popup open when adding child elements | Done | Attributes, child attributes and extensions keep the parent inspector open. |
-| I-10 | Subtle add feedback | Done | The add button turns accent and swaps `+` for a check for 900 ms; the popup does not reflow. |
+| I-09 | Keep popup open when adding child elements | Superseded | Replaced by I-13; the new element's inspector opens after the add feedback. |
+| I-10 | Subtle add feedback | Done | The add button turns accent and swaps `+` for a check for the same 240 ms as the new-node pulse; the button size does not change. |
 | I-11 | Label text overflow | Done | Scrollbars when content overflows; optional Wrap text controls horizontal scrolling. |
 | I-12 | Inspector near viewport edges | Done | Popup height clamps to the available viewport and re-clamps on resize; bottom controls remain reachable. |
+| I-13 | Open the new element inspector | Done | Context-menu creations open immediately; inspector add buttons open the new element after the 240 ms add feedback, matching the legacy editor. |
+| I-14 | Preselect the element name | Done | The inspector focuses the Name field and selects its text; labels select their text. |
+| I-15 | Remove the Source top-bar button | Done | Source remains available from **Export → Diagram source (YAML)**. |
 
 ## 6. Persistence, files and code
 
@@ -220,7 +223,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 5. “Keep current” does not modify the YAML.
 6. A missing theme still renders from the embedded snapshot.
 7. A diagram theme can be selected from the toolbar without editing YAML.
-8. Popups are draggable, solid, themed and remain open while adding multiple attributes.
+8. Popups are draggable, solid and themed; adding an element opens the new element's inspector and preselects its name.
 9. Connection sides can be changed and persisted; lines touch the node boundary.
 10. Unit tests and browser smoke tests pass.
 11. The theme dialog opens with App, Diagram and Custom tabs, and changing one scope never changes the other.
@@ -255,3 +258,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 40. Unchecking **Composite** deletes child attributes in the same undo entry; **Add Attribute to Parent** creates a sibling and opens its inspector.
 41. The inspector and canvas menu use the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Add Connection**, **Select an Entity**, **New Entity**, **New Relationship** and **New Label** microcopy.
 42. New entities, relationships, attributes and labels start with the legacy `<New>` placeholder.
+43. The add-button confirmation lasts 240 ms, the same as the new-node pulse; when it ends, the new element's inspector opens.
+44. Opening an inspector focuses the name field and selects its text; a new label selects its text.
+45. The top bar has no **Source** button; the source dialog is available from **Export → Diagram source (YAML)**.

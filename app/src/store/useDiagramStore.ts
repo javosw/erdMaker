@@ -348,6 +348,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       const spawn = radialChildSpawn(parent.x, parent.y, siblings.length);
       const spawnX = x ?? spawn.x;
       const spawnY = y ?? spawn.y;
+      const previousSelection = get().selectedIds;
       const newId = commitAndSelect((draft) => {
         const id = nextNodeId("attribute", draft.nodes);
         draft.nodes.push({
@@ -361,7 +362,9 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         });
         return id;
       });
-      if (!selectNew) set({ selectedIds: [parentId] });
+      // Callers that want to keep the current inspector open while the new
+      // node pulses must not change the selection yet.
+      if (!selectNew) set({ selectedIds: previousSelection });
       return newId;
     },
     addExtension: (parentId, x, y, selectNew = true) => {
@@ -373,6 +376,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           node.parentId === parentId,
       );
       const spawn = radialChildSpawn(parent.x, parent.y, siblings.length);
+      const previousSelection = get().selectedIds;
       const id = commitAndSelect((draft) => {
         const newId = nextNodeId("extension", draft.nodes);
         draft.nodes.push({
@@ -388,7 +392,8 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         });
         return newId;
       });
-      if (!selectNew) set({ selectedIds: [parentId] });
+      // Keep the current inspector open while the new node pulses.
+      if (!selectNew) set({ selectedIds: previousSelection });
       return id;
     },
     addLabel: (x, y) => {

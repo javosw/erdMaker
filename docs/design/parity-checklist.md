@@ -39,7 +39,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Double-click inspector popup | No | Yes | Replaces the sidebar |
 | Undo/redo | No | Yes | Drag grouped |
 | Delete key | No | Yes | Ignored while editing text |
-| Keyboard shortcuts | No | Yes | New/Open/Save/Source etc. |
+| Keyboard shortcuts | No | Yes | New/Open/Save etc. |
 | Infinite canvas | No | Yes | React Flow |
 | Zoom/pan | No | Yes | |
 | Drag-to-connect | No | Yes | Plus inspector fallback |
@@ -70,21 +70,21 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 
 ## Manual test script
 
-1. Add an entity; verify the rectangle and the `<New>` placeholder.
+1. Add an entity; verify the rectangle, the `<New>` placeholder and the focused/selected name field.
 2. Change it to weak; verify inner rectangle.
 3. Change it to associative; verify the outer rectangle with the inscribed diamond.
 4. Add a relationship; verify diamond.
 5. Mark it identifying; verify inner diamond.
-6. Add an attribute from the entity; verify the ellipse and its connector.
+6. Add an attribute from the entity; verify the ellipse, its connector and the new attribute inspector with `<New>` selected.
 7. Toggle unique/multivalued/composite/derived; verify each decoration.
 8. Make an entity weak, add a unique attribute and verify the dashed partial-key underline and the **Partially Unique** label.
 9. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
-10. Add an extension; set specialization/union and total/partial; verify circle text, line width and spline marker.
+10. Add an extension; verify its inspector opens after the pulse, then set specialization/union and total/partial; verify circle text, line width and spline marker.
 11. Add a label; resize it from edges and corners; verify live dimensions, undo, scrollbars and the Wrap text toggle.
 12. Select several nodes; drag; verify all move and edges follow.
 13. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
 14. Undo; verify positions restore in one step.
-15. Open Source; verify YAML; apply; verify canvas.
+15. Open **Export → Diagram source (YAML)**; verify YAML; apply; verify canvas.
 16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use card galleries with use-case descriptions, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
 17. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
 18. `Shift+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.

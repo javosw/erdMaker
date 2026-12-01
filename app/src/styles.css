@@ -482,6 +482,7 @@ button:disabled {
 }
 
 .eer-node.is-just-added {
+  /* Keep in sync with ADDED_NODE_PULSE_MS in useUiStore.ts. */
   animation: node-added-pulse 240ms ease-out;
 }
 
@@ -665,9 +666,9 @@ button:disabled {
 /* Add buttons confirm in place without changing the inspector layout. */
 .button.secondary.add-node-button {
   transition:
-    background 120ms ease,
-    border-color 120ms ease,
-    color 120ms ease;
+    background 60ms ease,
+    border-color 60ms ease,
+    color 60ms ease;
 }
 
 .button.secondary.add-node-button.is-confirmed {

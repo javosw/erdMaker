@@ -151,7 +151,7 @@ The legacy app is retained for reference. It is not required to run the rewrite.
 | `npm run smoke:theme` | Single Theme button and App/Diagram/Custom tabs |
 | `npm run smoke:pinch` | Canvas pinch bridge, selection flash guard and box selection |
 | `npm run smoke:halo` | Halo connections, extension children and associative shape |
-| `npm run smoke:inspector` | Popup drag, multiple attributes, diagram theme dialog |
+| `npm run smoke:inspector` | Popup drag, new-element inspector, name preselection, add-button timing |
 | `npm run smoke:notation` | Cardinality glyphs, partial keys, composite cascade and legacy microcopy |
 | `npm run dev:server` | Vite dev server at `127.0.0.1:4173` for fast preview |
 | `npm run release` | Interactive release target selection and packaging |

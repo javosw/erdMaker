@@ -48,8 +48,8 @@ Connected entities, relationships, extension parents and extension children are 
 - Clicking empty canvas or the close button closes it.
 - Moving or zooming the canvas repositions the inspector.
 - The inspector is a popup with a solid theme surface, not a sidebar.
-- Adding attributes or child attributes keeps the parent inspector open, so several can be added in a row.
-- The add button confirms in place: its background becomes the accent colour and its `+` icon becomes a check for 900 ms. The label and popup size do not change.
+- Adding an element confirms in place for the same 240 ms as the new-node pulse, then selects the new element, opens its inspector and preselects its name, matching the legacy editor. For labels, the text is preselected instead.
+- The add button's background becomes the accent colour and its `+` icon becomes a check; the label and button size do not change.
 - The inspector reuses the legacy terminology: **Type**, **Identifying**, **Partially Unique**, **New Attribute**, **Extend**, **Add Connection** and **Select an Entity**. New features such as side selectors and label wrapping keep their own labels.
 
 ## Creation
@@ -66,9 +66,11 @@ Connected entities, relationships, extension parents and extension children are 
 The context menu inherits the app theme and adds the node at the clicked canvas
 position. The toolbar has no add buttons. Attributes and extensions share the
 same radial placement around their parent: the first child goes above, then the
-next spots advance clockwise at 45° increments. Unchecking **Composite** deletes
-the attribute's child attributes in the same undo entry, matching the legacy
-editor's ownership rule.
+next spots advance clockwise at 45° increments. Context-menu creations open the
+new inspector immediately; buttons inside an inspector wait for their 240 ms
+confirmation before switching. Unchecking **Composite** deletes the attribute's
+child attributes in the same undo entry, matching the legacy editor's ownership
+rule.
 
 ## Connections
 

@@ -72,7 +72,11 @@ try {
     throw new Error(`Undo did not restore position: ${beforeTransform} -> ${undoneTransform}`);
   }
 
-  await page.getByRole("button", { name: "Source" }).click();
+  if ((await page.getByRole("button", { name: "Source" }).count()) !== 0) {
+    throw new Error("The Source button must not be in the top bar.");
+  }
+  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("menuitem", { name: /Diagram source/ }).click();
   await page.waitForSelector(".source-dialog .cm-content");
   const sourceText = await page.locator(".source-dialog .cm-content").innerText();
   if (!sourceText.includes("version: 1")) throw new Error("Source dialog did not show YAML");

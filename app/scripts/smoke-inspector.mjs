@@ -1,5 +1,9 @@
 import { chromium } from "playwright-core";
-import { addNodeFromCanvas } from "./smoke-helpers.mjs";
+import {
+  addNodeFromCanvas,
+  assertNameSelected,
+  waitForNewInspector,
+} from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -17,7 +21,10 @@ page.on("console", (message) => {
 
 try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await addNodeFromCanvas(page, "Entity", 600, 400);
+  await addNodeFromCanvas(page, "Entity", 600, 400, { keepInspector: true });
+  await page.locator(".inspector-popup .inspector-kicker", { hasText: "Entity" }).waitFor();
+  const initialName = await assertNameSelected(page, "<New>");
+  await page.locator(".inspector-popup button[title='Close']").click();
   await page.locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
 
@@ -35,18 +42,43 @@ try {
     throw new Error("Inspector drag did not move the popup.");
   }
 
+  const entityInspectorId = await page.locator(".inspector-popup").getAttribute("data-node-id");
+  const confirmStart = Date.now();
   await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
-  await page.waitForTimeout(80);
+  const confirmed = await page.locator(".inspector-popup .add-node-button.is-confirmed").count();
+  if (confirmed !== 1) throw new Error("The add button did not confirm in place.");
+  await page.waitForFunction(
+    () => !document.querySelector(".inspector-popup .add-node-button.is-confirmed"),
+    undefined,
+    { timeout: 2000 },
+  );
+  const confirmMs = Date.now() - confirmStart;
+  if (confirmMs < 150 || confirmMs > 700) {
+    throw new Error(`Unexpected add-button confirmation duration: ${confirmMs} ms.`);
+  }
+  await waitForNewInspector(page, entityInspectorId);
+  let inspectorTitle = await page.locator(".inspector-head .inspector-kicker").textContent();
+  if (inspectorTitle !== "Attribute") {
+    throw new Error(`Inspector should open the new attribute, got ${inspectorTitle}.`);
+  }
+  const firstName = await assertNameSelected(page, "<New>");
+
+  await page.locator(".inspector-popup button[title='Close']").click();
+  await page.locator(".eer-entity").dblclick();
+  await page.waitForSelector(".inspector-popup");
+  const secondEntityInspectorId = await page.locator(".inspector-popup").getAttribute("data-node-id");
   await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
-  await page.waitForTimeout(150);
+  await waitForNewInspector(page, secondEntityInspectorId);
 
   const attributes = await page.locator(".eer-attribute").count();
-  const inspectorTitle = await page.locator(".inspector-head .inspector-kicker").textContent();
+  inspectorTitle = await page.locator(".inspector-head .inspector-kicker").textContent();
   if (attributes !== 2) throw new Error(`Expected 2 attributes, got ${attributes}.`);
-  if (inspectorTitle !== "Entity") {
-    throw new Error(`Inspector should stay on the parent entity, got ${inspectorTitle}.`);
+  if (inspectorTitle !== "Attribute") {
+    throw new Error(`Inspector should follow the second attribute, got ${inspectorTitle}.`);
   }
+  const secondName = await assertNameSelected(page, "<New>");
 
+  await page.locator(".inspector-popup button[title='Close']").click();
   await page.getByRole("button", { name: "Theme" }).click();
   await page.getByRole("button", { name: /Classic\b/ }).first().click();
   const canvas = await page.locator(".app").evaluate((element) =>
@@ -56,7 +88,15 @@ try {
   await page.locator(".theme-dialog button", { hasText: "Done" }).click();
 
   if (errors.length) throw new Error(errors.join("\n"));
-  console.log("Inspector/theme smoke passed", { attributes, inspectorTitle, canvas });
+  console.log("Inspector/theme smoke passed", {
+    attributes,
+    inspectorTitle,
+    initialName,
+    firstName,
+    secondName,
+    confirmMs,
+    canvas,
+  });
 } finally {
   await browser.close();
 }

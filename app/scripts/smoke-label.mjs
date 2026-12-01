@@ -1,5 +1,5 @@
 import { chromium } from "playwright-core";
-import { addNodeFromCanvas } from "./smoke-helpers.mjs";
+import { addNodeFromCanvas, assertNameSelected } from "./smoke-helpers.mjs";
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -46,7 +46,10 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
 
-  await addNodeFromCanvas(page, "Label", 600, 400);
+  await addNodeFromCanvas(page, "Label", 600, 400, { keepInspector: true });
+  await page.locator(".inspector-popup .inspector-kicker", { hasText: "Label" }).waitFor();
+  const labelName = await assertNameSelected(page, "<New>");
+  await page.locator(".inspector-popup button[title='Close']").click();
   await page.locator(".eer-label").click();
 
   const resizeControls = await page
@@ -176,6 +179,7 @@ try {
 
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Label smoke passed", {
+    labelName,
     initial,
     midResize,
     nowrap: { width: nowrap.scrollWidth, client: nowrap.clientWidth },

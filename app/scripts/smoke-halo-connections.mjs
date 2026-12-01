@@ -84,26 +84,12 @@ try {
     throw new Error("Relationship halo connection was not created.");
   }
 
-  // Extension creation must keep the parent inspector open and announce the add.
+  // Extension creation confirms in place for one pulse, then opens the new inspector.
   await node("entity-1").locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
   await page.waitForTimeout(350);
-  const popupBefore = await page.locator(".inspector-popup").boundingBox();
   await page.locator(".inspector-popup .add-node-button", { hasText: "Extend" }).click();
   await page.waitForSelector(".eer-extension");
-  await page.waitForTimeout(150);
-  if (!(await page.locator(".inspector-popup").isVisible())) {
-    throw new Error("Adding an extension closed the inspector.");
-  }
-  const popupAfter = await page.locator(".inspector-popup").boundingBox();
-  if (
-    !popupBefore ||
-    !popupAfter ||
-    Math.abs(popupBefore.width - popupAfter.width) > 0.5 ||
-    Math.abs(popupBefore.height - popupAfter.height) > 0.5
-  ) {
-    throw new Error("Adding an element changed the inspector size.");
-  }
   if ((await page.locator(".inspector-added").count()) !== 0) {
     throw new Error("The old add-feedback pill is still present.");
   }
@@ -121,6 +107,7 @@ try {
   if (pulseDuration !== "0.24s") {
     throw new Error(`Unexpected add-pulse duration: ${pulseDuration}`);
   }
+  await page.locator(".inspector-popup .inspector-kicker", { hasText: "Extension" }).waitFor();
   await page.locator(".inspector-popup button[title='Close']").click();
 
   // Extension -> entity adds a child, not a new parent.

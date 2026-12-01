@@ -24,6 +24,10 @@ interface UiStore {
   closeInspector: () => void;
 }
 
+/** Keep in sync with the `.is-just-added` animation in `styles.css`. */
+export const ADDED_NODE_PULSE_MS = 240;
+export const ADDED_NODE_STATE_MS = 320;
+
 let addedTimer: number | null = null;
 
 export const useUiStore = create<UiStore>((set) => ({
@@ -45,7 +49,7 @@ export const useUiStore = create<UiStore>((set) => ({
     addedTimer = window.setTimeout(() => {
       set((state) => (state.recentNodeId === nodeId ? { recentNodeId: null } : state));
       addedTimer = null;
-    }, 320);
+    }, ADDED_NODE_STATE_MS);
   },
   openInspector: (inspectorNodeId) => set({ inspectorNodeId }),
   closeInspector: () => set({ inspectorNodeId: null }),
