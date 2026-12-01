@@ -89,7 +89,7 @@ try {
   await page.waitForSelector(".inspector-popup");
   await page.waitForTimeout(350);
   const popupBefore = await page.locator(".inspector-popup").boundingBox();
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Extension" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Extend" }).click();
   await page.waitForSelector(".eer-extension");
   await page.waitForTimeout(150);
   if (!(await page.locator(".inspector-popup").isVisible())) {

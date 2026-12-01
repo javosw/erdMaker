@@ -19,12 +19,12 @@ interface CardinalityGlyphProps {
   strokeWidth: number;
 }
 
-function CardinalityGlyph({ min, max, strokeWidth }: CardinalityGlyphProps) {
+export function CardinalityGlyph({ min, max, strokeWidth }: CardinalityGlyphProps) {
   return (
     <svg width={60} height={40} viewBox="-30 -20 60 40" style={{ overflow: "visible" }}>
       <g stroke="var(--erd-edge)" strokeWidth={strokeWidth} strokeLinecap="round" fill="none">
         {min === "zero" && <circle cx={-24} cy={0} r={4} fill="var(--erd-canvas)" />}
-        {(min === "one" || min === "zero") && <line x1={-18} y1={-10} x2={-18} y2={10} />}
+        {min === "one" && <line x1={-18} y1={-10} x2={-18} y2={10} />}
         {max === "one" && <line x1={-8} y1={-10} x2={-8} y2={10} />}
         {max === "many" && (
           <>
@@ -41,6 +41,7 @@ function CardinalityGlyph({ min, max, strokeWidth }: CardinalityGlyphProps) {
 interface EerEdgeDataShape {
   kind: "relationship" | "attribute" | "extension-parent" | "extension-child";
   connection?: {
+    id: string;
     min: CardinalityMin;
     max: CardinalityMax;
     role: string;
@@ -154,6 +155,7 @@ export function EerEdge({
         <EdgeLabelRenderer>
           <div
             className="eer-cardinality"
+            data-connection-id={edgeData.connection.id}
             style={{
               transform: `translate(-50%, -50%) translate(${targetPoint.x}px, ${targetPoint.y}px) rotate(${angle}deg) scale(var(--erd-cardinality-scale))`,
             }}

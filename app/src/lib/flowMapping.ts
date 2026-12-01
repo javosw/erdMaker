@@ -24,6 +24,8 @@ export const NODE_SIZE: Record<DiagramNode["kind"], { width: number; height: num
 
 export interface EerFlowNodeData extends Record<string, unknown> {
   node: DiagramNode;
+  /** True when an attribute is a direct child of a weak entity (partial key). */
+  parentWeak?: boolean;
 }
 
 export type EerFlowNode = Node<EerFlowNodeData>;
@@ -51,6 +53,7 @@ export function nodeSize(node: DiagramNode): { width: number; height: number } {
 export interface FlowNodeCacheEntry {
   node: DiagramNode;
   selected: boolean;
+  parentWeak: boolean;
   flowNode: EerFlowNode;
 }
 
@@ -66,8 +69,15 @@ export function buildFlowNodes(
   const flowNodes = document.nodes.map((node) => {
     seen.add(node.id);
     const isSelected = selected.has(node.id);
+    const parent = node.kind === "attribute" ? getNode(document, node.parentId) : undefined;
+    const parentWeak = parent?.kind === "entity" && parent.entityKind === "weak";
     const cached = cache?.get(node.id);
-    if (cached && cached.node === node && cached.selected === isSelected) {
+    if (
+      cached &&
+      cached.node === node &&
+      cached.selected === isSelected &&
+      cached.parentWeak === parentWeak
+    ) {
       return cached.flowNode;
     }
 
@@ -76,7 +86,7 @@ export function buildFlowNodes(
       id: node.id,
       type: node.kind,
       position: { x: node.x, y: node.y },
-      data: { node },
+      data: { node, parentWeak },
       selected: isSelected,
       draggable: true,
       selectable: true,
@@ -84,7 +94,7 @@ export function buildFlowNodes(
       height: size.height,
       className: `eer-flow-node eer-flow-node-${node.kind}`,
     };
-    cache?.set(node.id, { node, selected: isSelected, flowNode });
+    cache?.set(node.id, { node, selected: isSelected, parentWeak, flowNode });
     return flowNode;
   });
 
@@ -110,10 +120,7 @@ export function buildFlowEdges(
   for (const connection of document.connections) {
     const relationship = getNode(document, connection.relationshipId);
     const entity = getNode(document, connection.entityId);
-    if (
-      relationship?.kind !== "relationship" ||
-      (entity?.kind !== "entity" && entity?.kind !== "relationship")
-    ) {
+    if (relationship?.kind !== "relationship" || entity?.kind !== "entity") {
       continue;
     }
     edges.push({

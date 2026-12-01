@@ -344,6 +344,11 @@ button:disabled {
   font-size: var(--erd-font-size);
 }
 
+.eer-attribute .eer-node-title.is-partial-key {
+  text-decoration-style: dashed;
+  text-underline-offset: 2px;
+}
+
 .eer-extension-title {
   color: var(--erd-extension-stroke);
   font-size: var(--erd-font-size);

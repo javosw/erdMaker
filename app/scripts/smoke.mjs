@@ -29,14 +29,14 @@ try {
 
   await page.locator(".eer-relationship").dblclick();
   await page.waitForSelector(".inspector-popup");
-  const inspectorTitle = await page.locator(".inspector-head strong").first().textContent();
+  const inspectorTitle = await page.locator(".inspector-head .inspector-kicker").textContent();
   if (inspectorTitle !== "Relationship") throw new Error(`Expected relationship inspector, got ${inspectorTitle}`);
 
   await page.locator(".add-connection-row select").selectOption({ index: 1 });
-  await page.locator(".add-connection-row button", { hasText: "Add" }).click();
+  await page.locator(".add-connection-row button", { hasText: "Add Connection" }).click();
   await page.waitForSelector(".connection-card");
 
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForSelector(".eer-attribute");
 
   const entity = page.locator(".eer-entity").first();

@@ -8,13 +8,17 @@ import { NodeHaloHandle } from "../NodeHalo";
 import { NodeTexturePattern } from "./NodeTexture";
 
 export const AttributeNodeView = memo(function AttributeNodeView({ data, selected }: NodeProps) {
-  const node = (data as unknown as { node: AttributeNode }).node;
+  const { node, parentWeak } = data as unknown as {
+    node: AttributeNode;
+    parentWeak?: boolean;
+  };
   const theme = useDiagramTheme();
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.attribute;
   const stroke = selected ? "var(--erd-selection)" : theme.attributeStroke;
   const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
   const label = node.flags.composite ? `(${node.name})` : node.name;
+  const isPartialKey = Boolean(node.flags.unique && parentWeak);
   const gradientId = `attribute-gradient-${node.id}`;
   const textureId = `attribute-texture-${node.id}`;
 
@@ -67,10 +71,11 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
         )}
       </svg>
       <div
-        className="eer-node-title"
+        className={`eer-node-title${isPartialKey ? " is-partial-key" : ""}`}
         style={{
           color: theme.attributeStroke,
           textDecoration: node.flags.unique ? "underline" : undefined,
+          textDecorationStyle: isPartialKey ? "dashed" : undefined,
         }}
       >
         {label}

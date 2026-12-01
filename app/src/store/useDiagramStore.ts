@@ -22,6 +22,7 @@ import {
   addConnectionToDocument,
   createEmptyDocument,
   deleteNodes,
+  descendantAttributeIds,
   getNode,
   nextConnectionId,
   nextNodeId,
@@ -157,7 +158,7 @@ function defaultLabel(x: number, y: number, nodes: DiagramNode[]): LabelNode {
   return {
     id: nextNodeId("label", nodes),
     kind: "label",
-    text: "Label",
+    text: "<New>",
     x,
     y,
     width: 160,
@@ -296,7 +297,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           draft.nodes.push({
             id,
             kind: "entity",
-            name: "Entity",
+            name: "<New>",
             entityKind: "regular",
             x,
             y,
@@ -320,7 +321,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           draft.nodes.push({
             id,
             kind: "relationship",
-            name: "Relationship",
+            name: "<New>",
             weak: false,
             x,
             y,
@@ -352,7 +353,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         draft.nodes.push({
           id,
           kind: "attribute",
-          name: "Attribute",
+          name: "<New>",
           parentId,
           flags: { ...ATTRIBUTE_DEFAULT_FLAGS },
           x: spawnX,
@@ -409,14 +410,25 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       return id;
     },
     updateNode: (id, patch) => {
+      let removedIds: string[] = [];
       commit((draft) => {
         const node = getNode(draft, id);
         if (!node) return;
         Object.assign(node, patch);
         if (node.kind === "attribute" && patch.flags) {
           node.flags = { ...node.flags, ...patch.flags };
+          if (patch.flags.composite === false) {
+            removedIds = descendantAttributeIds(draft.nodes, node.id);
+            if (removedIds.length) deleteNodes(draft, removedIds);
+          }
         }
       });
+      if (removedIds.length) {
+        const removed = new Set(removedIds);
+        set((state) => ({
+          selectedIds: state.selectedIds.filter((selectedId) => !removed.has(selectedId)),
+        }));
+      }
     },
     updateNodeTransient: (id, patch) => {
       set((state) => ({

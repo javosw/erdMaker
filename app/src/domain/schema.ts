@@ -34,19 +34,19 @@ const baseNodeSchema = z.object({
 
 const entitySchema = baseNodeSchema.extend({
   kind: z.literal("entity"),
-  name: z.string().default("Entity"),
+  name: z.string().default("<New>"),
   entityKind: z.enum(["regular", "weak", "associative"]).default("regular"),
 });
 
 const relationshipSchema = baseNodeSchema.extend({
   kind: z.literal("relationship"),
-  name: z.string().default("Relationship"),
+  name: z.string().default("<New>"),
   weak: z.boolean().default(false),
 });
 
 const attributeSchema = baseNodeSchema.extend({
   kind: z.literal("attribute"),
-  name: z.string().default("Attribute"),
+  name: z.string().default("<New>"),
   parentId: z.string().nullable().default(null),
   flags: attributeFlagsSchema.default(ATTRIBUTE_DEFAULT_FLAGS),
 });
@@ -62,7 +62,7 @@ const extensionSchema = baseNodeSchema.extend({
 
 const labelSchema = baseNodeSchema.extend({
   kind: z.literal("label"),
-  text: z.string().default("Label"),
+  text: z.string().default("<New>"),
   width: z.number().default(160),
   height: z.number().default(60),
   wrapText: z.boolean().default(true),

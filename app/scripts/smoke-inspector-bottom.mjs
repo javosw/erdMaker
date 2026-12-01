@@ -40,7 +40,7 @@ try {
   await page.locator(".eer-relationship").dblclick();
   await page.waitForSelector(".inspector-popup");
   await page.locator(".add-connection-row select").selectOption({ index: 1 });
-  await page.locator(".add-connection-row button", { hasText: "Add" }).click();
+  await page.locator(".add-connection-row button", { hasText: "Add Connection" }).click();
   await page.waitForTimeout(150);
 
   const low = await popupState();

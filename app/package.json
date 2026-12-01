@@ -32,7 +32,8 @@
     "desktop:build": "tauri build",
     "desktop:build:appimage": "tauri build --bundles appimage",
     "smoke:inspector": "node scripts/smoke-inspector.mjs",
-    "smoke:inspector-bottom": "node scripts/smoke-inspector-bottom.mjs"
+    "smoke:inspector-bottom": "node scripts/smoke-inspector-bottom.mjs",
+    "smoke:notation": "node scripts/smoke-notation.mjs"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.3",

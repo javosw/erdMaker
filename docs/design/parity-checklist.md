@@ -8,11 +8,12 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 |---|---|---|---|
 | Entity rectangle | Yes | Yes | ✅ |
 | Weak entity inner rectangle | Yes | Yes | ✅ |
-| Associative entity diamond | Yes | Yes | ✅ |
+| Associative entity inscribed diamond | Yes | Yes | ✅ |
 | Relationship diamond | Yes | Yes | ✅ |
 | Identifying relationship inner diamond | Yes | Yes | ✅ |
 | Attribute ellipse | Yes | Yes | ✅ |
 | Unique underline | Yes | Yes | ✅ |
+| Partial-key dashed underline (weak entity) | Yes | Yes | ✅ |
 | Multivalued inner ellipse | Yes | Yes | ✅ |
 | Optional dashed connector | Yes | Yes | ✅ |
 | Composite parentheses | Yes | Yes | ✅ |
@@ -21,7 +22,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Associative entity | Rectangle + diamond | Rectangle + diamond | ✅ |
 | `d` / `o` / `U` | Yes | Yes | ✅ |
 | Total participation thick line | Yes | Yes | ✅ |
-| Cardinality circle/bar/crow’s foot | Yes | Yes | ✅ |
+| Cardinality circle/bar/crow’s foot | Yes | Yes (zero = circle only; one = bar) | ✅ |
 | Role/exact tag | Yes | Yes | ✅ |
 | Selection outline | Red stroke | Theme selection token | ✅ |
 | Label box and resize | Yes | Yes (theme border + triangular grip) | ✅ |
@@ -69,26 +70,27 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 
 ## Manual test script
 
-1. Add an entity; verify rectangle and default name.
+1. Add an entity; verify the rectangle and the `<New>` placeholder.
 2. Change it to weak; verify inner rectangle.
-3. Change it to associative; verify diamond.
+3. Change it to associative; verify the outer rectangle with the inscribed diamond.
 4. Add a relationship; verify diamond.
 5. Mark it identifying; verify inner diamond.
-6. Add an attribute from the entity; verify ellipse and dashed optional line.
+6. Add an attribute from the entity; verify the ellipse and its connector.
 7. Toggle unique/multivalued/composite/derived; verify each decoration.
-8. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
-9. Add an extension; set specialization/union and total/partial; verify circle text, line width and spline marker.
-10. Add a label; resize it from edges and corners; verify live dimensions, undo, scrollbars and the Wrap text toggle.
-11. Select several nodes; drag; verify all move and edges follow.
-12. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
-13. Undo; verify positions restore in one step.
-14. Open Source; verify YAML; apply; verify canvas.
-15. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use card galleries with use-case descriptions, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
-16. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
-17. `Shift+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.
-18. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.
-19. Select two nodes; export selection; verify only those nodes.
-20. Pinch on the touchpad; verify only the diagram zooms.
-21. Hover an entity/relationship/extension; drag from its halo to a valid target; verify the target halo and connection.
-22. Ctrl/Cmd+drag an entity; verify only it and its attributes move.
-23. Reload; verify the last document and viewport restore.
+8. Make an entity weak, add a unique attribute and verify the dashed partial-key underline and the **Partially Unique** label.
+9. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
+10. Add an extension; set specialization/union and total/partial; verify circle text, line width and spline marker.
+11. Add a label; resize it from edges and corners; verify live dimensions, undo, scrollbars and the Wrap text toggle.
+12. Select several nodes; drag; verify all move and edges follow.
+13. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
+14. Undo; verify positions restore in one step.
+15. Open Source; verify YAML; apply; verify canvas.
+16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use card galleries with use-case descriptions, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
+17. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
+18. `Shift+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.
+19. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.
+20. Select two nodes; export selection; verify only those nodes.
+21. Pinch on the touchpad; verify only the diagram zooms.
+22. Hover an entity/relationship/extension; drag from its halo to a valid target; verify the target halo and connection.
+23. Ctrl/Cmd+drag an entity; verify only it and its attributes move.
+24. Reload; verify the last document and viewport restore.

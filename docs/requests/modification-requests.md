@@ -175,6 +175,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | DOC-04 | Theme authoring instructions | Done | `docs/dev/theme-authoring.md`. |
 | DOC-05 | Linux executable instructions | Done | `docs/install/linux-executable.md`. |
 | DOC-06 | This modification-request log | Done | This file. |
+| DOC-07 | Legacy associative-entity description | Done | Corrected from the original `Entity.jsx`: rectangle with an inscribed diamond, not a diamond-only shape. |
 
 ## 10. Bugs and regressions
 
@@ -196,6 +197,9 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-14 | Diagram canvas stayed black in system dark mode | Done | React Flow's Background SVG defaulted to `light-dark(transparent, #141414)` and covered the theme. The SVG now receives `bgColor={meta.theme.canvas}`; white fallback and embedded-theme reset remain as safeguards. See `docs/analysis/dark-mode-canvas.md`. |
 | B-15 | Whole-diagram PNG contained selection strokes and blue hover halos | Done | A clean export flag rebuilds the flow nodes as unselected without touching the store selection. `html-to-image` deep-clones SVG without descendant CSS, so the halo SVG root is hidden by `.react-flow.exporting .eer-halo-visual`. Covered by `smoke:export-full`. |
 | B-16 | Label resize wedge grew when zooming out and overflowed the label | Done | React Flow counter-scaled the handle to keep a fixed screen size. The label handle now uses `autoScale={false}` so the wedge scales with the label. Covered by the zoom-out check in `smoke:label`. |
+| B-17 | Minimum-zero connections drew a redundant perpendicular bar | Done | The bar is now drawn only for minimum one; minimum zero is a circle. Covered by `smoke:notation` and the cardinality glyph unit tests. |
+| B-18 | A unique attribute under a weak entity looked like a regular unique key | Done | The flow-node data carries `parentWeak`, the attribute paints a dashed underline, and the inspector says **Partially Unique**. Covered by `smoke:notation`. |
+| B-19 | Legacy editing and microcopy gaps | Done | Unchecking **Composite** deletes its child attributes in the same undo entry; **Add Attribute to Parent** creates a sibling; relationship connections only target entities; the inspector and canvas menu use the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Add Connection**, **Select an Entity**, **New Entity**, **New Relationship** and **New Label** labels, and new nodes use the legacy `<New>` placeholder. |
 
 ## 11. Decisions
 
@@ -246,3 +250,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 35. Monochrome replaces Black & White and Classic replaces Classic Compact throughout the app and documentation.
 36. Both Grayscale app and diagram themes use a wider neutral tonal range; diagram fills remain solid with no gradient.
 37. Adding an attribute or extension triggers a 240 ms pulse, and the transient state clears after 320 ms.
+38. A minimum-zero connection draws only a circle; a minimum-one connection adds a bar; a maximum-many connection draws a crow's foot.
+39. A unique attribute under a weak entity shows a dashed partial-key underline and **Partially Unique** in the inspector.
+40. Unchecking **Composite** deletes child attributes in the same undo entry; **Add Attribute to Parent** creates a sibling and opens its inspector.
+41. The inspector and canvas menu use the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Add Connection**, **Select an Entity**, **New Entity**, **New Relationship** and **New Label** microcopy.
+42. New entities, relationships, attributes and labels start with the legacy `<New>` placeholder.

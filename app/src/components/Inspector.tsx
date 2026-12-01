@@ -25,6 +25,12 @@ const KIND_LABEL: Record<string, string> = {
   label: "Label",
 };
 
+const ENTITY_KIND_LABEL: Record<EntityNode["entityKind"], string> = {
+  regular: "Regular",
+  weak: "Weak",
+  associative: "Associative",
+};
+
 function ConnectionEditor({ connectionId }: { connectionId: string }) {
   const document = useDiagramStore((state) => state.document);
   const updateConnection = useDiagramStore((state) => state.updateConnection);
@@ -159,7 +165,7 @@ function EntityInspector({ node }: { node: EntityNode }) {
         <CommitInput value={node.name} maxLength={80} onCommit={(name) => updateNode(node.id, { name })} />
       </label>
       <fieldset>
-        <legend>Kind</legend>
+        <legend>Type</legend>
         <div className="radio-row">
           {(["regular", "weak", "associative"] as const).map((kind) => (
             <label key={kind} className="radio-chip">
@@ -169,14 +175,14 @@ function EntityInspector({ node }: { node: EntityNode }) {
                 checked={node.entityKind === kind}
                 onChange={() => updateNode(node.id, { entityKind: kind })}
               />
-              {kind}
+              {ENTITY_KIND_LABEL[kind]}
             </label>
           ))}
         </div>
       </fieldset>
       <div className="button-row wrap">
         <AddNodeButton
-          label="Attribute"
+          label="New Attribute"
           onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
             if (id) flashAddedNode(id);
@@ -184,7 +190,7 @@ function EntityInspector({ node }: { node: EntityNode }) {
           }}
         />
         <AddNodeButton
-          label="Extension"
+          label="Extend"
           onAdd={() => {
             const id = addExtension(node.id, undefined, undefined, false);
             if (id) flashAddedNode(id);
@@ -229,17 +235,20 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
         Name
         <CommitInput value={node.name} maxLength={80} onCommit={(name) => updateNode(node.id, { name })} />
       </label>
-      <label className="inline-check">
-        <input
-          type="checkbox"
-          checked={node.weak}
-          onChange={(event) => updateNode(node.id, { weak: event.target.checked })}
-        />
-        Identifying relationship
-      </label>
+      <fieldset>
+        <legend>Type</legend>
+        <label className="inline-check">
+          <input
+            type="checkbox"
+            checked={node.weak}
+            onChange={(event) => updateNode(node.id, { weak: event.target.checked })}
+          />
+          Identifying
+        </label>
+      </fieldset>
       <div className="button-row wrap">
         <AddNodeButton
-          label="Attribute"
+          label="New Attribute"
           onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
             if (id) flashAddedNode(id);
@@ -256,7 +265,7 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
         {availableEntities.length > 0 && (
           <div className="add-connection-row">
             <select value={newEntityId} onChange={(event) => setNewEntityId(event.target.value)}>
-              <option value="">Select entity…</option>
+              <option value="">Select an Entity</option>
               {availableEntities.map((entity) => (
                 <option key={entity.id} value={entity.id}>
                   {entity.name}
@@ -274,7 +283,7 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
                 }
               }}
             >
-              Add
+              Add Connection
             </button>
           </div>
         )}
@@ -296,11 +305,15 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
+  const openInspector = useUiStore((state) => state.openInspector);
   const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const parent = getNode(document, node.parentId);
+  const parentIsWeak = parent?.kind === "entity" && parent.entityKind === "weak";
+  const canAddToParent =
+    parent?.kind === "entity" || parent?.kind === "relationship" || parent?.kind === "attribute";
   const flagLabels: Array<[keyof AttributeNode["flags"], string]> = [
-    ["unique", "Unique"],
+    ["unique", parentIsWeak ? "Partially Unique" : "Unique"],
     ["multivalued", "Multivalued"],
     ["optional", "Optional"],
     ["composite", "Composite"],
@@ -317,7 +330,7 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
         Parent: <strong>{parent?.kind === "entity" || parent?.kind === "relationship" || parent?.kind === "attribute" ? (parent as { name?: string }).name ?? parent.id : "unattached"}</strong>
       </p>
       <fieldset>
-        <legend>Flags</legend>
+        <legend>Type</legend>
         <div className="check-grid">
           {flagLabels.map(([key, label]) => (
             <label key={key} className="inline-check">
@@ -335,9 +348,23 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
           ))}
         </div>
       </fieldset>
+      {canAddToParent && (
+        <AddNodeButton
+          label="Add Attribute to Parent"
+          onAdd={() => {
+            if (!parent) return null;
+            const id = addAttribute(parent.id);
+            if (id) {
+              flashAddedNode(id);
+              openInspector(id);
+            }
+            return id;
+          }}
+        />
+      )}
       {node.flags.composite && (
         <AddNodeButton
-          label="Child attribute"
+          label="New Attribute"
           onAdd={() => {
             const id = addAttribute(node.id, undefined, undefined, false);
             if (id) flashAddedNode(id);
@@ -370,7 +397,7 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
   return (
     <>
       <label>
-        Kind
+        Type
         <select
           value={node.extensionKind}
           onChange={(event) =>
@@ -413,11 +440,17 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
           </select>
         </label>
       )}
-      <p className="muted">
-        Parent: <strong>{parent?.kind === "entity" ? parent.name : "unattached"}</strong>
-      </p>
       <div className="inspector-section">
-        <div className="section-title">Child entities</div>
+        <div className="section-title">
+          {parent?.kind === "entity" ? (
+            <>
+              <strong>{parent.name}</strong>{" "}
+              {node.extensionKind === "union" ? "is a Union of:" : "specializes at:"}
+            </>
+          ) : (
+            "Child entities"
+          )}
+        </div>
         <div className="check-grid">
           {entities.map((entity) => (
             <label key={entity.id} className="inline-check">
@@ -610,7 +643,13 @@ export function Inspector() {
       >
         <div>
           <span className="inspector-kicker">{KIND_LABEL[node.kind]}</span>
-          <strong>{node.kind === "label" ? "Label" : (node as { name?: string }).name}</strong>
+          <strong>
+            {node.kind === "entity" ||
+            node.kind === "relationship" ||
+            node.kind === "attribute"
+              ? node.name
+              : KIND_LABEL[node.kind]}
+          </strong>
         </div>
         <button type="button" className="icon-button" onClick={closeInspector} title="Close">
           ×

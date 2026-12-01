@@ -412,7 +412,7 @@ export function Canvas() {
             role="menuitem"
             onClick={() => addAtMenu("entity")}
           >
-            <Box size={15} /> Entity
+            <Box size={15} /> New Entity
           </button>
           <button
             type="button"
@@ -420,7 +420,7 @@ export function Canvas() {
             role="menuitem"
             onClick={() => addAtMenu("relationship")}
           >
-            <Diamond size={15} /> Relationship
+            <Diamond size={15} /> New Relationship
           </button>
           <button
             type="button"
@@ -428,7 +428,7 @@ export function Canvas() {
             role="menuitem"
             onClick={() => addAtMenu("label")}
           >
-            <Type size={15} /> Label
+            <Type size={15} /> New Label
           </button>
         </div>
       )}

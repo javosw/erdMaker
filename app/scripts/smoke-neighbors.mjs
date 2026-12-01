@@ -41,16 +41,16 @@ try {
   await page.locator(".eer-relationship").dblclick();
   await page.waitForSelector(".add-connection-row select");
   await page.locator(".add-connection-row select").selectOption({ index: 1 });
-  await page.locator(".add-connection-row button", { hasText: "Add" }).click();
+  await page.locator(".add-connection-row button", { hasText: "Add Connection" }).click();
   await page.waitForSelector(".connection-card");
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForSelector(".eer-attribute");
   await page.locator(".inspector-popup button[title='Close']").click();
 
   // Entity attribute, then nested composite child attribute.
   await page.locator(".eer-entity").first().dblclick();
   await page.waitForSelector(".inspector-popup");
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForTimeout(150);
   await page.locator(".inspector-popup button[title='Close']").click();
 
@@ -60,7 +60,7 @@ try {
     .locator(".inspector-popup label", { hasText: "Composite" })
     .locator("input")
     .check();
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Child attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForTimeout(150);
   await page.locator(".inspector-popup button[title='Close']").click();
   await page.keyboard.press("Escape");

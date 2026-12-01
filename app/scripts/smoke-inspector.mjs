@@ -35,13 +35,13 @@ try {
     throw new Error("Inspector drag did not move the popup.");
   }
 
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForTimeout(80);
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForTimeout(150);
 
   const attributes = await page.locator(".eer-attribute").count();
-  const inspectorTitle = await page.locator(".inspector-head strong").first().textContent();
+  const inspectorTitle = await page.locator(".inspector-head .inspector-kicker").textContent();
   if (attributes !== 2) throw new Error(`Expected 2 attributes, got ${attributes}.`);
   if (inspectorTitle !== "Entity") {
     throw new Error(`Inspector should stay on the parent entity, got ${inspectorTitle}.`);

@@ -23,11 +23,11 @@ try {
   await page.locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
 
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Attribute" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
   await page.waitForSelector(".eer-attribute");
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Extension" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Extend" }).click();
   await page.waitForSelector(".eer-extension");
-  await page.locator(".inspector-popup .add-node-button", { hasText: "Extension" }).click();
+  await page.locator(".inspector-popup .add-node-button", { hasText: "Extend" }).click();
   await page.waitForTimeout(400);
 
   const positions = await page.evaluate(() => {

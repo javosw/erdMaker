@@ -50,21 +50,25 @@ Connected entities, relationships, extension parents and extension children are 
 - The inspector is a popup with a solid theme surface, not a sidebar.
 - Adding attributes or child attributes keeps the parent inspector open, so several can be added in a row.
 - The add button confirms in place: its background becomes the accent colour and its `+` icon becomes a check for 900 ms. The label and popup size do not change.
+- The inspector reuses the legacy terminology: **Type**, **Identifying**, **Partially Unique**, **New Attribute**, **Extend**, **Add Connection** and **Select an Entity**. New features such as side selectors and label wrapping keep their own labels.
 
 ## Creation
 
 | Action | Where |
 |---|---|
-| Entity / Relationship / Label | Right-click the canvas and choose from the context menu |
-| Attribute | Entity or relationship inspector |
-| Child attribute | Composite attribute inspector |
-| Extension | Entity inspector |
-| Relationship connection | Relationship inspector (entity + cardinality) |
+| New Entity / New Relationship / New Label | Right-click the canvas and choose from the context menu |
+| New Attribute | Entity or relationship inspector |
+| New Attribute | Composite attribute inspector |
+| Add Attribute to Parent | Attribute inspector; creates a sibling |
+| Extend | Entity inspector |
+| Add Connection | Relationship inspector (entity + cardinality) |
 
 The context menu inherits the app theme and adds the node at the clicked canvas
 position. The toolbar has no add buttons. Attributes and extensions share the
 same radial placement around their parent: the first child goes above, then the
-next spots advance clockwise at 45° increments.
+next spots advance clockwise at 45° increments. Unchecking **Composite** deletes
+the attribute's child attributes in the same undo entry, matching the legacy
+editor's ownership rule.
 
 ## Connections
 

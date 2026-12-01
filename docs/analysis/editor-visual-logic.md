@@ -85,7 +85,7 @@ The properties panel is a sidebar, not a popup.
 
 | Property | Value |
 |---|---|
-| Shape | Rectangle |
+| Shape | Rectangle; the associative variant adds an inscribed diamond |
 | Fill | `#ffdd91` (classic theme) |
 | Stroke | `#1f2430` (2 px); red when selected |
 | Size | 100 × 50 |
@@ -96,7 +96,7 @@ Visual variants:
 
 - **Regular:** a single rectangle.
 - **Weak:** a rectangle with an inner rectangle, offset by 10 px.
-- **Associative:** a diamond instead of a rectangle; it represents an entity that also behaves like a relationship.
+- **Associative:** a rectangle with an inscribed diamond; the outer rectangle remains the entity boundary, and the diamond marks that the entity also behaves like a relationship.
 
 Interaction:
 
@@ -382,9 +382,9 @@ sequenceDiagram
 | Term | Meaning in the UI |
 |---|---|
 | EER | Extended Entity–Relationship model. |
-| Entity | Rectangle/diamond element that represents a thing. |
+| Entity | Rectangle element that represents a thing. |
 | Weak entity | Entity with an inner rectangle; depends on an identifying relationship. |
-| Associative entity | Diamond-shaped entity that also acts as a relationship. |
+| Associative entity | Entity drawn as a rectangle with an inscribed diamond; it also acts as a relationship. |
 | Relationship | Diamond that connects entities. |
 | Identifying relationship | Weak relationship, drawn with an inner diamond. |
 | Attribute | Ellipse attached to an entity/relationship/attribute. |

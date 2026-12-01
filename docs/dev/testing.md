@@ -63,6 +63,7 @@ npm run smoke:pinch
 npm run smoke:halo
 npm run smoke:inspector
 npm run smoke:inspector-bottom
+npm run smoke:notation
 ```
 
 `npm run smoke` covers:
@@ -204,6 +205,17 @@ This test exists because the default light colour scheme hid the React Flow
 - the 240 ms add pulse on the new extension,
 - the rectangle-plus-diamond associative entity,
 - the halo being hidden while the export class is active.
+
+`npm run smoke:notation` covers:
+
+- the legacy **New Entity / New Relationship / New Label** canvas menu labels,
+- a minimum-zero connection drawing a circle only,
+- a zero-to-one connection drawing a circle and one bar,
+- a zero-to-many connection drawing a circle and a crow's foot,
+- a unique attribute under a weak entity rendering a dashed **Partially Unique** underline,
+- unchecking **Composite** deleting child attributes and undo restoring them,
+- **Add Attribute to Parent** creating a sibling and opening its inspector,
+- the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Select an Entity** and **Add Connection** microcopy.
 
 ## WebKitGTK rendering check
 

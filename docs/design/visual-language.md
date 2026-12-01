@@ -51,6 +51,7 @@ with the label when the canvas zooms instead of staying at a fixed screen size.
 | Flag | Decoration |
 |---|---|
 | Unique | Underlined name |
+| Unique in a weak entity (partial key) | Dashed underline and **Partially Unique** in the inspector |
 | Multivalued | Inner ellipse |
 | Optional | Dashed connector |
 | Composite | Parentheses around the name; may have child attributes |
