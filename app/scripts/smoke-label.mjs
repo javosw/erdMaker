@@ -66,7 +66,7 @@ try {
     barTrack: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-track").trim(),
   }));
   if (
-    scrollbarStyle.barWidth !== "7px" ||
+    scrollbarStyle.barWidth !== "6px" ||
     !scrollbarStyle.barThumb ||
     !scrollbarStyle.barTrack
   ) {
@@ -143,8 +143,8 @@ try {
   const verticalBar = page.locator(".eer-label-scrollbar.is-vertical");
   await verticalBar.waitFor();
   const verticalBox = await verticalBar.boundingBox();
-  if (!verticalBox || Math.round(verticalBox.width) !== 7) {
-    throw new Error(`The vertical label scrollbar is not 7 px: ${JSON.stringify(verticalBox)}`);
+  if (!verticalBox || Math.round(verticalBox.width) !== 6) {
+    throw new Error(`The vertical label scrollbar is not 6 px: ${JSON.stringify(verticalBox)}`);
   }
   const verticalWidthBeforeHover = verticalBox.width;
   const verticalThumbBox = await page
@@ -185,8 +185,8 @@ try {
   const horizontalBar = page.locator(".eer-label-scrollbar.is-horizontal");
   await horizontalBar.waitFor();
   const horizontalBox = await horizontalBar.boundingBox();
-  if (!horizontalBox || Math.round(horizontalBox.height) !== 7) {
-    throw new Error(`The horizontal label scrollbar is not 7 px: ${JSON.stringify(horizontalBox)}`);
+  if (!horizontalBox || Math.round(horizontalBox.height) !== 6) {
+    throw new Error(`The horizontal label scrollbar is not 6 px: ${JSON.stringify(horizontalBox)}`);
   }
 
   const viewportBefore = await page

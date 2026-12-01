@@ -84,12 +84,12 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 8. Make an entity weak, add a unique attribute and verify the dashed partial-key underline and the **Partially Unique** label.
 9. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
 10. Add an extension; verify its inspector opens after the pulse, then set specialization/union and total/partial; verify circle text, line width and spline marker.
-11. Add a label; resize it from edges and corners; verify live dimensions, undo, the 7 px fixed scrollbar rails, no hover resize, and the Wrap text toggle.
+11. Add a label; resize it from edges and corners; verify live dimensions, undo, the 6 px fixed scrollbar rails, no hover resize, and the Wrap text toggle.
 12. Select several nodes; drag; verify all move and edges follow.
 13. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.
 14. Undo; verify positions restore in one step.
 15. Open **Export → Diagram source (YAML)**; verify YAML; apply; verify canvas.
-16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use card galleries with use-case descriptions, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
+16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use description-free card galleries with full previews, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
 17. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
 18. `Shift+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.
 19. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.

@@ -53,13 +53,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. The library now has ten app themes and eight diagram themes. |
 | T-28 | Themeable minimap | Done | The frame inherits the app border, radius and shadow. New app tokens `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` control the surface, mask and viewport border with a 3:1 contrast requirement. |
 | T-29 | Office and Joy theme names + Office default | Done | High Contrast Reserved is now **Office**, High Contrast Colorful is now **Joy**, and Office Light is the default app theme. Old app-theme ids are aliased and migrated. |
-| T-30 | Card-based app and diagram theme gallery | Done | App and Diagram tabs use large cards with real previews and a use-case description. The Custom tab keeps the two-pane editor. |
+| T-30 | Card-based app and diagram theme gallery | Done | App and Diagram tabs use large cards with real previews. The Custom tab keeps the two-pane editor. |
 | T-31 | Grayscale without gradients | Done | Both bundled Grayscale diagram themes use equal fill and alternative-fill tokens for every shape, so nodes render as solid surfaces. |
 | T-32 | Monochrome and Classic names + Classic diagram default | Done | Black & White becomes **Monochrome** and Classic Compact becomes **Classic** in app/diagram scopes where they exist. Classic Light is the default diagram theme; Office Light remains the app default. Previous ids are aliased and app selections migrate. |
 | T-33 | Stronger grayscale contrast | Done | Both Grayscale app and diagram themes now use a wider neutral tonal range; diagram fills remain solid with no gradient. |
-| T-34 | Natural theme descriptions | Done | Card descriptions no longer use the formulaic “Useful for…” wording; they describe the scenario directly. |
+| T-34 | Natural theme descriptions | Superseded | Replaced by T-37: theme cards no longer show descriptions. |
 | T-35 | Faster add pulse | Done | The node-added animation is now 240 ms instead of 760 ms, and the transient state clears after 320 ms. |
-| T-36 | Themeable label scrollbars | Done | `labelScrollbarWidth`, `labelScrollbarThumb` and `labelScrollbarTrack` are diagram-theme tokens. Defaults are 7 px, square and stable on hover. |
+| T-36 | Themeable label scrollbars | Done | `labelScrollbarWidth`, `labelScrollbarThumb` and `labelScrollbarTrack` are diagram-theme tokens. Defaults are 6 px, square and stable on hover. |
+| T-37 | Description-free theme cards | Done | Removed every app and diagram card description; cards now show a full live preview, name and mode/badge. |
 
 ### Theme update policy
 
@@ -89,7 +90,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
 | C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
 | C-15 | Group zoom and fit view | Done | Zoom in, zoom out and fit view share the React Flow controls; the toolbar fit button is gone. |
-| C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; Classic is now revision 7. |
+| C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; Classic is now revision 8. |
 | C-17 | Shape sizes at 1.20× legacy | Done | Entity 120 × 60, relationship 144 × 84, attribute 120 × 64.8, extension 48 × 48. New labels keep the legacy 150 × 40 initial size. |
 | C-18 | 2 px borders on every diagram theme | Done | Every diagram theme now uses `nodeBorderWidth: 2`; inner double shapes also use 2 px. Selected outlines stay 2 px when the selection colour differs, with a thicker Monochrome exception. |
 | C-19 | Select and delete connections | Done | Relationship ↔ entity lines are selectable, show full details in a double-click popup and can be deleted from the popup or with Delete, with undo and status-bar feedback. |
@@ -257,7 +258,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 30. Monochrome and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
 31. The minimap frame inherits the app theme, and the viewport rectangle uses a theme colour that contrasts with both the minimap background and the masked area.
 32. Both Grayscale diagram themes render every shape with a solid fill and no gradient.
-33. The App and Diagram tabs present their themes as cards with a preview and a natural use-case description; Custom keeps the two-pane editor.
+33. The App and Diagram tabs present their themes as description-free cards with a full preview, name and mode/badge; Custom keeps the two-pane editor.
 34. The label resize wedge shrinks with the label when zooming out and always stays inside the label border.
 35. Monochrome replaces Black & White and Classic replaces Classic Compact throughout the app and documentation.
 36. Both Grayscale app and diagram themes use a wider neutral tonal range; diagram fills remain solid with no gradient.
@@ -277,5 +278,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 50. Every diagram theme uses 2 px node borders, including inner double shapes.
 51. Relationship ↔ entity connections can be selected, inspected in a double-click popup and deleted with undo.
 52. The canvas controls include a 1:1 reset that returns the zoom to 100%.
-53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 7 px bar is square and stable on hover.
+53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 6 px bar is square and stable on hover.
 54. Selected entities, relationships and extensions keep their shape-aware connection halo visible, including every member of a multi-selection.
+55. Selection halos use square corners and sharp joins in every diagram theme; no rounded diamond tips or rounded halo corners remain.

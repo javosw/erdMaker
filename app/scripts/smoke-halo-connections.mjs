@@ -41,6 +41,15 @@ try {
   if ((await page.locator(".eer-halo-handle").count()) < 3) {
     throw new Error("Halo handles were not rendered.");
   }
+  const sharpHalos = await page.locator(".eer-halo-visible").evaluateAll((elements) =>
+    elements.every((element) => {
+      const style = getComputedStyle(element);
+      return style.strokeLinejoin === "miter" && style.strokeMiterlimit === "10";
+    }),
+  );
+  if (!sharpHalos) {
+    throw new Error("Selection halos still use rounded joins.");
+  }
 
   const entityBox = await node("entity-1").locator(".eer-entity").boundingBox();
   if (!entityBox) throw new Error("No entity box");

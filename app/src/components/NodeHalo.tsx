@@ -15,6 +15,7 @@ interface ShapePathProps {
   stroke: string;
   strokeWidth: number;
   strokeLinejoin?: "round" | "miter" | "bevel";
+  strokeMiterlimit?: number;
 }
 
 function ShapePath({
@@ -27,6 +28,7 @@ function ShapePath({
   stroke,
   strokeWidth,
   strokeLinejoin,
+  strokeMiterlimit,
 }: ShapePathProps) {
   const common = {
     className,
@@ -34,6 +36,7 @@ function ShapePath({
     stroke,
     strokeWidth,
     strokeLinejoin,
+    strokeMiterlimit,
   };
 
   if (shape === "diamond") {
@@ -180,7 +183,6 @@ export function NodeHaloVisual({ node, width, height }: NodeHaloProps) {
       : node.kind === "extension"
         ? "circle"
         : "rectangle";
-  const radius = node.kind === "entity" ? theme.nodeRadius : 0;
 
   return (
     <svg
@@ -194,12 +196,13 @@ export function NodeHaloVisual({ node, width, height }: NodeHaloProps) {
         shape={shape}
         width={width}
         height={height}
-        radius={radius}
+        radius={0}
         offset={2}
         className={`eer-halo-visible ${stateClass}`}
         stroke="var(--erd-connection-halo)"
         strokeWidth={theme.connectionHaloWidth}
-        strokeLinejoin="round"
+        strokeLinejoin="miter"
+        strokeMiterlimit={10}
       />
     </svg>
   );

@@ -50,16 +50,18 @@ try {
   if ((await page.locator(".theme-pick-card").count()) !== 10) {
     throw new Error("The app theme gallery does not show all ten themes.");
   }
-  if (
-    (await page.locator(".theme-pick-card .theme-card-description").count()) !== 10
-  ) {
-    throw new Error("The app theme cards are missing their use-case descriptions.");
+  if ((await page.locator(".theme-pick-card .theme-card-description").count()) !== 0) {
+    throw new Error("App theme cards still render descriptions.");
   }
-  const appDescriptions = await page
-    .locator(".theme-pick-card .theme-card-description")
-    .allTextContents();
-  if (appDescriptions.some((text) => /useful for/i.test(text))) {
-    throw new Error("The app theme descriptions still use 'Useful for'.");
+  if ((await page.locator(".theme-pick-card .theme-preview-app").count()) !== 10) {
+    throw new Error("The app theme cards are missing their app previews.");
+  }
+  const appPreviewBox = await page
+    .locator(".theme-pick-card .theme-preview-app")
+    .first()
+    .boundingBox();
+  if (!appPreviewBox || appPreviewBox.width < 220 || appPreviewBox.height < 100) {
+    throw new Error(`The app preview is too small: ${JSON.stringify(appPreviewBox)}`);
   }
   await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
@@ -73,16 +75,11 @@ try {
   if ((await page.locator(".theme-pick-card").count()) !== 8) {
     throw new Error("The diagram theme gallery does not show all eight themes.");
   }
-  if (
-    (await page.locator(".theme-pick-card .theme-card-description").count()) !== 8
-  ) {
-    throw new Error("The diagram theme cards are missing their use-case descriptions.");
+  if ((await page.locator(".theme-pick-card .theme-card-description").count()) !== 0) {
+    throw new Error("Diagram theme cards still render descriptions.");
   }
-  const diagramDescriptions = await page
-    .locator(".theme-pick-card .theme-card-description")
-    .allTextContents();
-  if (diagramDescriptions.some((text) => /useful for/i.test(text))) {
-    throw new Error("The diagram theme descriptions still use 'Useful for'.");
+  if ((await page.locator(".theme-pick-card .theme-preview svg").count()) !== 8) {
+    throw new Error("The diagram theme cards are missing their full previews.");
   }
   const search = page.locator(".theme-search input");
   await search.fill("Classic");

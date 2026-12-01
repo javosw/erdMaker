@@ -4,7 +4,7 @@
   "id": "office",
   "name": "Office",
   "tokens": {
-    "revision": 4,
+    "revision": 5,
     "canvas": "#ffffff",
     "grid": "#d7dde5",
     "entityFill": "#dbeafe",
@@ -27,7 +27,7 @@
     "labelText": "#111827",
     "labelResizeFill": "#c1121f",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#e2e8f0",
     "selection": "#c1121f",

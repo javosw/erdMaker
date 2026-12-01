@@ -4,7 +4,7 @@
   "id": "classic-dark",
   "name": "Classic Dark",
   "tokens": {
-    "revision": 4,
+    "revision": 5,
     "canvas": "#111318",
     "grid": "#2a2f38",
     "entityFill": "#5c4a12",
@@ -27,7 +27,7 @@
     "labelText": "#eef2f6",
     "labelResizeFill": "#ff6b81",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#0f172a",
     "selection": "#ff6b81",

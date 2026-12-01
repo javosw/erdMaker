@@ -128,14 +128,14 @@ npm run smoke:connection
 - a canvas colour edit repainting the real React Flow surface,
 - switching from a dark/custom canvas back to Classic repainting the canvas,
 - Joy (app) and Office (app/diagram) applying independently in their scopes,
-- the App and Diagram tabs rendering card galleries with use-case descriptions,
+- the App and Diagram tabs rendering description-free card galleries with full previews,
 - ten app theme cards and eight diagram theme cards.
 
 `npm run smoke:theme-matrix` covers:
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
-- every diagram theme exposing a 2 px node border and a 7 px scrollbar width with thumb/track tokens,
+- every diagram theme exposing a 2 px node border and a 6 px scrollbar width with thumb/track tokens,
 - app and diagram scopes remaining independent for every pair,
 - the ten app themes and eight diagram themes, including the Office app default and Classic diagram default.
 
@@ -185,7 +185,7 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:label` covers:
 
 - a new label of exactly 150 × 40 px with its `<New>` text focused and selected,
-- themeable square scrollbar tokens and a 7 px default width,
+- themeable square scrollbar tokens and a 6 px default width,
 - live resize from the bottom-right handle,
 - undo after a resize,
 - vertical overflow with wrapped text,
@@ -204,7 +204,7 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:halo` covers:
 
 - shape-aware halo handles replacing the old dots,
-- hover halos,
+- hover halos with square corners and miter joins,
 - relationship/entity connection via the halo border,
 - valid target halos during a drag,
 - extension-to-entity child creation,

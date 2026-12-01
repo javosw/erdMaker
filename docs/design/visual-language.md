@@ -51,7 +51,7 @@ separate handles. The wedge is painted in node units, so it shrinks and grows
 with the label when the canvas zooms instead of staying at a fixed screen size.
 
 Label scrollbars are theme tokens: `labelScrollbarWidth`, `labelScrollbarThumb`
-and `labelScrollbarTrack`. The default is a fixed 7 px square rail rendered by
+and `labelScrollbarTrack`. The default is a fixed 6 px square rail rendered by
 the label itself, so it does not change size or colour on hover.
 
 ## Attribute decorations
@@ -88,6 +88,7 @@ Entities, relationships and extensions expose a connection halo:
 - valid targets light up in the theme `connectionHalo` colour;
 - the halo follows the actual shape, not the rectangular bounding box;
 - width is theme-controlled (`connectionHaloWidth`);
+- square corners and sharp joins on every diagram theme;
 - hidden in PNG export;
 - the interior remains selectable/draggable.
 

@@ -54,7 +54,7 @@ export const FALLBACK_APP_THEME: AppTheme = {
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   id: "classic",
   name: "Classic",
-  revision: 7,
+  revision: 8,
   canvas: "#ffffff",
   grid: "#e5e9f0",
   canvasTexture: "none",
@@ -80,7 +80,7 @@ export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   labelText: "#1f2430",
   labelResizeFill: "#d62839",
   labelResizeSize: 16,
-  labelScrollbarWidth: 7,
+  labelScrollbarWidth: 6,
   labelScrollbarThumb: "#94a3b8",
   labelScrollbarTrack: "#f1f5f9",
   selection: "#d62839",

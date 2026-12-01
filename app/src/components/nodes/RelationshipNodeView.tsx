@@ -41,14 +41,16 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
           fill={`url(#${gradientId})`}
           stroke={stroke}
           strokeWidth={borderWidth}
-          strokeLinejoin="round"
+          strokeLinejoin="miter"
+          strokeMiterlimit={10}
         />
         {theme.nodeTexture !== "none" && (
           <polygon
             points={points}
             fill={`url(#${textureId})`}
             stroke="none"
-            strokeLinejoin="round"
+            strokeLinejoin="miter"
+            strokeMiterlimit={10}
           />
         )}
         {node.weak && (
@@ -57,7 +59,8 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
             fill="none"
             stroke={stroke}
             strokeWidth={theme.nodeBorderWidth}
-            strokeLinejoin="round"
+            strokeLinejoin="miter"
+            strokeMiterlimit={10}
           />
         )}
       </svg>

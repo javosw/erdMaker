@@ -50,7 +50,7 @@ app/src/themes/
   "id": "classic",
   "name": "Classic",
   "tokens": {
-    "revision": 7,
+    "revision": 8,
     "canvas": "#ffffff",
     "canvasTexture": "none",
     "nodeTexture": "none",
@@ -62,7 +62,7 @@ app/src/themes/
     "labelStroke": "#475569",
     "labelResizeFill": "#d62839",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#f1f5f9",
     "nodeRadius": 0,
@@ -252,10 +252,10 @@ The toolbar exposes one **Theme** button. The dialog has three tabs:
 - **Custom** — import, export, save, remove and edit user diagram themes.
 
 The **App** and **Diagram** tabs use a searchable gallery of large cards. Every
-card shows a miniature app-chrome or EER preview, the theme mode/badge, and a
-short use-case description. Clicking a card applies
-it immediately. The **Custom** tab keeps a two-pane workbench: a searchable
-theme library on the left and a live preview plus actions/editor on the right.
+card shows a full app-chrome or EER preview plus the theme name and
+mode/badge. Clicking a card applies it immediately. The **Custom** tab keeps a
+two-pane workbench: a searchable theme library on the left and a live preview
+plus actions/editor on the right.
 The diagram editor groups tokens into Canvas, Entity, Relationship, Attribute,
 Extension, Lines/labels/halo, Surface texture and Geometry sections. The dialog
 opens on the Diagram tab. Selecting an app theme never changes the diagram

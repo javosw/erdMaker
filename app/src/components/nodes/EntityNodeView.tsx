@@ -63,7 +63,8 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
             fill="none"
             stroke={stroke}
             strokeWidth={theme.nodeBorderWidth}
-            strokeLinejoin="round"
+            strokeLinejoin="miter"
+            strokeMiterlimit={10}
           />
         )}
         {isWeak && (

@@ -37,62 +37,6 @@ import { CommitInput } from "./CommitInput";
 
 type Tab = "app" | "diagram" | "custom";
 
-const APP_THEME_DESCRIPTIONS: Record<string, string> = {
-  office:
-    "Cool white and slate chrome (#f8fafc, #ffffff) with navy #0f172a text and blue #1d4ed8 accents.",
-  "office-dark":
-    "Deep navy #0f172a chrome with slate #1e293b panels, light #f1f5f9 text and blue #60a5fa accents.",
-  joy:
-    "Warm cream #fffdf7 surfaces, near-black #1c1917 type, blue #2563eb controls and an amber #f59e0b accent line.",
-  "joy-dark":
-    "Midnight navy #0b1020 with slate-blue #121a2e panels, blue #60a5fa controls and an amber accent line.",
-  "aero-compact":
-    "Pale ice-blue #f4fdff chrome, white glass panels, soft #a9dce8 borders and cyan #0891b2 accents.",
-  "aero-compact-dark":
-    "Deep teal-navy #0c2028 chrome with frosted #122a32 panels, cyan #22d3ee accents and cool #dff8ff text.",
-  grayscale:
-    "White and light-gray #f2f2f2 surfaces with charcoal #111111 text and a near-black #272727 accent.",
-  "grayscale-dark":
-    "Graphite #151515 chrome with #242424 panels, white text and a light-gray #f5f5f5 accent.",
-  monochrome:
-    "Pure white surfaces and black type with a fully black accent; no grays.",
-  "monochrome-dark":
-    "Pure black surfaces and white type with a fully white accent; no grays.",
-};
-
-const DIAGRAM_THEME_DESCRIPTIONS: Record<string, string> = {
-  office:
-    "White canvas with pastel blue #dbeafe entities, amber #fef3c7 relationships, violet #ede9fe attributes, green #dcfce7 extensions and navy strokes.",
-  "office-dark":
-    "Navy #0f172a canvas with deep blue, amber-brown, violet and forest-green fills; pale blue, amber, lavender and mint strokes.",
-  classic:
-    "White canvas with amber #ffdd91 entities, cyan #94dfea relationships, coral #ff9b8e attributes and dark tinted borders.",
-  "classic-dark":
-    "Charcoal #111318 canvas with deep amber, teal and coral fills; bright yellow, cyan and salmon borders.",
-  grayscale:
-    "Light-gray #f0f0f0 canvas with silver fills (#dedede, #c8c8c8, #f8f8f8, #e6e6e6), black strokes and a fine grain.",
-  "grayscale-dark":
-    "Near-black #161616 canvas with graphite fills (#343434, #4a4a4a, #262626, #3d3d3d), white strokes and grain.",
-  monochrome:
-    "Pure white canvas and fills with black strokes, text and selection; no grays.",
-  "monochrome-dark":
-    "Pure black canvas and fills with white strokes, text and selection; no grays.",
-};
-
-function appThemeDescription(id: string): string {
-  return (
-    APP_THEME_DESCRIPTIONS[id] ??
-    "A custom application chrome for this workspace."
-  );
-}
-
-function diagramThemeDescription(id: string): string {
-  return (
-    DIAGRAM_THEME_DESCRIPTIONS[id] ??
-    "A saved diagram theme. Use it when this document needs its exact palette."
-  );
-}
-
 const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = [
   { label: "Canvas", keys: ["canvas", "grid"] },
   {
@@ -155,34 +99,171 @@ function DiagramThumb({ theme }: { theme: DiagramTheme }) {
   );
 }
 
-function AppThumb({ theme }: { theme: AppTheme }) {
+function AppPreview({ theme }: { theme: AppTheme }) {
+  const radius = `${theme.uiRadius}px`;
+  const borderWidth = `${theme.uiBorderWidth}px`;
   return (
-    <span
-      className="theme-thumb theme-thumb-app"
+    <div
+      className="theme-preview theme-preview-app"
       style={{
         background: `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
-        borderColor: theme.uiBorder,
+        border: `${borderWidth} solid ${theme.uiBorder}`,
+        fontFamily: theme.uiFontFamily,
       }}
     >
-      <span
-        className="theme-thumb-toolbar"
+      <div
+        className="app-preview-toolbar"
         style={{
           background: `linear-gradient(180deg, ${theme.uiPanelTop}, ${theme.uiPanelBottom})`,
-          borderBottomColor: theme.uiAccentLine,
+          borderBottom: `${theme.uiAccentLineWidth}px solid ${theme.uiAccentLine}`,
         }}
       >
-        <span style={{ background: theme.uiAccent }} />
-        <span style={{ background: theme.uiMuted }} />
-      </span>
-      <span
-        className="theme-thumb-panel"
-        style={{ background: theme.uiPanel, borderColor: theme.uiBorder }}
+        <span
+          className="app-preview-mark"
+          style={{
+            background: theme.uiAccent,
+            color: theme.uiAccentText,
+            borderRadius: radius,
+          }}
+        >
+          ER
+        </span>
+        <span className="app-preview-brand" style={{ color: theme.uiText }}>
+          ERD Maker
+        </span>
+        <span
+          className="app-preview-chip"
+          style={{
+            border: `${borderWidth} solid ${theme.uiBorder}`,
+            color: theme.uiMuted,
+            borderRadius: radius,
+          }}
+        >
+          File
+        </span>
+        <span
+          className="app-preview-chip"
+          style={{
+            border: `${borderWidth} solid ${theme.uiBorder}`,
+            color: theme.uiMuted,
+            borderRadius: radius,
+          }}
+        >
+          Theme
+        </span>
+        <span className="app-preview-title" style={{ color: theme.uiText }}>
+          School
+        </span>
+        <span className="app-preview-dot" style={{ background: theme.uiAccent }} />
+      </div>
+
+      <div className="app-preview-body">
+        <div
+          className="app-preview-canvas"
+          style={{
+            backgroundColor: theme.uiBackground,
+            backgroundImage: `radial-gradient(${theme.uiBorder} 0.8px, transparent 0.8px)`,
+            backgroundSize: "12px 12px",
+          }}
+        >
+          <span
+            className="app-preview-entity is-top"
+            style={{
+              background: theme.uiPanel,
+              border: `${borderWidth} solid ${theme.uiBorder}`,
+              borderRadius: radius,
+            }}
+          />
+          <span
+            className="app-preview-entity is-selected"
+            style={{
+              background: theme.uiPanel,
+              border: `${borderWidth} solid ${theme.uiAccent}`,
+              borderRadius: radius,
+              boxShadow: `0 0 0 2px ${theme.uiAccent}33`,
+            }}
+          />
+          <span
+            className="app-preview-entity is-bottom"
+            style={{
+              background: theme.uiPanelTop,
+              border: `${borderWidth} solid ${theme.uiBorder}`,
+              borderRadius: radius,
+            }}
+          />
+          <span
+            className="app-preview-connector is-one"
+            style={{ background: theme.uiMuted }}
+          />
+          <span
+            className="app-preview-connector is-two"
+            style={{ background: theme.uiMuted }}
+          />
+        </div>
+
+        <div
+          className="app-preview-panel"
+          style={{
+            background: theme.uiPanel,
+            border: `${borderWidth} solid ${theme.uiBorder}`,
+            borderRadius: radius,
+            boxShadow: `0 8px 18px ${theme.uiText}1f`,
+          }}
+        >
+          <span className="app-preview-panel-title" style={{ color: theme.uiText }}>
+            Entity
+          </span>
+          <span className="app-preview-field-label" style={{ color: theme.uiMuted }}>
+            Name
+          </span>
+          <span
+            className="app-preview-input"
+            style={{
+              background: theme.uiBackground,
+              border: `${borderWidth} solid ${theme.uiBorder}`,
+              borderRadius: radius,
+            }}
+          >
+            <span style={{ background: theme.uiText }} />
+          </span>
+          <span className="app-preview-field-label" style={{ color: theme.uiMuted }}>
+            Type
+          </span>
+          <span
+            className="app-preview-input"
+            style={{
+              background: theme.uiBackground,
+              border: `${borderWidth} solid ${theme.uiBorder}`,
+              borderRadius: radius,
+            }}
+          >
+            <span style={{ background: theme.uiMuted }} />
+          </span>
+          <span
+            className="app-preview-action"
+            style={{
+              background: theme.uiAccent,
+              color: theme.uiAccentText,
+              borderRadius: radius,
+            }}
+          >
+            Add attribute
+          </span>
+        </div>
+      </div>
+
+      <div
+        className="app-preview-status"
+        style={{
+          background: theme.uiPanel,
+          borderTop: `${borderWidth} solid ${theme.uiBorder}`,
+          color: theme.uiMuted,
+        }}
       >
-        <span style={{ background: theme.uiText }} />
-        <span style={{ background: theme.uiMuted }} />
-        <span style={{ background: theme.uiAccent }} />
-      </span>
-    </span>
+        <span>2 entities · 2 connections</span>
+        <span style={{ color: theme.uiAccent }}>1 selected</span>
+      </div>
+    </div>
   );
 }
 
@@ -288,14 +369,14 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
           fill={`url(#${relationshipFill})`}
           stroke={theme.relationshipStroke}
           strokeWidth={theme.nodeBorderWidth}
-          strokeLinejoin="round"
+          strokeLinejoin="miter"
         />
         {theme.nodeTexture !== "none" && (
           <polygon
             points="235,52 290,92 235,132 180,92"
             fill={`url(#${textureId})`}
             stroke="none"
-            strokeLinejoin="round"
+            strokeLinejoin="miter"
           />
         )}
         <text
@@ -390,7 +471,6 @@ function DiagramPreview({ theme }: { theme: DiagramTheme }) {
 function ThemeCard({
   name,
   badge,
-  description,
   large = false,
   active,
   thumb,
@@ -399,7 +479,6 @@ function ThemeCard({
 }: {
   name: string;
   badge: string;
-  description?: string;
   large?: boolean;
   active: boolean;
   thumb: ReactNode;
@@ -418,7 +497,6 @@ function ThemeCard({
         <span className="theme-card-copy">
           <strong>{name}</strong>
           <small>{badge}</small>
-          {description && <span className="theme-card-description">{description}</span>}
         </span>
         {active && <Check size={15} className="theme-card-check" />}
       </button>
@@ -647,10 +725,9 @@ export function ThemePanel() {
                             key={theme.id}
                             name={theme.name}
                             badge={theme.mode}
-                            description={appThemeDescription(theme.id)}
                             large
                             active={appThemeId === theme.id}
-                            thumb={<AppThumb theme={theme} />}
+                            thumb={<AppPreview theme={theme} />}
                             onSelect={() => setAppThemeId(theme.id)}
                           />
                         ))}
@@ -672,10 +749,9 @@ export function ThemePanel() {
                           key={theme.id}
                           name={theme.name}
                           badge="bundled"
-                          description={diagramThemeDescription(theme.id)}
                           large
                           active={currentTheme.id === theme.id}
-                          thumb={<DiagramThumb theme={theme} />}
+                          thumb={<DiagramPreview theme={theme} />}
                           onSelect={() => applyDiagramTheme(theme)}
                         />
                       ))}
@@ -692,10 +768,9 @@ export function ThemePanel() {
                           key={theme.id}
                           name={theme.name}
                           badge="custom"
-                          description={diagramThemeDescription(theme.id)}
                           large
                           active={currentTheme.id === theme.id}
-                          thumb={<DiagramThumb theme={theme} />}
+                          thumb={<DiagramPreview theme={theme} />}
                           onSelect={() => applyDiagramTheme(theme)}
                         />
                       ))}

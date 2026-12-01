@@ -72,7 +72,7 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
   "id": "my-diagram-theme",
   "name": "My Diagram Theme",
   "tokens": {
-    "revision": 7,
+    "revision": 8,
     "canvas": "#ffffff",
     "grid": "#e5e9f0",
     "canvasTexture": "none",
@@ -98,7 +98,7 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
     "labelText": "#1f2430",
     "labelResizeFill": "#d62839",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#f1f5f9",
     "selection": "#d62839",

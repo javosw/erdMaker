@@ -128,7 +128,7 @@ parent is fixed; a drag only adds children.
   one undo entry.
 - Text that exceeds the box scrolls inside it. Scrollbar width, thumb and track
   come from `labelScrollbarWidth`, `labelScrollbarThumb` and
-  `labelScrollbarTrack`; the default is a 7 px square bar rendered by the label
+  `labelScrollbarTrack`; the default is a 6 px square bar rendered by the label
   itself, so it does not change size on hover. The wheel over an overflowing
   label scrolls the label instead of panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
@@ -162,7 +162,7 @@ File System Access API is used when available. Other browsers fall back to a fil
 - The default diagram theme is **Classic** (light).
 - The toolbar has one **Theme** button.
 - The dialog has three tabs: **App**, **Diagram** and **Custom**.
-- **App** and **Diagram** present their themes as a searchable gallery of large cards. Each card shows a miniature preview, mode/badge and a short use-case description.
+- **App** and **Diagram** present their themes as a searchable gallery of large cards. Each card shows a full miniature app or EER preview plus the theme name and mode/badge.
 - **Custom** is a two-pane workbench: searchable theme library plus live preview and editor.
 - The Custom editor groups colours and geometry into collapsible sections.
 - **App** selects one of the bundled application themes.

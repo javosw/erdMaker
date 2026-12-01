@@ -4,7 +4,7 @@
   "id": "grayscale-dark",
   "name": "Grayscale Dark",
   "tokens": {
-    "revision": 5,
+    "revision": 6,
     "canvas": "#161616",
     "grid": "#4f4f4f",
     "canvasTexture": "grain",
@@ -30,7 +30,7 @@
     "labelText": "#ffffff",
     "labelResizeFill": "#bdbdbd",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#b8b8b8",
     "labelScrollbarTrack": "#1a1a1a",
     "selection": "#ffffff",

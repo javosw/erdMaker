@@ -4,7 +4,7 @@
   "id": "office-dark",
   "name": "Office Dark",
   "tokens": {
-    "revision": 4,
+    "revision": 5,
     "canvas": "#0f172a",
     "grid": "#334155",
     "entityFill": "#1e3a5f",
@@ -27,7 +27,7 @@
     "labelText": "#e2e8f0",
     "labelResizeFill": "#fb7185",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 7,
+    "labelScrollbarWidth": 6,
     "labelScrollbarThumb": "#64748b",
     "labelScrollbarTrack": "#0f172a",
     "selection": "#fb7185",
