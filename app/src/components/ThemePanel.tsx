@@ -39,40 +39,44 @@ type Tab = "app" | "diagram" | "custom";
 
 const APP_THEME_DESCRIPTIONS: Record<string, string> = {
   office:
-    "Formal documentation, technical reports and long editing sessions. Neutral blue/slate chrome keeps attention on the diagram.",
+    "Cool white and slate chrome (#f8fafc, #ffffff) with navy #0f172a text and blue #1d4ed8 accents.",
   "office-dark":
-    "Low-light rooms and dark-screen setups with the same formal palette.",
+    "Deep navy #0f172a chrome with slate #1e293b panels, light #f1f5f9 text and blue #60a5fa accents.",
   joy:
-    "Workshops, teaching and demos that need a lively, high-contrast interface.",
+    "Warm cream #fffdf7 surfaces, near-black #1c1917 type, blue #2563eb controls and an amber #f59e0b accent line.",
   "joy-dark":
-    "Evening demos and presentations with vivid controls without losing the diagram.",
+    "Midnight navy #0b1020 with slate-blue #121a2e panels, blue #60a5fa controls and an amber accent line.",
   "aero-compact":
-    "A light, glassy workspace with soft cyan accents and a compact footprint.",
+    "Pale ice-blue #f4fdff chrome, white glass panels, soft #a9dce8 borders and cyan #0891b2 accents.",
   "aero-compact-dark":
-    "A glossy dark workspace where the chrome recedes behind a bright canvas.",
+    "Deep teal-navy #0c2028 chrome with frosted #122a32 panels, cyan #22d3ee accents and cool #dff8ff text.",
   grayscale:
-    "Print-oriented work where colour comes only from the diagram.",
+    "White and light-gray #f2f2f2 surfaces with charcoal #111111 text and a near-black #272727 accent.",
   "grayscale-dark":
-    "Dark screens and monochrome documentation with a restrained interface.",
+    "Graphite #151515 chrome with #242424 panels, white text and a light-gray #f5f5f5 accent.",
   monochrome:
-    "Maximum contrast, monochrome printing and accessibility reviews.",
+    "Pure white surfaces and black type with a fully black accent; no grays.",
   "monochrome-dark":
-    "Maximum contrast on dark screens and monochrome output.",
+    "Pure black surfaces and white type with a fully white accent; no grays.",
 };
 
 const DIAGRAM_THEME_DESCRIPTIONS: Record<string, string> = {
   office:
-    "Formal EER documentation with semantic blue, amber, violet and green shapes and strong borders.",
+    "White canvas with pastel blue #dbeafe entities, amber #fef3c7 relationships, violet #ede9fe attributes, green #dcfce7 extensions and navy strokes.",
   "office-dark":
-    "Low-light environments with the formal semantic palette on a deep navy canvas.",
-  classic: "Dense diagrams; the legacy palette with borders tinted from each fill.",
-  "classic-dark": "Dense legacy-style diagrams with bright fill-tinted borders.",
+    "Navy #0f172a canvas with deep blue, amber-brown, violet and forest-green fills; pale blue, amber, lavender and mint strokes.",
+  classic:
+    "White canvas with amber #ffdd91 entities, cyan #94dfea relationships, coral #ff9b8e attributes and dark tinted borders.",
+  "classic-dark":
+    "Charcoal #111318 canvas with deep amber, teal and coral fills; bright yellow, cyan and salmon borders.",
   grayscale:
-    "Print, photocopies and grayscale reports; grain adds texture without semantic colour.",
-  "grayscale-dark": "Dark screens and monochrome documentation.",
+    "Light-gray #f0f0f0 canvas with silver fills (#dedede, #c8c8c8, #f8f8f8, #e6e6e6), black strokes and a fine grain.",
+  "grayscale-dark":
+    "Near-black #161616 canvas with graphite fills (#343434, #4a4a4a, #262626, #3d3d3d), white strokes and grain.",
   monochrome:
-    "Maximum contrast, monochrome print and accessibility reviews.",
-  "monochrome-dark": "Maximum contrast on dark screens and monochrome output.",
+    "Pure white canvas and fills with black strokes, text and selection; no grays.",
+  "monochrome-dark":
+    "Pure black canvas and fills with white strokes, text and selection; no grays.",
 };
 
 function appThemeDescription(id: string): string {

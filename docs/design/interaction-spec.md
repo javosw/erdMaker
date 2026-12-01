@@ -16,7 +16,7 @@ This document describes the interaction model implemented in `app/`.
 
 Selection is stored in `selectedIds`. React Flow emits controlled selection changes, which the canvas applies to the store. The inspector is independent: it only opens on double-click.
 
-The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
+The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines, the selected elements' connection halos and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
 
 ## Movement
 
@@ -128,9 +128,9 @@ parent is fixed; a drag only adds children.
   one undo entry.
 - Text that exceeds the box scrolls inside it. Scrollbar width, thumb and track
   come from `labelScrollbarWidth`, `labelScrollbarThumb` and
-  `labelScrollbarTrack`; the default is an 8 px square bar that does not change
-  on hover. The wheel over an overflowing label scrolls the label instead of
-  panning the canvas.
+  `labelScrollbarTrack`; the default is a 7 px square bar rendered by the label
+  itself, so it does not change size on hover. The wheel over an overflowing
+  label scrolls the label instead of panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
   width and only a vertical scrollbar appears when needed. With wrapping off,
   lines are preserved and a horizontal scrollbar appears for long text.

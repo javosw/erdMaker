@@ -62,7 +62,7 @@ export const diagramThemeTokensSchema = z.object({
   labelText: color,
   labelResizeFill: color.optional(),
   labelResizeSize: z.number().min(8).max(28).optional(),
-  labelScrollbarWidth: z.number().min(4).max(16).default(8),
+  labelScrollbarWidth: z.number().min(4).max(24).default(7),
   labelScrollbarThumb: color.default("#94a3b8"),
   labelScrollbarTrack: color.default("#f1f5f9"),
   selection: color,

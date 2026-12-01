@@ -4,7 +4,7 @@
   "id": "monochrome",
   "name": "Monochrome",
   "tokens": {
-    "revision": 2,
+    "revision": 4,
     "canvas": "#ffffff",
     "grid": "#ffffff",
     "canvasTexture": "none",
@@ -30,7 +30,7 @@
     "labelText": "#000000",
     "labelResizeFill": "#000000",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 8,
+    "labelScrollbarWidth": 7,
     "labelScrollbarThumb": "#000000",
     "labelScrollbarTrack": "#ffffff",
     "selection": "#000000",

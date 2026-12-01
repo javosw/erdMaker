@@ -59,7 +59,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-33 | Stronger grayscale contrast | Done | Both Grayscale app and diagram themes now use a wider neutral tonal range; diagram fills remain solid with no gradient. |
 | T-34 | Natural theme descriptions | Done | Card descriptions no longer use the formulaic “Useful for…” wording; they describe the scenario directly. |
 | T-35 | Faster add pulse | Done | The node-added animation is now 240 ms instead of 760 ms, and the transient state clears after 320 ms. |
-| T-36 | Themeable label scrollbars | Done | `labelScrollbarWidth`, `labelScrollbarThumb` and `labelScrollbarTrack` are diagram-theme tokens. Defaults are 8 px, square and stable on hover. |
+| T-36 | Themeable label scrollbars | Done | `labelScrollbarWidth`, `labelScrollbarThumb` and `labelScrollbarTrack` are diagram-theme tokens. Defaults are 7 px, square and stable on hover. |
 
 ### Theme update policy
 
@@ -89,7 +89,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
 | C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
 | C-15 | Group zoom and fit view | Done | Zoom in, zoom out and fit view share the React Flow controls; the toolbar fit button is gone. |
-| C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; revision 5. |
+| C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; Classic is now revision 7. |
 | C-17 | Shape sizes at 1.20× legacy | Done | Entity 120 × 60, relationship 144 × 84, attribute 120 × 64.8, extension 48 × 48. New labels keep the legacy 150 × 40 initial size. |
 | C-18 | 2 px borders on every diagram theme | Done | Every diagram theme now uses `nodeBorderWidth: 2`; inner double shapes also use 2 px. Selected outlines stay 2 px when the selection colour differs, with a thicker Monochrome exception. |
 | C-19 | Select and delete connections | Done | Relationship ↔ entity lines are selectable, show full details in a double-click popup and can be deleted from the popup or with Delete, with undo and status-bar feedback. |
@@ -115,6 +115,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
 | S-15 | Label resize corner | Done | The bottom-right corner is painted inside the label border and uses theme tokens for fill and size. |
 | S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click multi-selects. |
+| S-17 | Selected halos | Done | Every selected entity, relationship or extension keeps its shape-aware connection halo lit, including all members of a multi-selection. |
 
 ## 5. Inspector and popups
 
@@ -276,4 +277,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 50. Every diagram theme uses 2 px node borders, including inner double shapes.
 51. Relationship ↔ entity connections can be selected, inspected in a double-click popup and deleted with undo.
 52. The canvas controls include a 1:1 reset that returns the zoom to 100%.
-53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 8 px bar is square and stable on hover.
+53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 7 px bar is square and stable on hover.
+54. Selected entities, relationships and extensions keep their shape-aware connection halo visible, including every member of a multi-selection.

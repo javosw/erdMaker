@@ -151,8 +151,8 @@ const haloHandleStyle: CSSProperties = {
 
 /**
  * The visible ring is rendered before the node shape, so the shape fill and
- * selection stroke stay on top. It only becomes visible on hover or while a
- * connection is being dragged.
+ * selection stroke stay on top. It becomes visible on hover, while the node is
+ * selected, or while a connection is being dragged.
  */
 export function NodeHaloVisual({ node, width, height }: NodeHaloProps) {
   const theme = useDiagramTheme();

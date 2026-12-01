@@ -88,6 +88,16 @@ try {
   if (!selectedText?.includes("2 selected")) {
     throw new Error(`Box selection failed: ${selectedText}`);
   }
+  const selectionHalos = await page
+    .locator(".react-flow__node.selected .eer-halo-visible.is-idle")
+    .evaluateAll((elements) =>
+      elements.map((element) => Number(getComputedStyle(element).opacity)),
+    );
+  if (selectionHalos.length < 2 || selectionHalos.some((opacity) => opacity < 0.99)) {
+    throw new Error(
+      `Selected nodes are missing their halos: ${JSON.stringify(selectionHalos)}`,
+    );
+  }
   const duplicateBox = await page
     .locator(".react-flow__nodesselection-rect")
     .evaluate((element) => getComputedStyle(element).display)

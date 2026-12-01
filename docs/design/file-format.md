@@ -29,7 +29,7 @@ meta:
   description: A small EER example
   theme:
     id: classic
-    revision: 5
+    revision: 7
     # The exporter writes the full diagram-theme token set, including compact
     # geometry. On import, a partial theme is merged with the Classic base.
 

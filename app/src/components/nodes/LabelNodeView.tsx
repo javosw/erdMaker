@@ -1,4 +1,13 @@
-import { memo, useEffect, useRef } from "react";
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import {
   NodeResizeControl,
   ResizeControlVariant,
@@ -11,6 +20,38 @@ import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { textureDataUrl } from "../../lib/textures";
 
+interface LabelScrollState {
+  vertical: boolean;
+  horizontal: boolean;
+  scrollTop: number;
+  scrollLeft: number;
+  scrollHeight: number;
+  clientHeight: number;
+  scrollWidth: number;
+  clientWidth: number;
+}
+
+const EMPTY_SCROLL_STATE: LabelScrollState = {
+  vertical: false,
+  horizontal: false,
+  scrollTop: 0,
+  scrollLeft: 0,
+  scrollHeight: 0,
+  clientHeight: 0,
+  scrollWidth: 0,
+  clientWidth: 0,
+};
+
+interface ThumbDragState {
+  axis: "x" | "y";
+  start: number;
+  scrollStart: number;
+  track: number;
+  thumb: number;
+  content: number;
+  client: number;
+}
+
 export const LabelNodeView = memo(function LabelNodeView({ data, selected }: NodeProps) {
   const node = (data as unknown as { node: LabelNode }).node;
   const theme = useDiagramTheme();
@@ -19,12 +60,66 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
   const updateNodeTransient = useDiagramStore((state) => state.updateNodeTransient);
   const endTransaction = useDiagramStore((state) => state.endTransaction);
   const textRef = useRef<HTMLDivElement>(null);
+  const thumbDrag = useRef<ThumbDragState | null>(null);
+  const [scrollState, setScrollState] = useState<LabelScrollState>(EMPTY_SCROLL_STATE);
   const texture = textureDataUrl(
     theme.nodeTexture,
     theme.labelStroke,
     theme.textureStrength * 0.8,
   );
   const borderWidth = selectedNodeBorderWidth(theme, theme.labelStroke, selected);
+
+  const measureScroll = useCallback(() => {
+    const element = textRef.current;
+    if (!element) return;
+    const next: LabelScrollState = {
+      vertical: element.scrollHeight > element.clientHeight + 1,
+      horizontal: element.scrollWidth > element.clientWidth + 1,
+      scrollTop: element.scrollTop,
+      scrollLeft: element.scrollLeft,
+      scrollHeight: element.scrollHeight,
+      clientHeight: element.clientHeight,
+      scrollWidth: element.scrollWidth,
+      clientWidth: element.clientWidth,
+    };
+    setScrollState((previous) => {
+      if (
+        previous.vertical === next.vertical &&
+        previous.horizontal === next.horizontal &&
+        previous.scrollTop === next.scrollTop &&
+        previous.scrollLeft === next.scrollLeft &&
+        previous.scrollHeight === next.scrollHeight &&
+        previous.clientHeight === next.clientHeight &&
+        previous.scrollWidth === next.scrollWidth &&
+        previous.clientWidth === next.clientWidth
+      ) {
+        return previous;
+      }
+      return next;
+    });
+  }, []);
+
+  useLayoutEffect(() => {
+    measureScroll();
+  }, [
+    measureScroll,
+    node.height,
+    node.text,
+    node.width,
+    node.wrapText,
+    theme.fontFamily,
+    theme.fontSize,
+    theme.fontWeight,
+    theme.labelPadding,
+  ]);
+
+  useEffect(() => {
+    const element = textRef.current;
+    if (!element) return;
+    const observer = new ResizeObserver(() => measureScroll());
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [measureScroll]);
 
   // React Flow pans/zooms on wheel. When the label content overflows, the
   // wheel belongs to the label scroll area instead of the canvas.
@@ -36,7 +131,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
       const canScrollX = element.scrollWidth > element.clientWidth + 1;
       if (!canScrollY && !canScrollX) return;
       event.stopPropagation();
-      if (!canScrollY && canScrollX) {
+      if (canScrollX && (!canScrollY || element.classList.contains("is-nowrap"))) {
         event.preventDefault();
         element.scrollLeft +=
           Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
@@ -45,6 +140,98 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
   }, []);
+
+  const verticalThumbHeight = scrollState.vertical
+    ? Math.min(
+        scrollState.clientHeight,
+        Math.max(
+          20,
+          (scrollState.clientHeight / Math.max(1, scrollState.scrollHeight)) *
+            scrollState.clientHeight,
+        ),
+      )
+    : 0;
+  const verticalThumbTop =
+    scrollState.vertical && scrollState.scrollHeight > scrollState.clientHeight
+      ? (scrollState.scrollTop /
+          (scrollState.scrollHeight - scrollState.clientHeight)) *
+        Math.max(0, scrollState.clientHeight - verticalThumbHeight)
+      : 0;
+  const horizontalThumbWidth = scrollState.horizontal
+    ? Math.min(
+        scrollState.clientWidth,
+        Math.max(
+          20,
+          (scrollState.clientWidth / Math.max(1, scrollState.scrollWidth)) *
+            scrollState.clientWidth,
+        ),
+      )
+    : 0;
+  const horizontalThumbLeft =
+    scrollState.horizontal && scrollState.scrollWidth > scrollState.clientWidth
+      ? (scrollState.scrollLeft /
+          (scrollState.scrollWidth - scrollState.clientWidth)) *
+        Math.max(0, scrollState.clientWidth - horizontalThumbWidth)
+      : 0;
+
+  const startThumbDrag = (
+    axis: "x" | "y",
+    event: ReactPointerEvent<HTMLDivElement>,
+  ) => {
+    const element = textRef.current;
+    if (!element) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const isVertical = axis === "y";
+    thumbDrag.current = {
+      axis,
+      start: isVertical ? event.clientY : event.clientX,
+      scrollStart: isVertical ? element.scrollTop : element.scrollLeft,
+      track: isVertical ? element.clientHeight : element.clientWidth,
+      thumb: isVertical ? verticalThumbHeight : horizontalThumbWidth,
+      content: isVertical ? element.scrollHeight : element.scrollWidth,
+      client: isVertical ? element.clientHeight : element.clientWidth,
+    };
+  };
+
+  const moveThumb = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = thumbDrag.current;
+    const element = textRef.current;
+    if (!drag || !element) return;
+    const delta =
+      (drag.axis === "y" ? event.clientY : event.clientX) - drag.start;
+    const maxThumb = drag.track - drag.thumb;
+    const maxScroll = drag.content - drag.client;
+    if (maxThumb <= 0 || maxScroll <= 0) return;
+    const next = drag.scrollStart + (delta / maxThumb) * maxScroll;
+    if (drag.axis === "y") element.scrollTop = next;
+    else element.scrollLeft = next;
+    measureScroll();
+  };
+
+  const endThumbDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
+    thumbDrag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+      event.currentTarget.releasePointerCapture(event.pointerId);
+    }
+  };
+
+  const scrollFromRail = (event: ReactWheelEvent<HTMLDivElement>) => {
+    const element = textRef.current;
+    if (!element) return;
+    const canScrollY = element.scrollHeight > element.clientHeight + 1;
+    const canScrollX = element.scrollWidth > element.clientWidth + 1;
+    if (!canScrollY && !canScrollX) return;
+    event.stopPropagation();
+    if (canScrollX && (!canScrollY || element.classList.contains("is-nowrap"))) {
+      element.scrollLeft +=
+        Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+    } else {
+      element.scrollTop += event.deltaY;
+    }
+    measureScroll();
+  };
 
   return (
     <div
@@ -110,10 +297,58 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         </NodeResizeControl>
       )}
       <div
-        ref={textRef}
-        className={`eer-label-text${node.wrapText !== false ? " is-wrapped" : " is-nowrap"}`}
+        className={`eer-label-layout${scrollState.vertical ? " has-v" : ""}${
+          scrollState.horizontal ? " has-h" : ""
+        }`}
       >
-        {node.text}
+        <div
+          ref={textRef}
+          className={`eer-label-text${node.wrapText !== false ? " is-wrapped" : " is-nowrap"}`}
+          onScroll={measureScroll}
+        >
+          {node.text}
+        </div>
+        {scrollState.vertical && (
+          <div
+            className="eer-label-scrollbar is-vertical nodrag"
+            aria-hidden="true"
+            onWheel={scrollFromRail}
+          >
+            <div
+              className="eer-label-scrollbar-thumb"
+              style={{
+                height: verticalThumbHeight,
+                transform: `translateY(${verticalThumbTop}px)`,
+              }}
+              onPointerDown={(event) => startThumbDrag("y", event)}
+              onPointerMove={moveThumb}
+              onPointerUp={endThumbDrag}
+              onPointerCancel={endThumbDrag}
+            />
+          </div>
+        )}
+        {scrollState.horizontal && (
+          <div
+            className="eer-label-scrollbar is-horizontal nodrag"
+            aria-hidden="true"
+            onWheel={scrollFromRail}
+          >
+            <div
+              className="eer-label-scrollbar-thumb"
+              style={{
+                width: horizontalThumbWidth,
+                transform: `translateX(${horizontalThumbLeft}px)`,
+              }}
+              onPointerDown={(event) => startThumbDrag("x", event)}
+              onPointerMove={moveThumb}
+              onPointerUp={endThumbDrag}
+              onPointerCancel={endThumbDrag}
+            />
+          </div>
+        )}
+        {scrollState.vertical && scrollState.horizontal && (
+          <div className="eer-label-scrollbar-corner" aria-hidden="true" />
+        )}
       </div>
     </div>
   );

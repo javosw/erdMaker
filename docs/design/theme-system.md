@@ -50,7 +50,7 @@ app/src/themes/
   "id": "classic",
   "name": "Classic",
   "tokens": {
-    "revision": 5,
+    "revision": 7,
     "canvas": "#ffffff",
     "canvasTexture": "none",
     "nodeTexture": "none",
@@ -62,7 +62,7 @@ app/src/themes/
     "labelStroke": "#475569",
     "labelResizeFill": "#d62839",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 8,
+    "labelScrollbarWidth": 7,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#f1f5f9",
     "nodeRadius": 0,
@@ -135,8 +135,8 @@ contrast for the default and Aero dark themes.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
 Label scrollbars use `labelScrollbarWidth`, `labelScrollbarThumb` and
-`labelScrollbarTrack`. The CSS renders them square and keeps the same width and
-thumb colour on hover, which avoids layout or cue changes in small labels.
+`labelScrollbarTrack`. The label renders fixed square rails with the same width and thumb colour at
+rest and on hover, which avoids layout or cue changes in small labels.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
 

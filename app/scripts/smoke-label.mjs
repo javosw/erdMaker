@@ -39,6 +39,7 @@ const textState = () =>
     clientWidth: element.clientWidth,
     scrollHeight: element.scrollHeight,
     clientHeight: element.clientHeight,
+    scrollTop: element.scrollTop,
     scrollLeft: element.scrollLeft,
   }));
 
@@ -64,14 +65,12 @@ try {
     barThumb: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-thumb").trim(),
     barTrack: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-track").trim(),
   }));
-  if (!scrollbarStyle.barWidth || !scrollbarStyle.barThumb || !scrollbarStyle.barTrack) {
+  if (
+    scrollbarStyle.barWidth !== "7px" ||
+    !scrollbarStyle.barThumb ||
+    !scrollbarStyle.barTrack
+  ) {
     throw new Error(`Label scrollbars are not themeable: ${JSON.stringify(scrollbarStyle)}`);
-  }
-  const scrollbarRadius = await page
-    .locator(".eer-label-text")
-    .evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar-thumb").borderRadius);
-  if (scrollbarRadius !== "0px") {
-    throw new Error(`Label scrollbar thumb is not square: ${scrollbarRadius}`);
   }
 
   const resizeControls = await page
@@ -141,12 +140,53 @@ try {
   if (wrapped.whiteSpace !== "pre-wrap" || wrapped.scrollHeight <= wrapped.clientHeight) {
     throw new Error(`Wrapped text did not overflow vertically: ${JSON.stringify(wrapped)}.`);
   }
+  const verticalBar = page.locator(".eer-label-scrollbar.is-vertical");
+  await verticalBar.waitFor();
+  const verticalBox = await verticalBar.boundingBox();
+  if (!verticalBox || Math.round(verticalBox.width) !== 7) {
+    throw new Error(`The vertical label scrollbar is not 7 px: ${JSON.stringify(verticalBox)}`);
+  }
+  const verticalWidthBeforeHover = verticalBox.width;
+  const verticalThumbBox = await page
+    .locator(".eer-label-scrollbar.is-vertical .eer-label-scrollbar-thumb")
+    .boundingBox();
+  if (!verticalThumbBox) throw new Error("The vertical label scrollbar thumb is missing.");
+  await page.mouse.move(
+    verticalThumbBox.x + verticalThumbBox.width / 2,
+    verticalThumbBox.y + 2,
+  );
+  await page.waitForTimeout(150);
+  const verticalBoxHover = await verticalBar.boundingBox();
+  if (!verticalBoxHover || verticalBoxHover.width !== verticalWidthBeforeHover) {
+    throw new Error("The vertical label scrollbar changed size on hover.");
+  }
+  const scrollBeforeDrag = (await textState()).scrollTop;
+  await page.mouse.down();
+  await page.mouse.move(
+    verticalThumbBox.x + verticalThumbBox.width / 2,
+    verticalThumbBox.y + 8,
+    { steps: 4 },
+  );
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+  const scrollAfterDrag = (await textState()).scrollTop;
+  if (scrollAfterDrag <= scrollBeforeDrag) {
+    throw new Error(
+      `Dragging the label scrollbar thumb did not scroll: ${scrollBeforeDrag} -> ${scrollAfterDrag}.`,
+    );
+  }
 
   await page.locator(".inspector-popup input[type=checkbox]").last().click();
   await page.waitForTimeout(120);
   const nowrap = await textState();
   if (nowrap.whiteSpace !== "pre" || nowrap.scrollWidth <= nowrap.clientWidth) {
     throw new Error(`Unwrapped text did not overflow horizontally: ${JSON.stringify(nowrap)}.`);
+  }
+  const horizontalBar = page.locator(".eer-label-scrollbar.is-horizontal");
+  await horizontalBar.waitFor();
+  const horizontalBox = await horizontalBar.boundingBox();
+  if (!horizontalBox || Math.round(horizontalBox.height) !== 7) {
+    throw new Error(`The horizontal label scrollbar is not 7 px: ${JSON.stringify(horizontalBox)}`);
   }
 
   const viewportBefore = await page
@@ -203,7 +243,9 @@ try {
   console.log("Label smoke passed", {
     labelName,
     scrollbarStyle,
-    scrollbarRadius,
+    vertical: verticalBox,
+    horizontal: horizontalBox,
+    scrollAfterDrag,
     initial,
     midResize,
     nowrap: { width: nowrap.scrollWidth, client: nowrap.clientWidth },

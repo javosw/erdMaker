@@ -4,7 +4,7 @@
   "id": "classic",
   "name": "Classic",
   "tokens": {
-    "revision": 5,
+    "revision": 7,
     "canvas": "#ffffff",
     "grid": "#e5e9f0",
     "entityFill": "#ffdd91",
@@ -27,7 +27,7 @@
     "labelText": "#1f2430",
     "labelResizeFill": "#d62839",
     "labelResizeSize": 16,
-    "labelScrollbarWidth": 8,
+    "labelScrollbarWidth": 7,
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#f1f5f9",
     "selection": "#d62839",

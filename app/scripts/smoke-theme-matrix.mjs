@@ -105,7 +105,7 @@ try {
     if ((await cssVar("--erd-node-border-width")) !== "2px") {
       throw new Error(`Diagram theme ${name} does not use a 2 px node border.`);
     }
-    if ((await cssVar("--erd-label-scrollbar-width")) !== "8px") {
+    if ((await cssVar("--erd-label-scrollbar-width")) !== "7px") {
       throw new Error(`Diagram theme ${name} is missing its scrollbar width.`);
     }
     if (!(await cssVar("--erd-label-scrollbar-thumb"))) {

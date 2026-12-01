@@ -135,7 +135,7 @@ npm run smoke:connection
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
-- every diagram theme exposing a 2 px node border and an 8 px scrollbar width with thumb/track tokens,
+- every diagram theme exposing a 2 px node border and a 7 px scrollbar width with thumb/track tokens,
 - app and diagram scopes remaining independent for every pair,
 - the ten app themes and eight diagram themes, including the Office app default and Classic diagram default.
 
@@ -185,7 +185,7 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:label` covers:
 
 - a new label of exactly 150 × 40 px with its `<New>` text focused and selected,
-- themeable square scrollbar tokens and an 8 px default width,
+- themeable square scrollbar tokens and a 7 px default width,
 - live resize from the bottom-right handle,
 - undo after a resize,
 - vertical overflow with wrapped text,
@@ -198,7 +198,7 @@ This test exists because the default light colour scheme hid the React Flow
 - `user-select: none` on the canvas (WebKitGTK selection-flash guard),
 - the `__erdPinchZoom` canvas bridge,
 - blocking `Ctrl+wheel` page zoom outside the canvas,
-- `Shift+drag` box selection and the hidden duplicate selection rectangle,
+- `Shift+drag` box selection, every selected element keeping its halo lit, and the hidden duplicate selection rectangle,
 - a plain left drag panning the diagram instead of drawing a selection box.
 
 `npm run smoke:halo` covers:

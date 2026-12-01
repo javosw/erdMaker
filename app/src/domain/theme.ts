@@ -181,7 +181,7 @@ export const DIAGRAM_METRIC_FIELDS: Array<{
   { key: "labelRadius", label: "Label radius", min: 0, max: 2, step: 0.5 },
   { key: "labelPadding", label: "Label padding", min: 2, max: 10, step: 1 },
   { key: "labelResizeSize", label: "Label resize size", min: 8, max: 28, step: 1 },
-  { key: "labelScrollbarWidth", label: "Label scrollbar width", min: 4, max: 16, step: 1 },
+  { key: "labelScrollbarWidth", label: "Label scrollbar width", min: 4, max: 24, step: 1 },
   { key: "textureStrength", label: "Texture strength", min: 0, max: 0.3, step: 0.02 },
   { key: "edgeWidth", label: "Line width", min: 0.5, max: 3, step: 0.5 },
   { key: "edgeSelectedWidth", label: "Selected line width", min: 0.5, max: 4, step: 0.5 },
