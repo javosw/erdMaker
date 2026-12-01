@@ -14,6 +14,7 @@ import type {
   RelationshipNode,
 } from "../domain/types";
 import { nodeSize } from "../lib/flowMapping";
+import { statusBarTop } from "../lib/layout";
 import { AddNodeButton } from "./AddNodeButton";
 import { CommitInput, CommitTextarea } from "./CommitInput";
 
@@ -163,7 +164,6 @@ function EntityInspector({ node }: { node: EntityNode }) {
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const addExtension = useDiagramStore((state) => state.addExtension);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
-  const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
 
   return (
@@ -214,9 +214,6 @@ function EntityInspector({ node }: { node: EntityNode }) {
         />
       </div>
       <div className="button-row wrap">
-        <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
-          Duplicate
-        </button>
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete
         </button>
@@ -231,7 +228,6 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const addConnection = useDiagramStore((state) => state.addConnection);
-  const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const [newEntityId, setNewEntityId] = useState("");
   const connections = document.connections.filter(
@@ -310,9 +306,6 @@ function RelationshipInspector({ node }: { node: RelationshipNode }) {
         )}
       </div>
       <div className="button-row wrap">
-        <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
-          Duplicate
-        </button>
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete
         </button>
@@ -326,7 +319,6 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
   const updateNode = useDiagramStore((state) => state.updateNode);
   const addAttribute = useDiagramStore((state) => state.addAttribute);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
-  const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const parent = getNode(document, node.parentId);
   const parentIsWeak = parent?.kind === "entity" && parent.entityKind === "weak";
@@ -397,9 +389,6 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
         />
       )}
       <div className="button-row wrap">
-        <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
-          Duplicate
-        </button>
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete
         </button>
@@ -411,7 +400,6 @@ function AttributeInspector({ node }: { node: AttributeNode }) {
 function ExtensionInspector({ node }: { node: ExtensionNode }) {
   const document = useDiagramStore((state) => state.document);
   const updateNode = useDiagramStore((state) => state.updateNode);
-  const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
   const parent = getNode(document, node.parentId);
   const entities = document.nodes.filter(
@@ -495,9 +483,6 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
         </div>
       </div>
       <div className="button-row wrap">
-        <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
-          Duplicate
-        </button>
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete
         </button>
@@ -508,7 +493,6 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
 
 function LabelInspector({ node }: { node: LabelNode }) {
   const updateNode = useDiagramStore((state) => state.updateNode);
-  const duplicateNode = useDiagramStore((state) => state.duplicateNode);
   const deleteNodes = useDiagramStore((state) => state.deleteNodes);
 
   return (
@@ -557,9 +541,6 @@ function LabelInspector({ node }: { node: LabelNode }) {
         Wrap text
       </label>
       <div className="button-row wrap">
-        <button type="button" className="button ghost" onClick={() => duplicateNode(node.id)}>
-          Duplicate
-        </button>
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete
         </button>
@@ -581,6 +562,7 @@ export function Inspector() {
     width: window.innerWidth,
     height: window.innerHeight,
   }));
+  const [bottomLimit, setBottomLimit] = useState(() => statusBarTop());
   const dragRef = useRef<{
     pointerId: number;
     startX: number;
@@ -591,10 +573,22 @@ export function Inspector() {
   const bodyRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const onResize = () =>
+    const updateBounds = () => {
       setWindowSize({ width: window.innerWidth, height: window.innerHeight });
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+      setBottomLimit(statusBarTop());
+    };
+    updateBounds();
+    window.addEventListener("resize", updateBounds);
+    const statusBar = window.document.querySelector(".status-bar");
+    const observer =
+      typeof ResizeObserver !== "undefined" && statusBar
+        ? new ResizeObserver(() => setBottomLimit(statusBarTop()))
+        : null;
+    if (observer && statusBar) observer.observe(statusBar);
+    return () => {
+      window.removeEventListener("resize", updateBounds);
+      observer?.disconnect();
+    };
   }, []);
 
   const node =
@@ -629,15 +623,15 @@ export function Inspector() {
     const x = right.x + 360 > windowSize.width ? left.x : right.x;
     return {
       left: Math.max(12, Math.min(x, windowSize.width - 376)),
-      top: Math.max(76, Math.min(right.y, Math.max(76, windowSize.height - 240))),
+      top: Math.max(76, Math.min(right.y, Math.max(76, bottomLimit - 240))),
     };
-  }, [flowToScreenPosition, node, viewport, windowSize]);
+  }, [bottomLimit, flowToScreenPosition, node, viewport, windowSize.width]);
 
   if (!node) return null;
 
   const top = Math.max(
     76,
-    Math.min(basePosition.top + dragOffset.y, Math.max(76, windowSize.height - 240)),
+    Math.min(basePosition.top + dragOffset.y, Math.max(76, bottomLimit - 240)),
   );
   const position = {
     left: Math.max(
@@ -646,7 +640,7 @@ export function Inspector() {
     ),
     top,
   };
-  const maxHeight = Math.min(620, Math.max(220, windowSize.height - top - 12));
+  const maxHeight = Math.min(620, Math.max(0, bottomLimit - top - 12));
 
   return (
     <div
@@ -701,11 +695,11 @@ export function Inspector() {
         </button>
       </div>
       <div className="inspector-body" ref={bodyRef}>
-        {node.kind === "entity" && <EntityInspector node={node} />}
-        {node.kind === "relationship" && <RelationshipInspector node={node} />}
-        {node.kind === "attribute" && <AttributeInspector node={node} />}
-        {node.kind === "extension" && <ExtensionInspector node={node} />}
-        {node.kind === "label" && <LabelInspector node={node} />}
+        {node.kind === "entity" && <EntityInspector key={node.id} node={node} />}
+        {node.kind === "relationship" && <RelationshipInspector key={node.id} node={node} />}
+        {node.kind === "attribute" && <AttributeInspector key={node.id} node={node} />}
+        {node.kind === "extension" && <ExtensionInspector key={node.id} node={node} />}
+        {node.kind === "label" && <LabelInspector key={node.id} node={node} />}
       </div>
     </div>
   );

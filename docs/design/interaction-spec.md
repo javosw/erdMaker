@@ -48,6 +48,7 @@ Connected entities, relationships, extension parents and extension children are 
 - Clicking empty canvas or the close button closes it.
 - Moving or zooming the canvas repositions the inspector.
 - The inspector is a popup with a solid theme surface, not a sidebar.
+- The inspector is clamped above the status bar while moving, opening and resizing, so it never covers the bottom bar.
 - Adding an element confirms in place for the same 240 ms as the new-node pulse, then selects the new element, opens its inspector and preselects its name, matching the legacy editor. For labels, the text is preselected instead.
 - The add button's background becomes the accent colour and its `+` icon becomes a check; the label and button size do not change.
 - The inspector reuses the legacy terminology: **Type**, **Identifying**, **Partially Unique**, **New Attribute**, **Extend**, **Add Connection** and **Select an Entity**. New features such as side selectors and label wrapping keep their own labels.
@@ -154,6 +155,7 @@ File System Access API is used when available. Other browsers fall back to a fil
 ## Canvas
 
 - Pan: left, middle or right mouse drag on empty canvas, or scroll.
+- The canvas context menu is clamped above the status bar.
 - Box select: `Shift+drag` on empty canvas.
 - Zoom: wheel, or `Ctrl/Cmd` + wheel depending on browser.
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the

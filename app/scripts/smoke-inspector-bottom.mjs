@@ -27,6 +27,9 @@ const popupState = () =>
       scrollHeight: element.scrollHeight,
       clientHeight: element.clientHeight,
       viewportHeight: window.innerHeight,
+      statusTop:
+        document.querySelector(".status-bar")?.getBoundingClientRect().top ??
+        window.innerHeight,
     };
   });
 
@@ -44,8 +47,8 @@ try {
   await page.waitForTimeout(150);
 
   const low = await popupState();
-  if (low.bottom > low.viewportHeight) {
-    throw new Error(`The inspector overflows the viewport: ${JSON.stringify(low)}`);
+  if (low.bottom > low.statusTop + 0.5) {
+    throw new Error(`The inspector overlaps the bottom bar: ${JSON.stringify(low)}`);
   }
   if (low.maxHeight > 620 || low.maxHeight >= low.viewportHeight) {
     throw new Error(`The inspector did not clamp its height: ${JSON.stringify(low)}`);
@@ -58,15 +61,15 @@ try {
     element.scrollTop = element.scrollHeight;
   });
   const deleteBox = await page.locator(".inspector-popup .button.danger").boundingBox();
-  if (!deleteBox || deleteBox.y + deleteBox.height > low.viewportHeight) {
+  if (!deleteBox || deleteBox.y + deleteBox.height > low.statusTop) {
     throw new Error(`The bottom inspector controls are unreachable: ${JSON.stringify(deleteBox)}`);
   }
 
   await page.setViewportSize({ width: 1440, height: 700 });
   await page.waitForTimeout(200);
   const resized = await popupState();
-  if (resized.bottom > resized.viewportHeight) {
-    throw new Error(`The inspector did not adapt after resize: ${JSON.stringify(resized)}`);
+  if (resized.bottom > resized.statusTop + 0.5) {
+    throw new Error(`The inspector overlaps the bottom bar after resize: ${JSON.stringify(resized)}`);
   }
 
   if (errors.length) throw new Error(errors.join("\n"));

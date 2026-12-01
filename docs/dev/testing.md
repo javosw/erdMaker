@@ -109,6 +109,7 @@ npm run smoke:notation
 - the add button confirming for one 240 ms pulse,
 - a new attribute opening in its own inspector,
 - the new element's name field being focused and fully selected,
+- no **Duplicate** button in the inspector,
 - the Theme dialog and diagram theme selection.
 
 `npm run smoke:theme` covers:
@@ -146,9 +147,9 @@ npm run smoke:notation
 `npm run smoke:inspector-bottom` covers:
 
 - a relationship inspector opened near the bottom edge,
-- the popup clamping its height to the available viewport,
+- the popup clamping its bottom edge above the status bar,
 - scrolling to the bottom controls,
-- re-clamping after a viewport resize.
+- re-clamping above the status bar after a viewport resize.
 
 `npm run smoke:theme-reset` covers:
 
@@ -213,6 +214,7 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:notation` covers:
 
 - the legacy **New Entity / New Relationship / New Label** canvas menu labels,
+- the canvas context menu staying above the status bar,
 - a minimum-zero connection drawing a circle only,
 - a zero-to-one connection drawing a circle and one bar,
 - a zero-to-many connection drawing a circle and a crow's foot,

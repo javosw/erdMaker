@@ -29,6 +29,7 @@ import {
   type EerFlowNode,
   type FlowNodeCache,
 } from "../lib/flowMapping";
+import { statusBarTop } from "../lib/layout";
 import { getCoherentDragIds } from "../domain/neighbors";
 import { canConnectNodes } from "../domain/connections";
 import { EntityNodeView } from "./nodes/EntityNodeView";
@@ -331,6 +332,8 @@ export function Canvas() {
     };
   }, [canvasMenu]);
 
+  const canvasMenuBottom = statusBarTop();
+
   return (
     <div className="canvas-shell">
       <ReactFlow
@@ -408,7 +411,7 @@ export function Canvas() {
           aria-label="Add diagram element"
           style={{
             left: Math.max(8, Math.min(canvasMenu.x, window.innerWidth - 208)),
-            top: Math.max(8, Math.min(canvasMenu.y, window.innerHeight - 178)),
+            top: Math.max(8, Math.min(canvasMenu.y, canvasMenuBottom - 178)),
           }}
         >
           <span className="canvas-context-title">Add to diagram</span>

@@ -127,8 +127,10 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-11 | Label text overflow | Done | Scrollbars when content overflows; optional Wrap text controls horizontal scrolling. |
 | I-12 | Inspector near viewport edges | Done | Popup height clamps to the available viewport and re-clamps on resize; bottom controls remain reachable. |
 | I-13 | Open the new element inspector | Done | Context-menu creations open immediately; inspector add buttons open the new element after the 240 ms add feedback, matching the legacy editor. |
-| I-14 | Preselect the element name | Done | The inspector focuses the Name field and selects its text; labels select their text. |
+| I-14 | Preselect the element name | Done | The inspector focuses the Name field and selects its text, including composite-child attributes; labels select their text. |
 | I-15 | Remove the Source top-bar button | Done | Source remains available from **Export → Diagram source (YAML)**. |
+| I-16 | Remove Duplicate from inspector popups | Done | The button and its `duplicateNode` store action were removed; the legacy editor has no duplicate command. |
+| I-17 | Keep diagram popups above the bottom bar | Done | The inspector and canvas context menu clamp to the top of the status bar, including after resize and dragging. |
 
 ## 6. Persistence, files and code
 
@@ -242,7 +244,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 24. Classic Dark is available and uses the same semantic shape colours.
 25. New attributes and extensions share the same clockwise radial placement.
 26. The label resize corner is painted inside the border and its fill/size are theme tokens.
-27. A relationship inspector near the bottom edge clamps to the viewport, scrolls to its last control and adapts to window resize.
+27. A relationship inspector near the bottom edge clamps above the status bar, scrolls to its last control and adapts to window resize.
 28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.
 29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
 30. Monochrome and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
@@ -259,5 +261,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 41. The inspector and canvas menu use the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Add Connection**, **Select an Entity**, **New Entity**, **New Relationship** and **New Label** microcopy.
 42. New entities, relationships, attributes and labels start with the legacy `<New>` placeholder.
 43. The add-button confirmation lasts 240 ms, the same as the new-node pulse; when it ends, the new element's inspector opens.
-44. Opening an inspector focuses the name field and selects its text; a new label selects its text.
+44. Opening an inspector focuses the name field and selects its text, including a new child of a composite attribute; a new label selects its text.
 45. The top bar has no **Source** button; the source dialog is available from **Export → Diagram source (YAML)**.
+46. Inspector popups have no **Duplicate** button, and the underlying duplicate action is removed.
+47. The inspector and canvas context menu never extend below the top edge of the status bar.

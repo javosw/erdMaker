@@ -100,7 +100,6 @@ interface DiagramStore {
   updateNode: (id: string, patch: NodePatch) => void;
   updateNodeTransient: (id: string, patch: NodePatch) => void;
   deleteNodes: (ids: string[]) => void;
-  duplicateNode: (id: string) => void;
 
   addConnection: (relationshipId: string, entityId: string) => void;
   addExtensionChild: (extensionId: string, entityId: string) => void;
@@ -456,21 +455,6 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         selectedIds: state.selectedIds.filter((id) => !ids.includes(id)),
       }));
     },
-    duplicateNode: (id) => {
-      const node = getNode(get().document, id);
-      if (!node) return;
-      commitAndSelect((draft) => {
-        const newId = nextNodeId(node.kind, draft.nodes);
-        const copy = structuredClone(node) as DiagramNode;
-        copy.id = newId;
-        copy.x += 40;
-        copy.y += 40;
-        if (copy.kind === "extension") copy.childIds = [];
-        draft.nodes.push(copy);
-        return newId;
-      });
-    },
-
     addConnection: (relationshipId, entityId) => {
       commit((draft) => {
         addConnectionToDocument(draft, relationshipId, entityId);

@@ -44,6 +44,18 @@ try {
   }
   await page.keyboard.press("Escape");
 
+  // A context menu opened near the bottom must stay above the status bar.
+  await page.mouse.click(1200, 850, { button: "right" });
+  await menu.waitFor({ state: "visible" });
+  const menuBox = await menu.boundingBox();
+  const statusTop = await page.locator(".status-bar").evaluate((element) =>
+    element.getBoundingClientRect().top,
+  );
+  if (!menuBox || menuBox.y + menuBox.height > statusTop + 0.5) {
+    throw new Error(`Canvas menu overlaps the bottom bar: ${JSON.stringify({ menuBox, statusTop })}`);
+  }
+  await page.keyboard.press("Escape");
+
   await addNodeFromCanvas(page, "Entity", 420, 420);
   await addNodeFromCanvas(page, "Relationship", 700, 420);
   await addNodeFromCanvas(page, "Entity", 980, 420);
@@ -133,6 +145,9 @@ try {
   if (!uniqueLabel?.includes("Partially Unique")) {
     throw new Error("Partial-key inspector label was not updated.");
   }
+  const parentNameField = page.locator(".inspector-popup [data-autoselect]").first();
+  await parentNameField.fill("address");
+  await parentNameField.press("Enter");
 
   // Composite attributes own their children; unchecking Composite deletes them.
   await page

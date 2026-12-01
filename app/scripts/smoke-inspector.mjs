@@ -24,6 +24,9 @@ try {
   await addNodeFromCanvas(page, "Entity", 600, 400, { keepInspector: true });
   await page.locator(".inspector-popup .inspector-kicker", { hasText: "Entity" }).waitFor();
   const initialName = await assertNameSelected(page, "<New>");
+  if ((await page.locator(".inspector-popup button", { hasText: "Duplicate" }).count()) !== 0) {
+    throw new Error("The inspector still has a Duplicate button.");
+  }
   await page.locator(".inspector-popup button[title='Close']").click();
   await page.locator(".eer-entity").dblclick();
   await page.waitForSelector(".inspector-popup");
