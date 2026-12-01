@@ -52,49 +52,49 @@ export const FALLBACK_APP_THEME: AppTheme = {
 };
 
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
-  id: "office",
-  name: "Office",
-  revision: 1,
+  id: "classic",
+  name: "Classic",
+  revision: 3,
   canvas: "#ffffff",
-  grid: "#d7dde5",
+  grid: "#e5e9f0",
   canvasTexture: "none",
   nodeTexture: "none",
   textureStrength: 0.14,
-  entityFill: "#dbeafe",
-  entityFillAlt: "#dbeafe",
-  entityStroke: "#1e3a8a",
-  entityText: "#172554",
-  relationshipFill: "#fef3c7",
-  relationshipFillAlt: "#fef3c7",
-  relationshipStroke: "#78350f",
-  attributeFill: "#ede9fe",
-  attributeFillAlt: "#ede9fe",
-  attributeStroke: "#4c1d95",
-  extensionFill: "#dcfce7",
-  extensionFillAlt: "#dcfce7",
-  extensionStroke: "#14532d",
-  edge: "#1f2937",
-  edgeSelected: "#c1121f",
+  entityFill: "#ffdd91",
+  entityFillAlt: "#ffdd91",
+  entityStroke: "#1f2430",
+  entityText: "#1f2430",
+  relationshipFill: "#94dfea",
+  relationshipFillAlt: "#94dfea",
+  relationshipStroke: "#1f2430",
+  attributeFill: "#ff9b8e",
+  attributeFillAlt: "#ff9b8e",
+  attributeStroke: "#1f2430",
+  extensionFill: "#ffffff",
+  extensionFillAlt: "#ffffff",
+  extensionStroke: "#1f2430",
+  edge: "#252b36",
+  edgeSelected: "#2563eb",
   labelFill: "#ffffff",
-  labelStroke: "#1f2937",
-  labelText: "#111827",
-  labelResizeFill: "#c1121f",
+  labelStroke: "#1f2430",
+  labelText: "#1f2430",
+  labelResizeFill: "#d62839",
   labelResizeSize: 16,
-  selection: "#c1121f",
-  connectionHalo: "#0f62fe",
-  accentLine: "#0f62fe",
+  selection: "#d62839",
+  connectionHalo: "#2563eb",
+  accentLine: "#93c5fd",
   nodeRadius: 0,
-  nodeBorderWidth: 2,
+  nodeBorderWidth: 1.5,
   connectionHaloWidth: 4,
   nodePadding: 4,
   labelRadius: 0,
   labelPadding: 6,
-  edgeWidth: 2.5,
-  edgeSelectedWidth: 3,
+  edgeWidth: 2,
+  edgeSelectedWidth: 2.5,
   cardinalityScale: 1,
   fontSize: 12,
   fontFamily: '"Inter", "Segoe UI", sans-serif',
-  fontWeight: 700,
+  fontWeight: 600,
 };
 
 function loadAppThemes(): AppTheme[] {
@@ -131,20 +131,24 @@ export const DIAGRAM_THEMES: DiagramTheme[] = loadDiagramThemes().sort((a, b) =>
 );
 
 export const DEFAULT_APP_THEME_ID = "office";
-export const DEFAULT_DIAGRAM_THEME_ID = "office";
+export const DEFAULT_DIAGRAM_THEME_ID = "classic";
 
 const APP_THEME_ALIASES: Record<string, string> = {
   "high-contrast-reserved": "office",
   "high-contrast-reserved-dark": "office-dark",
   "high-contrast-colorful": "joy",
   "high-contrast-colorful-dark": "joy-dark",
+  "black-white": "monochrome",
+  "black-white-dark": "monochrome-dark",
 };
 
 const DIAGRAM_THEME_ALIASES: Record<string, string> = {
-  classic: "classic-compact",
-  "classic-dark": "classic-compact-dark",
+  "classic-compact": "classic",
+  "classic-compact-dark": "classic-dark",
   "high-contrast-reserved": "office",
   "high-contrast-reserved-dark": "office-dark",
+  "black-white": "monochrome",
+  "black-white-dark": "monochrome-dark",
 };
 
 export function resolveAppThemeId(id: string | undefined): string {
@@ -152,6 +156,10 @@ export function resolveAppThemeId(id: string | undefined): string {
   return APP_THEMES.some((theme) => theme.id === resolved)
     ? resolved
     : DEFAULT_APP_THEME_ID;
+}
+
+export function resolveDiagramThemeAlias(id: string): string {
+  return DIAGRAM_THEME_ALIASES[id] ?? id;
 }
 
 export function getAppTheme(id: string): AppTheme {
@@ -164,7 +172,7 @@ export function getAppTheme(id: string): AppTheme {
 }
 
 export function getDiagramTheme(id: string): DiagramTheme {
-  const resolvedId = DIAGRAM_THEME_ALIASES[id] ?? id;
+  const resolvedId = resolveDiagramThemeAlias(id);
   return (
     DIAGRAM_THEMES.find((theme) => theme.id === resolvedId) ??
     DIAGRAM_THEMES.find((theme) => theme.id === DEFAULT_DIAGRAM_THEME_ID) ??

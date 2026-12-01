@@ -18,8 +18,8 @@ app/src/themes/
 ├── app/
 │   ├── aero-compact.json
 │   ├── aero-compact-dark.json
-│   ├── black-white.json
-│   ├── black-white-dark.json
+│   ├── monochrome.json
+│   ├── monochrome-dark.json
 │   ├── grayscale.json
 │   ├── grayscale-dark.json
 │   ├── joy.json
@@ -27,10 +27,10 @@ app/src/themes/
 │   ├── office.json
 │   └── office-dark.json
 ├── diagram/
-│   ├── classic-compact.json
-│   ├── classic-compact-dark.json
-│   ├── black-white.json
-│   ├── black-white-dark.json
+│   ├── classic.json
+│   ├── classic-dark.json
+│   ├── monochrome.json
+│   ├── monochrome-dark.json
 │   ├── grayscale.json
 │   ├── grayscale-dark.json
 │   ├── office.json
@@ -47,8 +47,8 @@ app/src/themes/
 {
   "version": 1,
   "scope": "diagram",
-  "id": "classic-compact",
-  "name": "Classic Compact",
+  "id": "classic",
+  "name": "Classic",
   "tokens": {
     "revision": 3,
     "canvas": "#ffffff",
@@ -143,7 +143,7 @@ below the node renderer. Node textures use SVG `<pattern>` paint servers, which
 also survive the PNG export. Labels and the theme preview use the same texture
 as an inline SVG data URL.
 
-The pure **Black & White** pair deliberately uses `none` and a strength of `0`,
+The pure **Monochrome** pair deliberately uses `none` and a strength of `0`,
 so it contains only `#000000` and `#ffffff`. **Grayscale** uses `grain`. The
 `paper` texture kind remains available for user-authored themes even though the
 bundled Paper and Colored Paper families were removed. The paper tile is made
@@ -167,18 +167,18 @@ on top. This keeps textured exports identical to the on-screen canvas.
 ## 7. Bundled themes
 
 The app ships ten app themes and eight diagram themes: the Aero pair, the Joy
-app pair, the Office pair in both scopes, the Black & White and Grayscale pairs
+app pair, the Office pair in both scopes, the Monochrome and Grayscale pairs
 in both scopes, and the Classic diagram pair.
 
-**Office** is the default app and diagram theme. It uses a formal blue/slate
-palette, solid panels, 1.5 px borders, no blur and 48 px compact chrome. The
-**Aero Compact** light/dark pair remains available for the glossy glass look.
+**Office** is the default app theme. It uses a formal blue/slate palette, solid
+panels, 1.5 px borders, no blur and 48 px compact chrome. The **Aero Compact**
+light/dark pair remains available for the glossy glass look.
 
-**Classic Compact** remains available for the flat legacy palette (`#ffdd91`
-entities, `#94dfea` relationships and `#ff9b8e` attributes) with sharp corners,
-thin dark strokes and short internal padding. **Classic Compact Dark** keeps the
-same flat semantics on a `#111318` canvas with bright legacy strokes. Users can
-still import or build additional diagram themes in the Custom tab.
+**Classic** is the default diagram theme. It restores the flat legacy palette
+(`#ffdd91` entities, `#94dfea` relationships and `#ff9b8e` attributes) with
+sharp corners, thin dark strokes and short internal padding. **Classic Dark**
+keeps the same flat semantics on a `#111318` canvas with bright legacy strokes.
+Users can still import or build additional diagram themes in the Custom tab.
 
 ### Joy and Office pairs
 
@@ -210,20 +210,21 @@ stable when switching appearances.
 
 | Family | Light / dark ids | Palette | Texture |
 |---|---|---|---|
-| **Black & White** | `black-white`, `black-white-dark` | Only `#000000` and `#ffffff`; no gray tokens | None |
-| **Grayscale** | `grayscale`, `grayscale-dark` | Neutral grays with a subtle tonal hierarchy | `grain` |
+| **Monochrome** | `monochrome`, `monochrome-dark` | Only `#000000` and `#ffffff`; no gray tokens | None |
+| **Grayscale** | `grayscale`, `grayscale-dark` | Neutral grays with stronger tonal separation | `grain` |
 
 Both scopes ship both families. In the diagram scope the grain is visible on
 the canvas, the EER shapes and the labels; the app themes use the same neutral
 palette without adding texture to the chrome. Selected nodes use a slightly
-thicker border, which keeps the pure black-and-white pair distinguishable
+thicker border, which keeps the pure monochrome pair distinguishable
 without introducing a gray or a colour.
 
-Existing theme stores from before the rename are migrated to **Office** (or
-**Office Dark** when the previous dark pair was active); their user-imported
-diagram themes are preserved and receive the `labelStroke` fallback when
-needed. Existing embedded diagram snapshots keep their original theme until the
-user explicitly applies a library theme.
+Existing app theme stores from before the rename are migrated to **Office** (or
+**Office Dark** when the previous dark pair was active); **Classic** is the
+default for new diagrams. User-imported diagram themes are preserved and
+receive the `labelStroke` fallback when needed. Existing embedded diagram
+snapshots keep their original theme until the user explicitly applies a library
+theme.
 
 ## 7.1 Theme revisions and updates
 
@@ -233,7 +234,7 @@ Each theme has a `revision` number. The diagram YAML stores the full snapshot, i
 - If the library has a newer revision of the same theme id, the editor shows a non-blocking banner:
   **“Theme update available”** with **Apply update** and **Keep current**.
 - Applying is explicit and undoable. The diagram then stores the new revision and tokens.
-- If the library theme is removed, the diagram still renders from its embedded snapshot. The banner offers **Use default theme** (Office) and **Save to my themes**.
+- If the library theme is removed, the diagram still renders from its embedded snapshot. The banner offers **Use default theme** (Classic) and **Save to my themes**.
 - If the embedded tokens differ from the library at the same revision, the banner calls it a customized theme and offers **Save as theme** or **Reset to library**.
 
 The toolbar exposes one **Theme** button. The dialog has three tabs:
@@ -244,7 +245,7 @@ The toolbar exposes one **Theme** button. The dialog has three tabs:
 
 The **App** and **Diagram** tabs use a searchable gallery of large cards. Every
 card shows a miniature app-chrome or EER preview, the theme mode/badge, and a
-description that answers *when is this theme useful?*. Clicking a card applies
+short use-case description. Clicking a card applies
 it immediately. The **Custom** tab keeps a two-pane workbench: a searchable
 theme library on the left and a live preview plus actions/editor on the right.
 The diagram editor groups tokens into Canvas, Entity, Relationship, Attribute,

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "diagram",
-  "id": "classic-compact",
-  "name": "Classic Compact",
+  "id": "classic",
+  "name": "Classic",
   "tokens": {
     "revision": 3,
     "canvas": "#ffffff",

@@ -115,6 +115,12 @@ try {
   if ((await page.locator(".eer-extension.is-just-added").count()) !== 1) {
     throw new Error("The new extension did not receive the pulse class.");
   }
+  const pulseDuration = await page
+    .locator(".eer-extension.is-just-added")
+    .evaluate((element) => getComputedStyle(element).animationDuration);
+  if (pulseDuration !== "0.24s") {
+    throw new Error(`Unexpected add-pulse duration: ${pulseDuration}`);
+  }
   await page.locator(".inspector-popup button[title='Close']").click();
 
   // Extension -> entity adds a child, not a new parent.

@@ -1,4 +1,5 @@
 import type { DiagramTheme } from "../domain/types";
+import { resolveDiagramThemeAlias } from "./registry";
 
 export type ThemeUpdateKind =
   | "current"
@@ -28,7 +29,10 @@ export function getThemeUpdateStatus(
   documentTheme: DiagramTheme,
   libraryThemes: DiagramTheme[],
 ): ThemeUpdateStatus {
-  const libraryTheme = libraryThemes.find((theme) => theme.id === documentTheme.id);
+  const resolvedId = resolveDiagramThemeAlias(documentTheme.id);
+  const libraryTheme =
+    libraryThemes.find((theme) => theme.id === documentTheme.id) ??
+    libraryThemes.find((theme) => theme.id === resolvedId);
   if (!libraryTheme) {
     return { kind: "embedded", documentTheme };
   }

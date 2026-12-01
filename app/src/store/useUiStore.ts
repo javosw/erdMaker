@@ -45,7 +45,7 @@ export const useUiStore = create<UiStore>((set) => ({
     addedTimer = window.setTimeout(() => {
       set((state) => (state.recentNodeId === nodeId ? { recentNodeId: null } : state));
       addedTimer = null;
-    }, 900);
+    }, 320);
   },
   openInspector: (inspectorNodeId) => set({ inspectorNodeId }),
   closeInspector: () => set({ inspectorNodeId: null }),

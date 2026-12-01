@@ -69,12 +69,12 @@ try {
 
   const initial = await backgrounds();
   if (!initial.prefersDark) throw new Error("The dark colour-scheme emulation is not active.");
-  if (initial.canvas !== "#ffffff") throw new Error(`Unexpected Office canvas: ${initial.canvas}`);
+  if (initial.canvas !== "#ffffff") throw new Error(`Unexpected Classic canvas: ${initial.canvas}`);
   if (initial.svg !== rgb("#ffffff")) {
-    throw new Error(`The React Flow background SVG is not painting Office: ${initial.svg}`);
+    throw new Error(`The React Flow background SVG is not painting Classic: ${initial.svg}`);
   }
   if (initial.flow !== rgb("#ffffff")) {
-    throw new Error(`The React Flow canvas is not painting Office: ${initial.flow}`);
+    throw new Error(`The React Flow canvas is not painting Classic: ${initial.flow}`);
   }
 
   await page.locator("button[title^='Theme']").click();
@@ -98,7 +98,7 @@ try {
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  await clickTheme("Classic Compact");
+  await clickTheme("Classic");
   const restored = await backgrounds();
   if (restored.svg !== rgb("#ffffff") || restored.flow !== rgb("#ffffff")) {
     throw new Error(`Classic did not restore a white canvas: ${JSON.stringify(restored)}`);
@@ -106,7 +106,7 @@ try {
 
   await clickTheme("Grayscale");
   const grayscale = await backgrounds();
-  if (grayscale.svg !== rgb("#f5f5f5")) {
+  if (grayscale.svg !== rgb("#f0f0f0")) {
     throw new Error(`The grayscale light canvas did not apply: ${grayscale.svg}`);
   }
 

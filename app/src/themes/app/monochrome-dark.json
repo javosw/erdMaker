@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "app",
-  "id": "black-white-dark",
-  "name": "Black & White Dark",
+  "id": "monochrome-dark",
+  "name": "Monochrome Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

@@ -55,6 +55,12 @@ try {
   ) {
     throw new Error("The app theme cards are missing their use-case descriptions.");
   }
+  const appDescriptions = await page
+    .locator(".theme-pick-card .theme-card-description")
+    .allTextContents();
+  if (appDescriptions.some((text) => /useful for/i.test(text))) {
+    throw new Error("The app theme descriptions still use 'Useful for'.");
+  }
   await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
     throw new Error("The app theme did not change.");
@@ -72,13 +78,19 @@ try {
   ) {
     throw new Error("The diagram theme cards are missing their use-case descriptions.");
   }
+  const diagramDescriptions = await page
+    .locator(".theme-pick-card .theme-card-description")
+    .allTextContents();
+  if (diagramDescriptions.some((text) => /useful for/i.test(text))) {
+    throw new Error("The diagram theme descriptions still use 'Useful for'.");
+  }
   const search = page.locator(".theme-search input");
   await search.fill("Classic");
   if ((await page.locator(".theme-card").count()) !== 2) {
     throw new Error("Theme search did not filter the diagram library.");
   }
   await search.fill("");
-  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
+  await page.getByRole("button", { name: /Classic\b/ }).first().click();
   if ((await cssVar("--erd-canvas")) !== "#ffffff") {
     throw new Error("The diagram theme did not change.");
   }
@@ -94,7 +106,7 @@ try {
     }
   }
   const currentTheme = await page.locator(".theme-detail-title").textContent();
-  if (currentTheme !== "Classic Compact") {
+  if (currentTheme !== "Classic") {
     throw new Error(`Unexpected current theme: ${currentTheme}`);
   }
 
@@ -142,7 +154,7 @@ try {
   // Switching from a dark/custom canvas back to the bundled theme must repaint
   // the real canvas, not leave the old background behind.
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
+  await page.getByRole("button", { name: /Classic\b/ }).first().click();
   await page.waitForTimeout(150);
   const restoredBackground = await page
     .locator(".react-flow")

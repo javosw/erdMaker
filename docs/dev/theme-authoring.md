@@ -63,7 +63,7 @@ those computed colours.
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Office**, **Classic Compact**, and the **Black & White** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes. **Office Light** is the default for new documents.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic**, **Office**, and the **Monochrome** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes. **Classic Light** is the default for new documents; the app default is **Office Light**.
 
 ```json
 {
@@ -124,7 +124,7 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
 
 The texture colour is derived from the theme's `edge` token on the canvas and
 from each shape's stroke token on nodes, so textures never add an independent
-palette. Use `none` for pure high-contrast themes. The **Black & White** pair
+palette. Use `none` for pure high-contrast themes. The **Monochrome** pair
 must contain only `#000000` and `#ffffff`; the unit tests enforce that.
 
 ## Revisions
@@ -178,9 +178,9 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact pair, the Joy app pair, the Office app/diagram pair, the Black & White and Grayscale pairs, and the Classic Compact pair exist;
-- Office light is the default app and diagram theme;
-- the Black & White pair contains only `#000000` and `#ffffff`;
+- the Aero Compact pair, the Joy app pair, the Office app/diagram pair, the Monochrome and Grayscale pairs, and the Classic pair exist;
+- Office light is the default app theme and Classic light is the default diagram theme;
+- the Monochrome pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;
 - every app theme keeps the minimap viewport border at 3:1 contrast;
 - every bundled theme respects compact metrics;

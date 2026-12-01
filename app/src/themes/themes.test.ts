@@ -24,8 +24,8 @@ const APP_ACCENT_IDS = ["joy", "joy-dark", "office", "office-dark"];
 const DIAGRAM_OFFICE_IDS = ["office", "office-dark"];
 
 const NEW_THEME_IDS = [
-  "black-white",
-  "black-white-dark",
+  "monochrome",
+  "monochrome-dark",
   "grayscale",
   "grayscale-dark",
 ];
@@ -50,45 +50,51 @@ function contrastRatio(foreground: string, background: string): number {
 }
 
 describe("theme registry", () => {
-  it("ships the trimmed Classic, Joy, Office, monochrome and grayscale themes", () => {
+  it("ships the current app and diagram theme library", () => {
     expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
       "aero-compact",
       "aero-compact-dark",
-      "black-white",
-      "black-white-dark",
       "grayscale",
       "grayscale-dark",
       "joy",
       "joy-dark",
+      "monochrome",
+      "monochrome-dark",
       "office",
       "office-dark",
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
-      "black-white",
-      "black-white-dark",
-      "classic-compact",
-      "classic-compact-dark",
+      "classic",
+      "classic-dark",
       "grayscale",
       "grayscale-dark",
+      "monochrome",
+      "monochrome-dark",
       "office",
       "office-dark",
     ]);
   });
 
-  it("uses Office light as the default app and diagram theme", () => {
+  it("uses Office light for app and Classic light for diagrams", () => {
     expect(DEFAULT_APP_THEME_ID).toBe("office");
     expect(getAppTheme(DEFAULT_APP_THEME_ID).name).toBe("Office");
-    expect(DEFAULT_DIAGRAM_THEME_ID).toBe("office");
-    expect(getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID).name).toBe("Office");
+    expect(DEFAULT_DIAGRAM_THEME_ID).toBe("classic");
+    expect(getDiagramTheme(DEFAULT_DIAGRAM_THEME_ID).name).toBe("Classic");
   });
 
-  it("maps the old app theme ids to Office and Joy", () => {
+  it("maps the previous theme ids to their current names", () => {
     expect(resolveAppThemeId("high-contrast-reserved")).toBe("office");
     expect(resolveAppThemeId("high-contrast-reserved-dark")).toBe("office-dark");
     expect(resolveAppThemeId("high-contrast-colorful")).toBe("joy");
     expect(resolveAppThemeId("high-contrast-colorful-dark")).toBe("joy-dark");
+    expect(resolveAppThemeId("black-white")).toBe("monochrome");
+    expect(resolveAppThemeId("black-white-dark")).toBe("monochrome-dark");
     expect(resolveAppThemeId("paper")).toBe("office");
     expect(getDiagramTheme("high-contrast-reserved").id).toBe("office");
+    expect(getDiagramTheme("high-contrast-reserved-dark").id).toBe("office-dark");
+    expect(getDiagramTheme("black-white").id).toBe("monochrome");
+    expect(getDiagramTheme("classic-compact").id).toBe("classic");
+    expect(getDiagramTheme("classic-compact-dark").id).toBe("classic-dark");
   });
 
   it("loads the bundled app themes", () => {
@@ -100,11 +106,11 @@ describe("theme registry", () => {
 
   it("loads the bundled diagram themes", () => {
     expect(DIAGRAM_THEMES.length).toBe(8);
-    expect(getDiagramTheme("classic-compact").canvas).toBe("#ffffff");
-    expect(getDiagramTheme("classic-compact").entityFill).toBe("#ffdd91");
-    expect(getDiagramTheme("classic-compact-dark").canvas).toBe("#111318");
-    expect(getDiagramTheme("classic-compact-dark").labelStroke).toBe("#d8e2ea");
-    expect(getDiagramTheme("classic-compact-dark").labelResizeFill).toBe("#ff6b81");
+    expect(getDiagramTheme("classic").canvas).toBe("#ffffff");
+    expect(getDiagramTheme("classic").entityFill).toBe("#ffdd91");
+    expect(getDiagramTheme("classic-dark").canvas).toBe("#111318");
+    expect(getDiagramTheme("classic-dark").labelStroke).toBe("#d8e2ea");
+    expect(getDiagramTheme("classic-dark").labelResizeFill).toBe("#ff6b81");
   });
 
   it("loads the Joy and Office app pairs with solid, compact chrome", () => {
@@ -167,7 +173,7 @@ describe("theme registry", () => {
     }
   });
 
-  it("ships a pure black-and-white pair for both scopes", () => {
+  it("ships a pure monochrome pair for both scopes", () => {
     const appColorKeys: Array<keyof ReturnType<typeof getAppTheme>> = [
       "uiBackground",
       "uiBackgroundTop",
@@ -185,7 +191,7 @@ describe("theme registry", () => {
       "uiMinimapMask",
       "uiMinimapViewport",
     ];
-    for (const id of ["black-white", "black-white-dark"]) {
+    for (const id of ["monochrome", "monochrome-dark"]) {
       const diagram = getDiagramTheme(id);
       for (const field of DIAGRAM_COLOR_FIELDS) {
         expect(["#000000", "#ffffff"]).toContain(
@@ -256,9 +262,9 @@ describe("theme registry", () => {
       labelResizeFill,
       labelResizeSize,
       ...older
-    } = getDiagramTheme("classic-compact");
+    } = getDiagramTheme("classic");
     const normalized = normalizeDiagramTheme(older);
-    expect(normalized.connectionHalo).toBe("#0f62fe");
+    expect(normalized.connectionHalo).toBe("#2563eb");
     expect(normalized.connectionHaloWidth).toBe(4);
     expect(normalized.labelStroke).toBe(older.edge);
     expect(normalized.labelResizeFill).toBe(older.selection);
@@ -291,7 +297,7 @@ describe("theme registry", () => {
 
 describe("theme file codec", () => {
   it("round-trips a diagram theme with its compact metrics", () => {
-    const theme = getDiagramTheme("classic-compact");
+    const theme = getDiagramTheme("classic");
     const file = diagramThemeToFile(theme);
     const parsed = parseThemeFile(JSON.stringify(file));
     expect(parsed.scope).toBe("diagram");
@@ -332,7 +338,7 @@ describe("theme file codec", () => {
   });
 
   it("adds label border and resize tokens to theme files that predate them", () => {
-    const theme = getDiagramTheme("classic-compact");
+    const theme = getDiagramTheme("classic");
     const file = diagramThemeToFile(theme);
     delete file.tokens.labelStroke;
     delete file.tokens.labelResizeFill;
@@ -364,12 +370,12 @@ describe("theme file codec", () => {
 
 describe("diagram theme updates", () => {
   it("reports the current theme when revision and tokens match", () => {
-    const theme = getDiagramTheme("classic-compact");
+    const theme = getDiagramTheme("classic");
     expect(getThemeUpdateStatus(theme, [theme]).kind).toBe("current");
   });
 
   it("reports an update when the library revision is newer", () => {
-    const current = getDiagramTheme("classic-compact");
+    const current = getDiagramTheme("classic");
     const updated = { ...current, revision: current.revision + 1 };
     const status = getThemeUpdateStatus(current, [updated]);
     expect(status.kind).toBe("update-available");
@@ -377,12 +383,19 @@ describe("diagram theme updates", () => {
   });
 
   it("reports an embedded theme when the id is not in the library", () => {
-    const theme = { ...getDiagramTheme("classic-compact"), id: "private-theme" };
+    const theme = { ...getDiagramTheme("classic"), id: "private-theme" };
     expect(getThemeUpdateStatus(theme, DIAGRAM_THEMES).kind).toBe("embedded");
   });
 
+  it("recognizes the previous Classic and Monochrome ids", () => {
+    const classic = { ...getDiagramTheme("classic"), id: "classic-compact" };
+    const monochrome = { ...getDiagramTheme("monochrome"), id: "black-white" };
+    expect(getThemeUpdateStatus(classic, DIAGRAM_THEMES).kind).toBe("current");
+    expect(getThemeUpdateStatus(monochrome, DIAGRAM_THEMES).kind).toBe("current");
+  });
+
   it("reports a modified snapshot when tokens differ at the same revision", () => {
-    const theme = getDiagramTheme("classic-compact");
+    const theme = getDiagramTheme("classic");
     const modified = { ...theme, entityFill: "#000000" };
     expect(getThemeUpdateStatus(modified, [theme]).kind).toBe("modified");
   });
@@ -416,7 +429,7 @@ describe("diagram theme updates", () => {
   });
 
   it("becomes current after an explicit manual apply", () => {
-    const current = getDiagramTheme("classic-compact");
+    const current = getDiagramTheme("classic");
     const updated = { ...current, revision: current.revision + 1 };
     expect(getThemeUpdateStatus(current, [updated]).kind).toBe("update-available");
     expect(getThemeUpdateStatus(updated, [updated]).kind).toBe("current");

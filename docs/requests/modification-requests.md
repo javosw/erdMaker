@@ -43,18 +43,22 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
-| T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero Compact/Aero Compact Dark (app) plus Classic Compact (diagram). Later requests added the pairs below. |
+| T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero Compact/Aero Compact Dark (app) plus Classic (diagram). Later requests added the pairs below. |
 | T-21 | High contrast theme pairs | Superseded | Colorful remains an app-only pair; Reserved remains available for app and diagram. The Colorful diagram pair was removed by T-27. |
-| T-22 | Classic Compact Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
-| T-23 | Default app theme | Superseded | High Contrast Reserved was the previous fresh-install default. T-29 renames it to Office and makes Office Light the default for app and diagram themes. |
+| T-22 | Classic Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
+| T-23 | Default app theme | Superseded | High Contrast Reserved was the previous fresh-install default. T-29 renames it to Office; Office Light remains the default app theme, while T-32 makes Classic Light the default diagram theme. |
 | T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
-| T-25 | Black & White, Grayscale, Paper and Colored Paper pairs | Superseded | Black & White and Grayscale remain in both scopes. The app and diagram Paper/Colored Paper pairs were removed by T-27. |
+| T-25 | Monochrome, Grayscale, Paper and Colored Paper pairs | Superseded | Monochrome and Grayscale remain in both scopes. The app and diagram Paper/Colored Paper pairs were removed by T-27. |
 | T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. The `paper` kind remains available for user themes. |
 | T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. The library now has ten app themes and eight diagram themes. |
 | T-28 | Themeable minimap | Done | The frame inherits the app border, radius and shadow. New app tokens `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` control the surface, mask and viewport border with a 3:1 contrast requirement. |
-| T-29 | Office and Joy theme names + Office default | Done | High Contrast Reserved is now **Office**, High Contrast Colorful is now **Joy**, and Office Light is the default app and diagram theme. Old app-theme ids are aliased and migrated. |
-| T-30 | Card-based app and diagram theme gallery | Done | App and Diagram tabs use large cards with real previews and a "when is this theme useful?" description. The Custom tab keeps the two-pane editor. |
+| T-29 | Office and Joy theme names + Office default | Done | High Contrast Reserved is now **Office**, High Contrast Colorful is now **Joy**, and Office Light is the default app theme. Old app-theme ids are aliased and migrated. |
+| T-30 | Card-based app and diagram theme gallery | Done | App and Diagram tabs use large cards with real previews and a use-case description. The Custom tab keeps the two-pane editor. |
 | T-31 | Grayscale without gradients | Done | Both bundled Grayscale diagram themes use equal fill and alternative-fill tokens for every shape, so nodes render as solid surfaces. |
+| T-32 | Monochrome and Classic names + Classic diagram default | Done | Black & White becomes **Monochrome** and Classic Compact becomes **Classic** in app/diagram scopes where they exist. Classic Light is the default diagram theme; Office Light remains the app default. Previous ids are aliased and app selections migrate. |
+| T-33 | Stronger grayscale contrast | Done | Both Grayscale app and diagram themes now use a wider neutral tonal range; diagram fills remain solid with no gradient. |
+| T-34 | Natural theme descriptions | Done | Card descriptions no longer use the formulaic “Useful for…” wording; they describe the scenario directly. |
+| T-35 | Faster add pulse | Done | The node-added animation is now 240 ms instead of 760 ms, and the transient state clears after 320 ms. |
 
 ### Theme update policy
 
@@ -221,21 +225,24 @@ This document consolidates every product, UX, technical, theme, packaging and do
 14. Ctrl/Cmd+drag moves only the coherent attribute cluster.
 15. Associative entities render a rectangle with an inset diamond and edges use the rectangle.
 16. Extension child and union/specialization markers match the reference notation.
-17. Joy is available as an app pair; Office is available as app and diagram pairs.
-18. The dark Office diagram theme uses a non-black canvas and semantic shape colours. Office Light is the default for new app and diagram documents.
+17. Joy is available as an app pair; Office is available as app and diagram pairs; Classic is the default diagram pair.
+18. The dark Office diagram theme uses a non-black canvas and semantic shape colours. Office Light is the default app theme; Classic Light is the default diagram theme.
 19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.
-20. With the OS in dark mode, Classic Compact and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.
+20. With the OS in dark mode, Classic and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.
 21. Right-clicking the canvas opens the themed add menu; the toolbar has no add buttons.
 22. A selected label shows one triangular resize grip and a visible theme border.
 23. Zoom and fit view are grouped in the canvas controls; the toolbar has no fit button.
-24. Classic Compact Dark is available and uses the same semantic shape colours.
+24. Classic Dark is available and uses the same semantic shape colours.
 25. New attributes and extensions share the same clockwise radial placement.
 26. The label resize corner is painted inside the border and its fill/size are theme tokens.
 27. A relationship inspector near the bottom edge clamps to the viewport, scrolls to its last control and adapts to window resize.
 28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.
 29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
-30. Black & White and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
+30. Monochrome and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
 31. The minimap frame inherits the app theme, and the viewport rectangle uses a theme colour that contrasts with both the minimap background and the masked area.
 32. Both Grayscale diagram themes render every shape with a solid fill and no gradient.
-33. The App and Diagram tabs present their themes as cards with a preview and a use-case description; Custom keeps the two-pane editor.
+33. The App and Diagram tabs present their themes as cards with a preview and a natural use-case description; Custom keeps the two-pane editor.
 34. The label resize wedge shrinks with the label when zooming out and always stays inside the label border.
+35. Monochrome replaces Black & White and Classic replaces Classic Compact throughout the app and documentation.
+36. Both Grayscale app and diagram themes use a wider neutral tonal range; diagram fills remain solid with no gradient.
+37. Adding an attribute or extension triggers a 240 ms pulse, and the transient state clears after 320 ms.

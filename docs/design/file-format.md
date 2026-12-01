@@ -28,10 +28,10 @@ meta:
   title: Library
   description: A small EER example
   theme:
-    id: classic-compact
+    id: classic
     revision: 3
     # The exporter writes the full diagram-theme token set, including compact
-    # geometry. On import, a partial theme is merged with the Office base.
+    # geometry. On import, a partial theme is merged with the Classic base.
 
 nodes:
   - id: entity-1

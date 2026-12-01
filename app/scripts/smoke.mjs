@@ -81,7 +81,7 @@ try {
   await page.waitForSelector(".eer-entity");
 
   await page.getByRole("button", { name: "Theme" }).click();
-  await page.getByRole("button", { name: /Classic Compact/ }).first().click();
+  await page.getByRole("button", { name: /Classic\b/ }).first().click();
   const diagramBackground = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--erd-canvas").trim(),
   );

@@ -477,7 +477,7 @@ button:disabled {
 }
 
 .eer-node.is-just-added {
-  animation: node-added-pulse 760ms ease-out;
+  animation: node-added-pulse 240ms ease-out;
 }
 
 @keyframes node-added-pulse {

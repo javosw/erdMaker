@@ -5,7 +5,7 @@ Status: fixed.
 ## Symptoms
 
 In the web build, the diagram area could start completely black even though the
-document used **Classic Compact**, whose canvas token is `#ffffff`.
+document used **Classic**, whose canvas token is `#ffffff`.
 
 - Changing the diagram theme changed the React Flow container background but
   the visible canvas stayed black.
@@ -46,7 +46,7 @@ The diagram theme was working: `.react-flow` had the correct
 
 ## Evidence
 
-Reproduced with Chromium `colorScheme: "dark"` and Classic Compact:
+Reproduced with Chromium `colorScheme: "dark"` and Classic:
 
 ```text
 --erd-canvas:                  #ffffff
@@ -97,7 +97,7 @@ checks:
 2. Office Dark paints `#0f172a`.
 3. Switching the app to Aero Compact Dark does not change that canvas.
 4. Switching back to Classic restores white.
-5. Grayscale paints `#f5f5f5`.
+5. Grayscale paints `#f0f0f0`.
 6. No console or page errors.
 
 ## Guardrails kept

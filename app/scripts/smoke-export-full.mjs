@@ -44,7 +44,7 @@ try {
   const buffer = await readFile(path);
   if (buffer.readUInt32BE(0) !== 0x89504e47) throw new Error("Not a PNG");
 
-  // Office selection (#c1121f) and connection halo (#0f62fe) must not be baked
+  // Classic selection (#d62839) and connection halo (#2563eb) must not be baked
   // into a whole-diagram export. The selection stays in the store.
   const scan = await page.evaluate(async (base64) => {
     const image = new Image();
@@ -64,10 +64,10 @@ try {
       const red = data[index];
       const green = data[index + 1];
       const blue = data[index + 2];
-      if (red === 193 && green === 18 && blue === 31) selection += 1;
-      if (red === 15 && green === 98 && blue === 254) halo += 1;
-      if (red === 219 && green === 234 && blue === 254) entityFill += 1;
-      if (red === 254 && green === 243 && blue === 199) relationshipFill += 1;
+      if (red === 214 && green === 40 && blue === 57) selection += 1;
+      if (red === 37 && green === 99 && blue === 235) halo += 1;
+      if (red === 255 && green === 221 && blue === 145) entityFill += 1;
+      if (red === 148 && green === 223 && blue === 234) relationshipFill += 1;
     }
     return {
       width: canvas.width,

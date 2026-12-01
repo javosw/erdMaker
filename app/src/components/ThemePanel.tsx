@@ -39,50 +39,46 @@ type Tab = "app" | "diagram" | "custom";
 
 const APP_THEME_DESCRIPTIONS: Record<string, string> = {
   office:
-    "Useful for formal documentation and long editing sessions: the neutral blue/slate chrome keeps attention on the diagram.",
+    "Formal documentation, technical reports and long editing sessions. Neutral blue/slate chrome keeps attention on the diagram.",
   "office-dark":
-    "Useful in low-light rooms or dark-screen setups while keeping formal documentation readable.",
+    "Low-light rooms and dark-screen setups with the same formal palette.",
   joy:
-    "Useful for workshops, teaching and demos where a lively, high-contrast shell helps separate controls from the diagram.",
+    "Workshops, teaching and demos that need a lively, high-contrast interface.",
   "joy-dark":
-    "Useful for evening demos and presentations that need vivid controls without losing the diagram.",
+    "Evening demos and presentations with vivid controls without losing the diagram.",
   "aero-compact":
-    "Useful when you want a light, glassy chrome with a compact footprint and soft cyan accents.",
+    "A light, glassy workspace with soft cyan accents and a compact footprint.",
   "aero-compact-dark":
-    "Useful for a glossy dark workspace where the chrome should recede behind a bright canvas.",
+    "A glossy dark workspace where the chrome recedes behind a bright canvas.",
   grayscale:
-    "Useful for print-oriented work where colour should come only from the diagram itself.",
+    "Print-oriented work where colour comes only from the diagram.",
   "grayscale-dark":
-    "Useful for dark screens and monochrome documentation with a restrained interface.",
-  "black-white":
-    "Useful for maximum contrast, monochrome printing and accessibility reviews.",
-  "black-white-dark":
-    "Useful for maximum contrast on dark screens and monochrome output.",
+    "Dark screens and monochrome documentation with a restrained interface.",
+  monochrome:
+    "Maximum contrast, monochrome printing and accessibility reviews.",
+  "monochrome-dark":
+    "Maximum contrast on dark screens and monochrome output.",
 };
 
 const DIAGRAM_THEME_DESCRIPTIONS: Record<string, string> = {
   office:
-    "Default for formal EER documentation: semantic blue, amber, violet and green shapes with strong borders.",
+    "Formal EER documentation with semantic blue, amber, violet and green shapes and strong borders.",
   "office-dark":
-    "Useful in low-light environments; keeps the formal semantic palette on a deep navy canvas.",
-  "classic-compact":
-    "Useful for dense diagrams and reproducing the legacy compact palette.",
-  "classic-compact-dark":
-    "Useful for dense legacy-style diagrams on dark screens.",
+    "Low-light environments with the formal semantic palette on a deep navy canvas.",
+  classic: "Dense diagrams and the legacy compact palette.",
+  "classic-dark": "Dense legacy-style diagrams on dark screens.",
   grayscale:
-    "Useful for print, photocopies and grayscale reports; grain adds texture without semantic colour.",
-  "grayscale-dark":
-    "Useful for dark screens and monochrome documentation.",
-  "black-white":
-    "Useful for maximum contrast, monochrome print and accessibility reviews.",
-  "black-white-dark":
-    "Useful for maximum contrast on dark screens and monochrome output.",
+    "Print, photocopies and grayscale reports; grain adds texture without semantic colour.",
+  "grayscale-dark": "Dark screens and monochrome documentation.",
+  monochrome:
+    "Maximum contrast, monochrome print and accessibility reviews.",
+  "monochrome-dark": "Maximum contrast on dark screens and monochrome output.",
 };
 
 function appThemeDescription(id: string): string {
   return (
     APP_THEME_DESCRIPTIONS[id] ??
-    "Useful when you need a specific application chrome for this workspace."
+    "A custom application chrome for this workspace."
   );
 }
 

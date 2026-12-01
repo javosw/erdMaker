@@ -20,10 +20,10 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, Joy (app), Office (app and diagram), Classic Compact, Black & White and Grayscale.
-- Office light is the default app and diagram theme.
-- The Black & White pair uses only `#000000` and `#ffffff`.
-- Grayscale uses neutral grays, grain and solid fills with no gradient.
+- Aero Compact/Aero Compact Dark, Joy (app), Office (app), Classic (diagram), Monochrome and Grayscale.
+- Office light is the default app theme; Classic light is the default diagram theme.
+- The Monochrome pair uses only `#000000` and `#ffffff`.
+- Grayscale uses neutral grays with stronger tonal separation, grain and solid fills with no gradient.
 - Every app theme keeps the minimap viewport border at 3:1 contrast.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
@@ -130,7 +130,7 @@ npm run smoke:inspector-bottom
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - app and diagram scopes remaining independent for every pair,
-- the ten app themes and eight diagram themes, including the Office default pair.
+- the ten app themes and eight diagram themes, including the Office app default and Classic diagram default.
 
 `npm run smoke:minimap` covers:
 
@@ -154,7 +154,7 @@ npm run smoke:inspector-bottom
 
 `npm run smoke:dark-canvas` runs Chromium with `colorScheme: "dark"` and covers:
 
-- Office starting on a white `.react-flow__background` SVG,
+- Classic starting on a white `.react-flow__background` SVG,
 - a dark diagram theme painting its own canvas,
 - app theme changes not altering the diagram canvas,
 - returning to Classic restoring white,
@@ -201,6 +201,7 @@ This test exists because the default light colour scheme hid the React Flow
 - extension-to-entity child creation,
 - the extension inspector staying open,
 - the add button confirming in place without adding a pill,
+- the 240 ms add pulse on the new extension,
 - the rectangle-plus-diamond associative entity,
 - the halo being hidden while the export class is active.
 

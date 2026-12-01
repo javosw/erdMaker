@@ -1,6 +1,6 @@
 # Visual Language
 
-The rewrite keeps the EER notation of the legacy editor. The default app and diagram theme is **Office**, a formal blue/slate workspace with semantic shape colours. **Classic Compact** remains available for the flat legacy palette with sharp corners and compact padding, and the Aero pair remains available for glossy application chrome. All colours and visual geometry are CSS variables.
+The rewrite keeps the EER notation of the legacy editor. The default app theme is **Office**, a formal blue/slate workspace, and the default diagram theme is **Classic**, with the flat legacy palette, sharp corners and compact padding. The Aero pair remains available for glossy application chrome. All colours and visual geometry are CSS variables.
 
 ## Shapes
 
@@ -17,19 +17,19 @@ The rewrite keeps the EER notation of the legacy editor. The default app and dia
 
 The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
-Selection uses the theme’s `selection` token. In Classic Compact it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Black & White** pair where the normal and selection strokes are both black or both white.
+Selection uses the theme’s `selection` token. In Classic it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Monochrome** pair where the normal and selection strokes are both black or both white.
 
 The **Office** diagram pair keeps the semantic mapping with stronger borders
 and solid fills: blue entities, amber relationships, violet attributes and
 green extensions. Its dark canvas is `#0f172a` rather than pure black. **Joy**
-is available as an app-only palette. **Classic Compact Dark** keeps the legacy
+is available as an app-only palette. **Classic Dark** keeps the legacy
 flat hue mapping on a `#111318` canvas with bright strokes.
 
 Two additional families are available in light/dark pairs:
 
-- **Black & White** uses only `#000000` and `#ffffff`, with no grays and no
+- **Monochrome** uses only `#000000` and `#ffffff`, with no grays and no
   texture.
-- **Grayscale** uses neutral tonal steps with a subtle grain texture.
+- **Grayscale** uses neutral tonal steps with stronger separation and a subtle grain texture.
 
 Textures never introduce extra colours: they are drawn with the theme's edge or
 node-stroke colour at `textureStrength` opacity. The `paper` texture kind

@@ -31,7 +31,7 @@ export const useThemeStore = create<ThemeStore>()(
     }),
     {
       name: "erdmaker.themes.v1",
-      version: 3,
+      version: 4,
       migrate: (persistedState, version) => {
         const persisted = (persistedState ?? {}) as {
           appThemeId?: string;

@@ -1,8 +1,8 @@
 {
   "version": 1,
   "scope": "diagram",
-  "id": "black-white",
-  "name": "Black & White",
+  "id": "monochrome",
+  "name": "Monochrome",
   "tokens": {
     "revision": 1,
     "canvas": "#ffffff",
