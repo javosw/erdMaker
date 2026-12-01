@@ -5,6 +5,7 @@ import {
   type NodeProps,
 } from "@xyflow/react";
 import type { LabelNode } from "../../domain/types";
+import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramStore } from "../../store/useDiagramStore";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
@@ -23,6 +24,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
     theme.labelStroke,
     theme.textureStrength * 0.8,
   );
+  const borderWidth = selectedNodeBorderWidth(theme, theme.labelStroke, selected);
 
   // React Flow pans/zooms on wheel. When the label content overflows, the
   // wheel belongs to the label scroll area instead of the canvas.
@@ -52,9 +54,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         height: node.height,
         borderRadius: theme.labelRadius,
         padding: theme.labelPadding,
-        borderWidth: selected
-          ? `${theme.nodeBorderWidth + 1}px`
-          : `${theme.nodeBorderWidth}px`,
+        borderWidth: `${borderWidth}px`,
         borderColor: selected
           ? "var(--erd-selection)"
           : "var(--erd-label-stroke, var(--erd-edge, #1f2430))",

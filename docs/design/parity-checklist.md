@@ -26,6 +26,8 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Role/exact tag | Yes | Yes | ✅ |
 | Selection outline | Red stroke | Theme selection token | ✅ |
 | Label box and resize | Yes | Yes (theme border + triangular grip) | ✅ |
+| Shape dimensions | 100 × 50 / 120 × 70 / 100 × 54 / 40 × 40 | 1.20× legacy | ✅ |
+| Node border width | 2 px | 2 px on every diagram theme | ✅ |
 
 ## Interaction
 
@@ -43,6 +45,8 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Infinite canvas | No | Yes | React Flow |
 | Zoom/pan | No | Yes | |
 | Drag-to-connect | No | Yes | Plus inspector fallback |
+| Select connection line | No | Yes | Double-click details popup; Delete removes |
+| Zoom reset 100% | No | Yes | **1:1** control |
 | Inline label editing | No | No | Inspector textarea |
 | Touch support | Partial | React Flow + HTML controls | |
 
@@ -93,4 +97,6 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 21. Pinch on the touchpad; verify only the diagram zooms.
 22. Hover an entity/relationship/extension; drag from its halo to a valid target; verify the target halo and connection.
 23. Ctrl/Cmd+drag an entity; verify only it and its attributes move.
-24. Reload; verify the last document and viewport restore.
+24. Select a relationship ↔ entity line; verify the status bar, double-click the line, inspect the full connection popup, delete it and undo.
+25. Zoom in and use the **1:1** control; verify the viewport returns to 100%.
+26. Reload; verify the last document and viewport restore.

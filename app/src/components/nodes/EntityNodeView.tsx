@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { EntityNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
+import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
@@ -13,7 +14,7 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.entity;
   const stroke = selected ? "var(--erd-selection)" : theme.entityStroke;
-  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
+  const borderWidth = selectedNodeBorderWidth(theme, theme.entityStroke, selected);
   const isAssociative = node.entityKind === "associative";
   const isWeak = node.entityKind === "weak";
   const gradientId = `entity-gradient-${node.id}`;
@@ -61,7 +62,7 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
             points={`${width / 2},1 ${width - 1},${height / 2} ${width / 2},${height - 1} 1,${height / 2}`}
             fill="none"
             stroke={stroke}
-            strokeWidth={Math.max(1, theme.nodeBorderWidth - 0.5)}
+            strokeWidth={theme.nodeBorderWidth}
             strokeLinejoin="round"
           />
         )}
@@ -74,7 +75,7 @@ export const EntityNodeView = memo(function EntityNodeView({ data, selected }: N
             rx={theme.nodeRadius}
             fill="none"
             stroke={stroke}
-            strokeWidth={Math.max(1, theme.nodeBorderWidth - 0.5)}
+            strokeWidth={theme.nodeBorderWidth}
           />
         )}
       </svg>

@@ -6,16 +6,20 @@ The rewrite keeps the EER notation of the legacy editor. The default app theme i
 
 | Element | Shape | Default fill | Default stroke |
 |---|---|---|---|
-| Entity | Rectangle | `#ffdd91` | `#1f2430` |
-| Weak entity | Rectangle + inner rectangle | `#ffdd91` | `#1f2430` |
-| Associative entity | Rectangle with an inscribed diamond | `#ffdd91` | `#1f2430` |
-| Relationship | Diamond | `#94dfea` | `#1f2430` |
-| Identifying relationship | Diamond + inner diamond | `#94dfea` | `#1f2430` |
-| Attribute | Ellipse | `#ff9b8e` | `#1f2430` |
-| Extension | Circle | `#ffffff` | `#1f2430` |
-| Label | Rectangle | `#ffffff` | `#1f2430` |
+| Entity | Rectangle | `#ffdd91` | `#8a5a00` |
+| Weak entity | Rectangle + inner rectangle | `#ffdd91` | `#8a5a00` |
+| Associative entity | Rectangle with an inscribed diamond | `#ffdd91` | `#8a5a00` |
+| Relationship | Diamond | `#94dfea` | `#155e75` |
+| Identifying relationship | Diamond + inner diamond | `#94dfea` | `#155e75` |
+| Attribute | Ellipse | `#ff9b8e` | `#7f1d1d` |
+| Extension | Circle | `#ffffff` | `#475569` |
+| Label | Rectangle | `#ffffff` | `#475569` |
 
 The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
+
+Classic uses 1.20× the legacy shape dimensions: entities 120 × 60, relationships 144 × 84, attributes 120 × 64.8 and extensions 48 × 48. New labels keep the legacy 150 × 40 initial size. Every diagram theme uses a 2 px node border; inner double shapes also use 2 px. Selected nodes keep that 2 px border when the selection colour differs from the normal stroke. Monochrome keeps a slightly thicker selected outline because its selection colour is the same as the normal stroke.
+
+Classic derives each coloured node border from its fill: a darker shade of the same hue with at least 4.5:1 contrast. Labels use the same neutral slate border as extensions. Classic Dark mirrors the rule with a brighter tint on its dark fills.
 
 Selection uses the theme’s `selection` token. In Classic it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Monochrome** pair where the normal and selection strokes are both black or both white.
 
@@ -46,6 +50,10 @@ theme’s `labelResizeFill` and `labelResizeSize` tokens instead of showing eigh
 separate handles. The wedge is painted in node units, so it shrinks and grows
 with the label when the canvas zooms instead of staying at a fixed screen size.
 
+Label scrollbars are theme tokens: `labelScrollbarWidth`, `labelScrollbarThumb`
+and `labelScrollbarTrack`. The default is an 8 px, square-corner scrollbar that
+does not change size or colour on hover.
+
 ## Attribute decorations
 
 | Flag | Decoration |
@@ -70,8 +78,7 @@ with the label when the canvas zooms instead of staying at a fixed screen size.
 | Union | Small curved marker at the midpoint of the parent line |
 
 The marker is perpendicular to the line and uses the theme edge colour/width.
-The extension circle keeps its current 56 px size in the rewrite; the legacy
-reference used a 40 px circle.
+The extension circle is 48 px, i.e. 1.20× the legacy 40 px circle.
 
 ## Connection halo
 

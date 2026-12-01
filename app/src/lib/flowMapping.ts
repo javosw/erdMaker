@@ -15,11 +15,11 @@ import { getNode } from "../domain/document";
 import { connectionLabel } from "../domain/schema";
 
 export const NODE_SIZE: Record<DiagramNode["kind"], { width: number; height: number }> = {
-  entity: { width: 150, height: 76 },
-  relationship: { width: 150, height: 86 },
-  attribute: { width: 136, height: 72 },
-  extension: { width: 56, height: 56 },
-  label: { width: 160, height: 60 },
+  entity: { width: 120, height: 60 },
+  relationship: { width: 144, height: 84 },
+  attribute: { width: 120, height: 64.8 },
+  extension: { width: 48, height: 48 },
+  label: { width: 150, height: 40 },
 };
 
 export interface EerFlowNodeData extends Record<string, unknown> {
@@ -110,6 +110,7 @@ export function buildFlowNodes(
 export function buildFlowEdges(
   document: DiagramDocument,
   selectedIds: string[] = [],
+  selectedConnectionId: string | null = null,
 ): EerFlowEdge[] {
   const selected = new Set(selectedIds);
   const edges: EerFlowEdge[] = [];
@@ -135,7 +136,8 @@ export function buildFlowEdges(
         connection,
         label: connectionLabel(connection),
       },
-      selectable: false,
+      selected: connection.id === selectedConnectionId,
+      selectable: true,
       focusable: false,
       className: edgeClass(relationship.id, entity.id),
     });

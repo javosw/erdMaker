@@ -147,6 +147,9 @@ export interface DiagramTheme {
   labelText: string;
   labelResizeFill: string;
   labelResizeSize: number;
+  labelScrollbarWidth: number;
+  labelScrollbarThumb: string;
+  labelScrollbarTrack: string;
   selection: string;
   connectionHalo: string;
   accentLine: string;

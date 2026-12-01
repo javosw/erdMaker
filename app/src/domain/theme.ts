@@ -28,6 +28,22 @@ export function cloneTheme<T extends { id: string; name: string }>(theme: T): T 
   return { ...theme };
 }
 
+/**
+ * Selected nodes keep the legacy 2 px stroke whenever the selection colour
+ * contrasts with the normal border. Monochrome uses the same colour for both,
+ * so it keeps a slightly thicker outline as the selection cue.
+ */
+export function selectedNodeBorderWidth(
+  theme: DiagramTheme,
+  normalStroke: string,
+  selected: boolean,
+): number {
+  if (!selected) return theme.nodeBorderWidth;
+  return theme.selection.toLowerCase() === normalStroke.toLowerCase()
+    ? theme.nodeBorderWidth + 1.2
+    : theme.nodeBorderWidth;
+}
+
 export function appThemeToCssVars(theme: AppTheme): Record<string, string> {
   return {
     "--ui-background": theme.uiBackground,
@@ -84,6 +100,9 @@ export function diagramThemeToCssVars(theme: DiagramTheme): Record<string, strin
     "--erd-label-text": theme.labelText,
     "--erd-label-resize-fill": theme.labelResizeFill,
     "--erd-label-resize-size": `${theme.labelResizeSize}px`,
+    "--erd-label-scrollbar-width": `${theme.labelScrollbarWidth}px`,
+    "--erd-label-scrollbar-thumb": theme.labelScrollbarThumb,
+    "--erd-label-scrollbar-track": theme.labelScrollbarTrack,
     "--erd-selection": theme.selection,
     "--erd-connection-halo": theme.connectionHalo,
     "--erd-accent-line": theme.accentLine,
@@ -127,6 +146,8 @@ export const DIAGRAM_COLOR_FIELDS: Array<{
   { key: "labelStroke", label: "Label border" },
   { key: "labelText", label: "Label text" },
   { key: "labelResizeFill", label: "Label resize corner" },
+  { key: "labelScrollbarThumb", label: "Label scrollbar thumb" },
+  { key: "labelScrollbarTrack", label: "Label scrollbar track" },
   { key: "selection", label: "Selection outline" },
   { key: "connectionHalo", label: "Connection halo" },
   { key: "accentLine", label: "Accent line" },
@@ -160,6 +181,7 @@ export const DIAGRAM_METRIC_FIELDS: Array<{
   { key: "labelRadius", label: "Label radius", min: 0, max: 2, step: 0.5 },
   { key: "labelPadding", label: "Label padding", min: 2, max: 10, step: 1 },
   { key: "labelResizeSize", label: "Label resize size", min: 8, max: 28, step: 1 },
+  { key: "labelScrollbarWidth", label: "Label scrollbar width", min: 4, max: 16, step: 1 },
   { key: "textureStrength", label: "Texture strength", min: 0, max: 0.3, step: 0.02 },
   { key: "edgeWidth", label: "Line width", min: 0.5, max: 3, step: 0.5 },
   { key: "edgeSelectedWidth", label: "Selected line width", min: 0.5, max: 4, step: 0.5 },

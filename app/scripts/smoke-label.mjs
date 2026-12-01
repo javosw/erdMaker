@@ -52,6 +52,28 @@ try {
   await page.locator(".inspector-popup button[title='Close']").click();
   await page.locator(".eer-label").click();
 
+  const initialLabel = await page.locator(".eer-label").evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { width: Math.round(rect.width), height: Math.round(rect.height) };
+  });
+  if (initialLabel.width !== 150 || initialLabel.height !== 40) {
+    throw new Error(`Unexpected new-label size: ${JSON.stringify(initialLabel)}`);
+  }
+  const scrollbarStyle = await page.locator(".eer-label-text").evaluate((element) => ({
+    barWidth: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-width").trim(),
+    barThumb: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-thumb").trim(),
+    barTrack: getComputedStyle(element).getPropertyValue("--erd-label-scrollbar-track").trim(),
+  }));
+  if (!scrollbarStyle.barWidth || !scrollbarStyle.barThumb || !scrollbarStyle.barTrack) {
+    throw new Error(`Label scrollbars are not themeable: ${JSON.stringify(scrollbarStyle)}`);
+  }
+  const scrollbarRadius = await page
+    .locator(".eer-label-text")
+    .evaluate((element) => getComputedStyle(element, "::-webkit-scrollbar-thumb").borderRadius);
+  if (scrollbarRadius !== "0px") {
+    throw new Error(`Label scrollbar thumb is not square: ${scrollbarRadius}`);
+  }
+
   const resizeControls = await page
     .locator(".eer-label .react-flow__resize-control")
     .count();
@@ -180,6 +202,8 @@ try {
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Label smoke passed", {
     labelName,
+    scrollbarStyle,
+    scrollbarRadius,
     initial,
     midResize,
     nowrap: { width: nowrap.scrollWidth, client: nowrap.clientWidth },

@@ -9,6 +9,7 @@ import {
   Background,
   BackgroundVariant,
   ConnectionMode,
+  ControlButton,
   Controls,
   MiniMap,
   ReactFlow,
@@ -26,6 +27,7 @@ import { useUiStore } from "../store/useUiStore";
 import {
   buildFlowEdges,
   buildFlowNodes,
+  type EerFlowEdge,
   type EerFlowNode,
   type FlowNodeCache,
 } from "../lib/flowMapping";
@@ -39,6 +41,7 @@ import { ExtensionNodeView } from "./nodes/ExtensionNodeView";
 import { LabelNodeView } from "./nodes/LabelNodeView";
 import { EerEdge } from "./edges/EerEdge";
 import { EerConnectionLine } from "./edges/EerConnectionLine";
+import { ConnectionPopup } from "./ConnectionPopup";
 import { Inspector } from "./Inspector";
 import { EmptyState } from "./EmptyState";
 
@@ -83,6 +86,8 @@ type NewNodeKind = "entity" | "relationship" | "label";
 export function Canvas() {
   const document = useDiagramStore((state) => state.document);
   const selectedIds = useDiagramStore((state) => state.selectedIds);
+  const selectedConnectionId = useDiagramStore((state) => state.selectedConnectionId);
+  const selectConnection = useDiagramStore((state) => state.selectConnection);
   const viewport = useDiagramStore((state) => state.viewport);
   const setSelection = useDiagramStore((state) => state.setSelection);
   const clearSelection = useDiagramStore((state) => state.clearSelection);
@@ -98,6 +103,7 @@ export function Canvas() {
   const {
     screenToFlowPosition,
     getViewport,
+    zoomTo,
     setViewport: setFlowViewport,
   } = useReactFlow();
   const openInspector = useUiStore((state) => state.openInspector);
@@ -105,19 +111,31 @@ export function Canvas() {
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const exporting = useUiStore((state) => state.exporting);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
+  const [connectionPopup, setConnectionPopup] = useState<{
+    connectionId: string;
+    x: number;
+    y: number;
+  } | null>(null);
   const modifiedClickSelection = useRef<{ nodeId: string; ids: string[] } | null>(null);
 
   const nodeCache = useRef<FlowNodeCache>(new Map());
   const renderedSelection = exporting ? NO_SELECTION : selectedIds;
+  const renderedConnection = exporting ? null : selectedConnectionId;
   const nodes = useMemo(
     () => buildFlowNodes(document, renderedSelection, nodeCache.current),
     [document, renderedSelection],
   );
   const edges = useMemo(
-    () => buildFlowEdges(document, renderedSelection),
-    [document, renderedSelection],
+    () => buildFlowEdges(document, renderedSelection, renderedConnection),
+    [document, renderedConnection, renderedSelection],
   );
   const dragContext = useRef<DragContext | null>(null);
+
+  useEffect(() => {
+    if (connectionPopup && connectionPopup.connectionId !== selectedConnectionId) {
+      setConnectionPopup(null);
+    }
+  }, [connectionPopup, selectedConnectionId]);
 
   // The Linux shell forwards native touchpad pinch gestures through this bridge.
   // Keeping the zoom here means only the diagram scales, never the application UI.
@@ -248,6 +266,7 @@ export function Canvas() {
     event: ReactMouseEvent,
     node: EerFlowNode,
   ) => {
+    setConnectionPopup(null);
     if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return;
     const snapshot = modifiedClickSelection.current;
     modifiedClickSelection.current = null;
@@ -256,6 +275,29 @@ export function Canvas() {
       ? snapshot.ids.filter((id) => id !== node.id)
       : [...snapshot.ids, node.id];
     setSelection(next);
+  };
+
+  const connectionIdFromEdge = (edge: EerFlowEdge): string | null =>
+    edge.data?.kind === "relationship" ? edge.data.connection?.id ?? null : null;
+
+  const onEdgeClick = (_event: ReactMouseEvent, edge: EerFlowEdge) => {
+    const connectionId = connectionIdFromEdge(edge);
+    if (!connectionId) return;
+    selectConnection(connectionId);
+    setConnectionPopup(null);
+  };
+
+  const onEdgeDoubleClick = (event: ReactMouseEvent, edge: EerFlowEdge) => {
+    const connectionId = connectionIdFromEdge(edge);
+    if (!connectionId) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectConnection(connectionId);
+    setConnectionPopup({
+      connectionId,
+      x: event.clientX,
+      y: event.clientY,
+    });
   };
 
   const openCanvasMenu = (event: MouseEvent | ReactMouseEvent) => {
@@ -346,12 +388,20 @@ export function Canvas() {
         maxZoom={MAX_ZOOM}
         onNodesChange={onNodesChange}
         onConnect={onConnect}
+        onEdgeClick={onEdgeClick}
+        onEdgeDoubleClick={onEdgeDoubleClick}
         onNodeClick={onNodeClick}
-        onNodeDoubleClick={(_event, node) => openInspector(node.id)}
+        onNodeDoubleClick={(_event, node) => {
+          setConnectionPopup(null);
+          openInspector(node.id);
+        }}
         onNodeDragStart={onNodeDragStart}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={onNodeDragStop}
-        onMoveStart={() => setCanvasMenu(null)}
+        onMoveStart={() => {
+          setCanvasMenu(null);
+          setConnectionPopup(null);
+        }}
         onMoveEnd={(_event, nextViewport) => setViewport(nextViewport)}
         onPaneContextMenu={openCanvasMenu}
         onNodeContextMenu={(event) => openCanvasMenu(event)}
@@ -359,6 +409,7 @@ export function Canvas() {
           clearSelection();
           closeInspector();
           setCanvasMenu(null);
+          setConnectionPopup(null);
         }}
         connectionMode={ConnectionMode.Loose}
         panOnDrag={[0, 1, 2]}
@@ -370,6 +421,7 @@ export function Canvas() {
         deleteKeyCode={null}
         connectOnClick={false}
         connectionRadius={32}
+        zoomOnDoubleClick={false}
         isValidConnection={isValidConnection}
         connectionLineComponent={EerConnectionLine}
         elevateNodesOnSelect={false}
@@ -384,7 +436,16 @@ export function Canvas() {
           color="var(--erd-grid)"
           bgColor={document.meta.theme.canvas}
         />
-        <Controls showInteractive={false} />
+        <Controls showInteractive={false}>
+          <ControlButton
+            className="zoom-reset-button"
+            title="Reset zoom to 100%"
+            aria-label="Reset zoom to 100%"
+            onClick={() => void zoomTo(1)}
+          >
+            1:1
+          </ControlButton>
+        </Controls>
         <MiniMap
           pannable
           zoomable
@@ -403,6 +464,14 @@ export function Canvas() {
           }}
         />
       </ReactFlow>
+      {connectionPopup && (
+        <ConnectionPopup
+          connectionId={connectionPopup.connectionId}
+          x={connectionPopup.x}
+          y={connectionPopup.y}
+          onClose={() => setConnectionPopup(null)}
+        />
+      )}
       {document.nodes.length === 0 && <EmptyState />}
       {canvasMenu && (
         <div

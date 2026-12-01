@@ -100,6 +100,24 @@ selectors persist in the YAML. Lines are drawn from the real shape boundary
 (rectangle, diamond, ellipse or circle), so they touch the element. The extension
 parent is fixed; a drag only adds children.
 
+### Connection selection and deletion
+
+- Only relationship ↔ entity connections are selectable; attribute and
+  extension lines remain derived and non-selectable.
+- A single click selects the connection, clears the node selection, paints the
+  line with `edgeSelected` / `edgeSelectedWidth` and shows
+  **1 connection selected** in the status bar.
+- Double-clicking the connection opens a themed popup with the complete
+  connection data: relationship, entity, min, max, role, exact values and both
+  side selectors.
+- The popup has a **Delete connection** button. `Delete` / `Backspace` also
+  removes the selected connection while it is selected.
+- Deleting removes the connection from the relationship inspector and updates
+  the status-bar count; the relationship and entity remain. The deletion is
+  undoable.
+- `Escape`, a click on empty canvas or a node selection closes the popup and
+  clears the connection selection.
+
 ## Labels
 
 - Labels use a visible border from the diagram theme (`labelStroke`, same node
@@ -108,8 +126,11 @@ parent is fixed; a drag only adds children.
   `labelResizeFill` and `labelResizeSize` tokens instead of exposing eight
   handles. The box follows the pointer while dragging and the whole resize is
   one undo entry.
-- Text that exceeds the box scrolls inside it with thin scrollbars. The wheel
-  over an overflowing label scrolls the label instead of panning the canvas.
+- Text that exceeds the box scrolls inside it. Scrollbar width, thumb and track
+  come from `labelScrollbarWidth`, `labelScrollbarThumb` and
+  `labelScrollbarTrack`; the default is an 8 px square bar that does not change
+  on hover. The wheel over an overflowing label scrolls the label instead of
+  panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
   width and only a vertical scrollbar appears when needed. With wrapping off,
   lines are preserved and a horizontal scrollbar appears for long text.
@@ -161,8 +182,9 @@ File System Access API is used when available. Other browsers fall back to a fil
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
   Linux shell disables WebKitGTK's native page zoom and forwards the gesture to
   the canvas.
-- Zoom in, zoom out and fit view live together in the React Flow controls at
-  the bottom-left. The toolbar no longer has a separate fit-view button.
+- Zoom in, zoom out, reset to 100% and fit view live together in the React
+  Flow controls at the bottom-left. The toolbar no longer has a separate
+  fit-view button.
 - Infinite coordinates: no node bounds.
 - Selection box is enabled on left drag over empty canvas.
 

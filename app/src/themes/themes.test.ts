@@ -15,7 +15,7 @@ import {
 } from "./schema";
 import { getThemeUpdateStatus } from "./updates";
 import { createEmptyDocument } from "../domain/document";
-import { DIAGRAM_COLOR_FIELDS } from "../domain/theme";
+import { DIAGRAM_COLOR_FIELDS, selectedNodeBorderWidth } from "../domain/theme";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
@@ -111,6 +111,37 @@ describe("theme registry", () => {
     expect(getDiagramTheme("classic-dark").canvas).toBe("#111318");
     expect(getDiagramTheme("classic-dark").labelStroke).toBe("#d8e2ea");
     expect(getDiagramTheme("classic-dark").labelResizeFill).toBe("#ff6b81");
+  });
+
+  it("uses a 2 px border and themeable square scrollbars on every diagram theme", () => {
+    for (const theme of DIAGRAM_THEMES) {
+      expect(theme.nodeBorderWidth).toBe(2);
+      expect(theme.labelScrollbarWidth).toBeGreaterThanOrEqual(4);
+      expect(theme.labelScrollbarThumb.length).toBeGreaterThan(0);
+      expect(theme.labelScrollbarTrack.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("keeps exact selection borders unless the selection colour matches the stroke", () => {
+    const classic = getDiagramTheme("classic");
+    const monochrome = getDiagramTheme("monochrome");
+    expect(selectedNodeBorderWidth(classic, classic.entityStroke, true)).toBe(2);
+    expect(selectedNodeBorderWidth(classic, classic.entityStroke, false)).toBe(2);
+    expect(selectedNodeBorderWidth(monochrome, monochrome.entityStroke, true)).toBe(3.2);
+  });
+
+  it("keeps Classic light borders contrasted with their shape fills", () => {
+    const theme = getDiagramTheme("classic");
+    const pairs: Array<[string, string]> = [
+      [theme.entityStroke, theme.entityFill],
+      [theme.relationshipStroke, theme.relationshipFill],
+      [theme.attributeStroke, theme.attributeFill],
+      [theme.extensionStroke, theme.extensionFill],
+      [theme.labelStroke, theme.labelFill],
+    ];
+    for (const [foreground, background] of pairs) {
+      expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("loads the Joy and Office app pairs with solid, compact chrome", () => {
@@ -271,7 +302,7 @@ describe("theme registry", () => {
     expect(normalized.labelResizeSize).toBe(16);
     expect(connectionHalo.length).toBeGreaterThan(0);
     expect(connectionHaloWidth).toBeGreaterThan(0);
-    expect(labelStroke).toBe("#1f2430");
+    expect(labelStroke).toBe("#475569");
     expect(labelResizeFill).toBe("#d62839");
     expect(labelResizeSize).toBe(16);
   });

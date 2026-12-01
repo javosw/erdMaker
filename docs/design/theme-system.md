@@ -50,7 +50,7 @@ app/src/themes/
   "id": "classic",
   "name": "Classic",
   "tokens": {
-    "revision": 3,
+    "revision": 5,
     "canvas": "#ffffff",
     "canvasTexture": "none",
     "nodeTexture": "none",
@@ -59,11 +59,14 @@ app/src/themes/
     "relationshipFill": "#94dfea",
     "attributeFill": "#ff9b8e",
     "labelFill": "#ffffff",
-    "labelStroke": "#1f2430",
+    "labelStroke": "#475569",
     "labelResizeFill": "#d62839",
     "labelResizeSize": 16,
+    "labelScrollbarWidth": 8,
+    "labelScrollbarThumb": "#94a3b8",
+    "labelScrollbarTrack": "#f1f5f9",
     "nodeRadius": 0,
-    "nodeBorderWidth": 1.5,
+    "nodeBorderWidth": 2,
     "nodePadding": 4,
     "edgeWidth": 2,
     "fontSize": 12
@@ -127,9 +130,13 @@ contrast for the default and Aero dark themes.
 ## 6. Diagram theme tokens
 
 - Surface: `canvas`, `grid`, `canvasTexture`, `nodeTexture`, `textureStrength`.
-- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
+- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `labelScrollbarWidth/Thumb/Track`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
+
+Label scrollbars use `labelScrollbarWidth`, `labelScrollbarThumb` and
+`labelScrollbarTrack`. The CSS renders them square and keeps the same width and
+thumb colour on hover, which avoids layout or cue changes in small labels.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
 
@@ -176,8 +183,9 @@ light/dark pair remains available for the glossy glass look.
 
 **Classic** is the default diagram theme. It restores the flat legacy palette
 (`#ffdd91` entities, `#94dfea` relationships and `#ff9b8e` attributes) with
-sharp corners, thin dark strokes and short internal padding. **Classic Dark**
-keeps the same flat semantics on a `#111318` canvas with bright legacy strokes.
+sharp corners, thin border shades derived from each coloured shape fill and
+short internal padding. **Classic Dark** keeps the same flat semantics on a
+`#111318` canvas with brighter tints of those fill hues.
 Users can still import or build additional diagram themes in the Custom tab.
 
 ### Joy and Office pairs

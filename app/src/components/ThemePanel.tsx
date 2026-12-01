@@ -65,8 +65,8 @@ const DIAGRAM_THEME_DESCRIPTIONS: Record<string, string> = {
     "Formal EER documentation with semantic blue, amber, violet and green shapes and strong borders.",
   "office-dark":
     "Low-light environments with the formal semantic palette on a deep navy canvas.",
-  classic: "Dense diagrams and the legacy compact palette.",
-  "classic-dark": "Dense legacy-style diagrams on dark screens.",
+  classic: "Dense diagrams; the legacy palette with borders tinted from each fill.",
+  "classic-dark": "Dense legacy-style diagrams with bright fill-tinted borders.",
   grayscale:
     "Print, photocopies and grayscale reports; grain adds texture without semantic colour.",
   "grayscale-dark": "Dark screens and monochrome documentation.",
@@ -116,6 +116,8 @@ const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = 
       "labelStroke",
       "labelText",
       "labelResizeFill",
+      "labelScrollbarThumb",
+      "labelScrollbarTrack",
       "selection",
       "connectionHalo",
     ],

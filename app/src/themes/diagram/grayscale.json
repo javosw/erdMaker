@@ -4,7 +4,7 @@
   "id": "grayscale",
   "name": "Grayscale",
   "tokens": {
-    "revision": 2,
+    "revision": 3,
     "canvas": "#f0f0f0",
     "grid": "#b0b0b0",
     "canvasTexture": "grain",
@@ -30,6 +30,9 @@
     "labelText": "#111111",
     "labelResizeFill": "#4a4a4a",
     "labelResizeSize": 16,
+    "labelScrollbarWidth": 8,
+    "labelScrollbarThumb": "#6b6b6b",
+    "labelScrollbarTrack": "#e6e6e6",
     "selection": "#000000",
     "connectionHalo": "#3a3a3a",
     "accentLine": "#6b6b6b",

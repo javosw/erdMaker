@@ -60,6 +60,7 @@ interface PersistedWorkspace {
 interface DiagramStore {
   document: DiagramDocument;
   selectedIds: string[];
+  selectedConnectionId: string | null;
   viewport: Viewport;
   fileName: string;
   fileDirty: boolean;
@@ -72,6 +73,7 @@ interface DiagramStore {
   setSelection: (ids: string[]) => void;
   selectOnly: (id: string | null) => void;
   toggleSelection: (id: string) => void;
+  selectConnection: (id: string | null) => void;
   clearSelection: () => void;
   deleteSelected: () => void;
   setViewport: (viewport: Viewport) => void;
@@ -160,8 +162,8 @@ function defaultLabel(x: number, y: number, nodes: DiagramNode[]): LabelNode {
     text: "<New>",
     x,
     y,
-    width: 160,
-    height: 60,
+    width: 150,
+    height: 40,
     wrapText: true,
   };
 }
@@ -192,6 +194,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         past: [...state.past, state.document].slice(-HISTORY_LIMIT),
         future: [],
         selectedIds: selected ? [selected] : state.selectedIds,
+        selectedConnectionId: null,
         fileDirty: true,
       };
     });
@@ -201,6 +204,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
   return {
     document: persisted?.document ?? createEmptyDocument(),
     selectedIds: [],
+    selectedConnectionId: null,
     viewport: persisted?.viewport ?? DEFAULT_VIEWPORT,
     fileName: persisted?.fileName ?? "untitled.erd.yaml",
     fileDirty: false,
@@ -214,36 +218,49 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       set((state) => {
         const next = [...new Set(ids)];
         if (
+          state.selectedConnectionId === null &&
           next.length === state.selectedIds.length &&
           next.every((id, index) => id === state.selectedIds[index])
         ) {
           return state;
         }
-        return { selectedIds: next };
+        return { selectedIds: next, selectedConnectionId: null };
       }),
     selectOnly: (id) =>
       set((state) => {
         const next = id ? [id] : [];
         if (
+          state.selectedConnectionId === null &&
           next.length === state.selectedIds.length &&
           next.every((selected, index) => selected === state.selectedIds[index])
         ) {
           return state;
         }
-        return { selectedIds: next };
+        return { selectedIds: next, selectedConnectionId: null };
       }),
     toggleSelection: (id) =>
       set((state) => ({
         selectedIds: state.selectedIds.includes(id)
           ? state.selectedIds.filter((selected) => selected !== id)
           : [...state.selectedIds, id],
+        selectedConnectionId: null,
       })),
-    clearSelection: () => set({ selectedIds: [] }),
+    selectConnection: (id) =>
+      set({
+        selectedIds: [],
+        selectedConnectionId: id,
+      }),
+    clearSelection: () => set({ selectedIds: [], selectedConnectionId: null }),
     deleteSelected: () => {
-      const { selectedIds } = get();
+      const { selectedConnectionId, selectedIds } = get();
+      if (selectedConnectionId) {
+        commit((draft) => removeConnectionFromDocument(draft, selectedConnectionId));
+        set({ selectedConnectionId: null });
+        return;
+      }
       if (!selectedIds.length) return;
       commit((draft) => deleteNodes(draft, selectedIds));
-      set({ selectedIds: [] });
+      set({ selectedIds: [], selectedConnectionId: null });
     },
     setViewport: (viewport) => set({ viewport }),
     setFileName: (fileName) => set({ fileName }),
@@ -307,6 +324,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           past: [...state.past, state.document].slice(-HISTORY_LIMIT),
           future: [],
           selectedIds: [id],
+          selectedConnectionId: null,
           fileDirty: true,
         };
       });
@@ -331,6 +349,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           past: [...state.past, state.document].slice(-HISTORY_LIMIT),
           future: [],
           selectedIds: [id],
+          selectedConnectionId: null,
           fileDirty: true,
         };
       });
@@ -363,7 +382,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       });
       // Callers that want to keep the current inspector open while the new
       // node pulses must not change the selection yet.
-      if (!selectNew) set({ selectedIds: previousSelection });
+      if (!selectNew) set({ selectedIds: previousSelection, selectedConnectionId: null });
       return newId;
     },
     addExtension: (parentId, x, y, selectNew = true) => {
@@ -392,7 +411,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         return newId;
       });
       // Keep the current inspector open while the new node pulses.
-      if (!selectNew) set({ selectedIds: previousSelection });
+      if (!selectNew) set({ selectedIds: previousSelection, selectedConnectionId: null });
       return id;
     },
     addLabel: (x, y) => {
@@ -408,6 +427,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           past: [...state.past, state.document].slice(-HISTORY_LIMIT),
           future: [],
           selectedIds: [id],
+          selectedConnectionId: null,
           fileDirty: true,
         };
       });
@@ -453,6 +473,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       commit((draft) => deleteNodes(draft, ids));
       set((state) => ({
         selectedIds: state.selectedIds.filter((id) => !ids.includes(id)),
+        selectedConnectionId: null,
       }));
     },
     addConnection: (relationshipId, entityId) => {
@@ -476,6 +497,10 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
     },
     deleteConnection: (id) => {
       commit((draft) => removeConnectionFromDocument(draft, id));
+      set((state) => ({
+        selectedConnectionId:
+          state.selectedConnectionId === id ? null : state.selectedConnectionId,
+      }));
     },
 
     setTitle: (title) => commit((draft) => void (draft.meta.title = title)),
@@ -490,6 +515,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
         selectedIds: state.selectedIds.filter((id) =>
           document.nodes.some((node) => node.id === id),
         ),
+        selectedConnectionId: null,
         fileDirty: true,
       }));
     },
@@ -498,6 +524,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       set({
         document: next,
         selectedIds: [],
+        selectedConnectionId: null,
         past: [],
         future: [],
         transactionStart: null,
@@ -518,6 +545,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           selectedIds: state.selectedIds.filter((id) =>
             previous.nodes.some((node) => node.id === id),
           ),
+          selectedConnectionId: null,
           fileDirty: true,
         };
       }),
@@ -532,6 +560,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           selectedIds: state.selectedIds.filter((id) =>
             next.nodes.some((node) => node.id === id),
           ),
+          selectedConnectionId: null,
           fileDirty: true,
         };
       }),

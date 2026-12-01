@@ -25,6 +25,7 @@ export default function App() {
   const clearSelection = useDiagramStore((state) => state.clearSelection);
   const deleteSelected = useDiagramStore((state) => state.deleteSelected);
   const selectedIds = useDiagramStore((state) => state.selectedIds);
+  const selectedConnectionId = useDiagramStore((state) => state.selectedConnectionId);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -50,14 +51,17 @@ export default function App() {
       if (event.key === "Escape") {
         clearSelection();
       }
-      if ((event.key === "Delete" || event.key === "Backspace") && selectedIds.length) {
+      if (
+        (event.key === "Delete" || event.key === "Backspace") &&
+        (selectedIds.length > 0 || selectedConnectionId !== null)
+      ) {
         event.preventDefault();
         deleteSelected();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [clearSelection, deleteSelected, redo, selectedIds.length, undo]);
+  }, [clearSelection, deleteSelected, redo, selectedConnectionId, selectedIds.length, undo]);
 
   useEffect(() => {
     const onWheel = (event: WheelEvent) => {

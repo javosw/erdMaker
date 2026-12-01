@@ -1,0 +1,148 @@
+import { chromium } from "playwright-core";
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
+  headless: true,
+  args: ["--no-sandbox", "--disable-gpu"],
+});
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+const baseUrl = process.env.BASE_URL || "http://127.0.0.1:4173/";
+const errors = [];
+
+page.on("pageerror", (error) => errors.push(error.message));
+page.on("console", (message) => {
+  if (message.type() === "error") errors.push(message.text());
+});
+
+const viewportScale = async () => {
+  const transform = await page
+    .locator(".react-flow__viewport")
+    .evaluate((element) => getComputedStyle(element).transform);
+  const match = transform.match(/matrix\(([^)]+)\)/);
+  return match ? Number.parseFloat(match[1].split(",")[0]) : 1;
+};
+
+const edgeBox = async (index = 0) => {
+  const box = await page.locator(".react-flow__edge-path").nth(index).boundingBox();
+  if (!box) throw new Error(`No bounding box for connection ${index}.`);
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+
+const statusText = () => page.locator(".status-bar").innerText();
+
+try {
+  await page.goto(baseUrl, { waitUntil: "networkidle" });
+  await page.evaluate(() => localStorage.clear());
+  await page.reload({ waitUntil: "networkidle" });
+  await page.getByRole("button", { name: "File", exact: true }).click();
+  await page.getByRole("menuitem", { name: /Load example/ }).click();
+  await page.waitForTimeout(500);
+
+  const first = await edgeBox(0);
+  await page.mouse.click(first.x, first.y);
+  await page.waitForTimeout(150);
+
+  let status = await statusText();
+  if (!status.includes("1 connection selected")) {
+    throw new Error(`Connection selection missing from status bar: ${status}`);
+  }
+  if ((await page.locator(".react-flow__edge.selected").count()) !== 1) {
+    throw new Error("Connection edge did not receive the selected class.");
+  }
+  const selectedStyle = await page
+    .locator(".react-flow__edge.selected .react-flow__edge-path")
+    .evaluate((element) => {
+      const style = getComputedStyle(element);
+      return { stroke: style.stroke, width: style.strokeWidth };
+    });
+  if (selectedStyle.stroke !== "rgb(37, 99, 235)") {
+    throw new Error(`Selected edge does not use the diagram theme: ${selectedStyle.stroke}`);
+  }
+
+  const scaleBefore = await viewportScale();
+  await page.mouse.dblclick(first.x, first.y);
+  await page.waitForTimeout(250);
+  const scaleAfter = await viewportScale();
+  if (Math.abs(scaleAfter - scaleBefore) > 0.001) {
+    throw new Error("Double-clicking a connection changed the zoom.");
+  }
+  const popup = page.locator(".connection-popup");
+  await popup.waitFor();
+  const details = (await popup.innerText()).toLowerCase();
+  for (const expected of [
+    "writes",
+    "author",
+    "min",
+    "one",
+    "max",
+    "many",
+    "role",
+    "author",
+    "exact min",
+    "exact max",
+    "relationship side",
+    "entity side",
+    "relationship type",
+    "regular",
+    "delete connection",
+  ]) {
+    if (!details.includes(expected)) {
+      throw new Error(`Missing connection detail: ${expected}`);
+    }
+  }
+  const popupTop = await popup.evaluate((element) => element.getBoundingClientRect().top);
+  const statusTop = await page
+    .locator(".status-bar")
+    .evaluate((element) => element.getBoundingClientRect().top);
+  if (popupTop >= statusTop) {
+    throw new Error("Connection popup overlaps the status bar.");
+  }
+
+  await popup.locator(".connection-popup-delete").click();
+  await page.waitForTimeout(200);
+  status = await statusText();
+  if (!status.includes("1 connection")) {
+    throw new Error(`Deleting the connection did not update the status bar: ${status}`);
+  }
+  if ((await page.locator(".connection-popup").count()) !== 0) {
+    throw new Error("Connection popup stayed open after delete.");
+  }
+
+  await page.getByTitle("Undo (Ctrl/Cmd+Z)").click();
+  await page.waitForTimeout(200);
+  if (!(await statusText()).includes("2 connections")) {
+    throw new Error("Undo did not restore the connection.");
+  }
+
+  const second = await edgeBox(0);
+  await page.mouse.click(second.x, second.y);
+  await page.keyboard.press("Delete");
+  await page.waitForTimeout(200);
+  if (!(await statusText()).includes("1 connection")) {
+    throw new Error("Delete key did not remove the selected connection.");
+  }
+  await page.getByTitle("Undo (Ctrl/Cmd+Z)").click();
+  await page.waitForTimeout(200);
+
+  await page.locator(".react-flow__controls-zoomin").click();
+  await page.waitForTimeout(200);
+  const zoomedScale = await viewportScale();
+  if (zoomedScale <= 1) throw new Error(`Zoom-in did not change the scale: ${zoomedScale}`);
+  await page.locator(".zoom-reset-button").click();
+  await page.waitForTimeout(300);
+  const resetScale = await viewportScale();
+  if (Math.abs(resetScale - 1) > 0.001) {
+    throw new Error(`Zoom reset did not return to 100%: ${resetScale}`);
+  }
+
+  if (errors.length) throw new Error(errors.join("\n"));
+  console.log("Connection selection smoke passed", {
+    selectedStyle,
+    scaleBefore,
+    scaleAfter,
+    zoomedScale,
+    resetScale,
+  });
+} finally {
+  await browser.close();
+}

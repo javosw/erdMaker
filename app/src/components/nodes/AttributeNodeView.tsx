@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { AttributeNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
+import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle } from "../NodeHalo";
@@ -16,7 +17,7 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.attribute;
   const stroke = selected ? "var(--erd-selection)" : theme.attributeStroke;
-  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
+  const borderWidth = selectedNodeBorderWidth(theme, theme.attributeStroke, selected);
   const label = node.flags.composite ? `(${node.name})` : node.name;
   const isPartialKey = Boolean(node.flags.unique && parentWeak);
   const gradientId = `attribute-gradient-${node.id}`;
@@ -65,7 +66,7 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
             ry={height / 2 - 9}
             fill="none"
             stroke={stroke}
-            strokeWidth={Math.max(1, theme.nodeBorderWidth - 0.5)}
+            strokeWidth={theme.nodeBorderWidth}
             strokeDasharray={node.flags.derived ? "8 4" : undefined}
           />
         )}

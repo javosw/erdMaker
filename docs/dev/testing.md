@@ -64,6 +64,7 @@ npm run smoke:halo
 npm run smoke:inspector
 npm run smoke:inspector-bottom
 npm run smoke:notation
+npm run smoke:connection
 ```
 
 `npm run smoke` covers:
@@ -134,6 +135,7 @@ npm run smoke:notation
 
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
+- every diagram theme exposing a 2 px node border and an 8 px scrollbar width with thumb/track tokens,
 - app and diagram scopes remaining independent for every pair,
 - the ten app themes and eight diagram themes, including the Office app default and Classic diagram default.
 
@@ -182,7 +184,8 @@ This test exists because the default light colour scheme hid the React Flow
 
 `npm run smoke:label` covers:
 
-- a new label's inspector opening with its `<New>` text focused and selected,
+- a new label of exactly 150 × 40 px with its `<New>` text focused and selected,
+- themeable square scrollbar tokens and an 8 px default width,
 - live resize from the bottom-right handle,
 - undo after a resize,
 - vertical overflow with wrapped text,
@@ -210,6 +213,18 @@ This test exists because the default light colour scheme hid the React Flow
 - the new extension inspector opening after that pulse,
 - the rectangle-plus-diamond associative entity,
 - the halo being hidden while the export class is active.
+
+`npm run smoke:connection` covers:
+
+- selecting a relationship ↔ entity connection with the diagram theme's
+  `edgeSelected` colour,
+- the status bar showing **1 connection selected** and its delete hint,
+- double-clicking the connection without changing zoom,
+- the connection popup showing relationship, entity, min, max, role, exact
+  values and both side selectors,
+- deleting through the popup button and the `Delete` key,
+- undo restoring the deleted connection,
+- the **1:1** control returning the viewport to 100%.
 
 `npm run smoke:notation` covers:
 

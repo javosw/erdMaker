@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { ExtensionNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
+import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
@@ -13,7 +14,7 @@ export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selecte
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.extension;
   const stroke = selected ? "var(--erd-selection)" : theme.extensionStroke;
-  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
+  const borderWidth = selectedNodeBorderWidth(theme, theme.extensionStroke, selected);
   const gradientId = `extension-gradient-${node.id}`;
   const textureId = `extension-texture-${node.id}`;
   const text =

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createEmptyDocument } from "../domain/document";
 import type { AttributeNode, EntityNode, RelationshipNode } from "../domain/types";
 import {
+  NODE_SIZE,
   buildFlowEdges,
   buildFlowNodes,
   type FlowNodeCache,
@@ -33,6 +34,14 @@ const attribute: AttributeNode = {
 };
 
 describe("flow mapping", () => {
+  it("uses 1.20x legacy dimensions for the four EER shapes", () => {
+    expect(NODE_SIZE.entity).toEqual({ width: 120, height: 60 });
+    expect(NODE_SIZE.relationship).toEqual({ width: 144, height: 84 });
+    expect(NODE_SIZE.attribute).toEqual({ width: 120, height: 64.8 });
+    expect(NODE_SIZE.extension).toEqual({ width: 48, height: 48 });
+    expect(NODE_SIZE.label).toEqual({ width: 150, height: 40 });
+  });
+
   it("marks a unique attribute under a weak entity as a partial key", () => {
     const document = createEmptyDocument();
     document.nodes.push(weakEntity, attribute);

@@ -2,6 +2,7 @@ import { memo } from "react";
 import type { NodeProps } from "@xyflow/react";
 import type { RelationshipNode } from "../../domain/types";
 import { NODE_SIZE } from "../../lib/flowMapping";
+import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
@@ -13,7 +14,7 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
   const recentlyAdded = useUiStore((state) => state.recentNodeId === node.id);
   const { width, height } = NODE_SIZE.relationship;
   const stroke = selected ? "var(--erd-selection)" : theme.relationshipStroke;
-  const borderWidth = selected ? theme.nodeBorderWidth + 1.2 : theme.nodeBorderWidth;
+  const borderWidth = selectedNodeBorderWidth(theme, theme.relationshipStroke, selected);
   const gradientId = `relationship-gradient-${node.id}`;
   const textureId = `relationship-texture-${node.id}`;
   const points = `${width / 2},2 ${width - 2},${height / 2} ${width / 2},${height - 2} 2,${height / 2}`;
@@ -55,7 +56,7 @@ export const RelationshipNodeView = memo(function RelationshipNodeView({ data, s
             points={innerPoints}
             fill="none"
             stroke={stroke}
-            strokeWidth={Math.max(1, theme.nodeBorderWidth - 0.5)}
+            strokeWidth={theme.nodeBorderWidth}
             strokeLinejoin="round"
           />
         )}

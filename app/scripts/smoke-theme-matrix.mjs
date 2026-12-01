@@ -102,6 +102,15 @@ try {
     if ((await cssVar("--ui-background-top")) !== appBackground) {
       throw new Error(`Diagram theme ${name} changed the app theme.`);
     }
+    if ((await cssVar("--erd-node-border-width")) !== "2px") {
+      throw new Error(`Diagram theme ${name} does not use a 2 px node border.`);
+    }
+    if ((await cssVar("--erd-label-scrollbar-width")) !== "8px") {
+      throw new Error(`Diagram theme ${name} is missing its scrollbar width.`);
+    }
+    if (!(await cssVar("--erd-label-scrollbar-thumb"))) {
+      throw new Error(`Diagram theme ${name} is missing its scrollbar thumb.`);
+    }
   }
 
   if (errors.length) throw new Error(errors.join("\n"));
