@@ -34,8 +34,8 @@ const attribute: AttributeNode = {
 };
 
 describe("flow mapping", () => {
-  it("uses 1.20x legacy dimensions for the four EER shapes", () => {
-    expect(NODE_SIZE.entity).toEqual({ width: 120, height: 60 });
+  it("uses 1.05x for entities and 1.20x for the other EER shapes", () => {
+    expect(NODE_SIZE.entity).toEqual({ width: 105, height: 52.5 });
     expect(NODE_SIZE.relationship).toEqual({ width: 144, height: 84 });
     expect(NODE_SIZE.attribute).toEqual({ width: 120, height: 64.8 });
     expect(NODE_SIZE.extension).toEqual({ width: 48, height: 48 });

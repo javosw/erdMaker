@@ -26,7 +26,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Role/exact tag | Yes | Yes | ✅ |
 | Selection outline | Red stroke | Theme selection token | ✅ |
 | Label box and resize | Yes | Yes (theme border + triangular grip) | ✅ |
-| Shape dimensions | 100 × 50 / 120 × 70 / 100 × 54 / 40 × 40 | 1.20× legacy | ✅ |
+| Shape dimensions | 100 × 50 / 120 × 70 / 100 × 54 / 40 × 40 | Entity 105 × 52.5 (1.05×); relationship 144 × 84, attribute 120 × 64.8 and extension 48 × 48 (1.20×); label 150 × 40 (1.00×) | ✅ |
 | Node border width | 2 px | 2 px on every diagram theme | ✅ |
 
 ## Interaction

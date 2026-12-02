@@ -95,7 +95,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
 | C-15 | Group zoom and fit view | Done | Zoom in, zoom out and fit view share the React Flow controls; the toolbar fit button is gone. |
 | C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; Classic is now revision 8. |
-| C-17 | Shape sizes at 1.20× legacy | Done | Entity 120 × 60, relationship 144 × 84, attribute 120 × 64.8, extension 48 × 48. New labels keep the legacy 150 × 40 initial size. |
+| C-17 | Shape sizes over legacy | Done | Entity 105 × 52.5 (1.05× legacy); relationship 144 × 84, attribute 120 × 64.8 and extension 48 × 48 (1.20×). New labels keep the legacy 150 × 40 initial size. |
 | C-18 | 2 px borders on every diagram theme | Done | Every diagram theme now uses `nodeBorderWidth: 2`; inner double shapes also use 2 px. Selected outlines stay 2 px when the selection colour differs, with a thicker Monochrome exception. |
 | C-19 | Select and delete connections | Done | Relationship ↔ entity lines are selectable, show full details in a double-click popup and can be deleted from the popup or with Delete, with undo and status-bar feedback. |
 | C-20 | Reset zoom to 100% | Done | The canvas controls include a **1:1** button that returns the viewport scale to 1. |
@@ -279,7 +279,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 46. Inspector popups have no **Duplicate** button, and the underlying duplicate action is removed.
 47. The inspector and canvas context menu never extend below the top edge of the status bar.
 48. Classic light coloured shape borders are darker tints of their fills with at least 4.5:1 contrast, mirroring the brighter Classic Dark borders.
-49. EER shapes use exactly 1.20× the legacy dimensions, and new labels remain 150 × 40.
+49. The entity uses exactly 1.05× the legacy 100 × 50 size; relationship, attribute and extension remain 1.20×, and new labels remain 150 × 40.
 50. Every diagram theme uses 2 px node borders, including inner double shapes.
 51. Relationship ↔ entity connections can be selected, inspected in a double-click popup and deleted with undo.
 52. The canvas controls include a 1:1 reset that returns the zoom to 100%.

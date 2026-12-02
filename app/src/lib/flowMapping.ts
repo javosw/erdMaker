@@ -15,7 +15,7 @@ import { getNode } from "../domain/document";
 import { connectionLabel } from "../domain/schema";
 
 export const NODE_SIZE: Record<DiagramNode["kind"], { width: number; height: number }> = {
-  entity: { width: 120, height: 60 },
+  entity: { width: 105, height: 52.5 },
   relationship: { width: 144, height: 84 },
   attribute: { width: 120, height: 64.8 },
   extension: { width: 48, height: 48 },

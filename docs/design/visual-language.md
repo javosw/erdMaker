@@ -17,7 +17,26 @@ The rewrite keeps the EER notation of the legacy editor. The default app theme i
 
 The associative-entity diamond is inscribed so its corners touch the four sides of the outer rectangle. Accent lines belong to the application chrome, not to the inside of diagram shapes.
 
-Classic uses 1.20× the legacy shape dimensions: entities 120 × 60, relationships 144 × 84, attributes 120 × 64.8 and extensions 48 × 48. New labels keep the legacy 150 × 40 initial size. Every diagram theme uses a 2 px node border; inner double shapes also use 2 px. Selected nodes keep that 2 px border when the selection colour differs from the normal stroke. Monochrome keeps a slightly thicker selected outline because its selection colour is the same as the normal stroke.
+## Element sizes
+
+Current EER elements use a per-shape scale over the legacy dimensions: the
+entity uses the 1.05× scale, while relationships, attributes and extensions
+keep the 1.20× scale. New labels keep the legacy 150 × 40 initial size (1.00×).
+
+| Element | Legacy | Current | Factor |
+| --- | ---: | ---: | ---: |
+| Entity | 100 × 50 | **105 × 52.5** | **1.05×** |
+| Relationship | 120 × 70 | **144 × 84** | **1.20×** |
+| Attribute | 100 × 54 | **120 × 64.8** | **1.20×** |
+| Extension | 40 × 40 | **48 × 48** | **1.20×** |
+| Label | 150 × 40 | **150 × 40** | **1.00×** |
+
+The legacy relationship stores 60 × 35 half-extents and the attribute stores
+50 × 27 radii, so the table uses their full bounding boxes. Every diagram theme
+uses a 2 px node border; inner double shapes also use 2 px. Selected nodes keep
+that 2 px border when the selection colour differs from the normal stroke.
+Monochrome keeps a slightly thicker selected outline because its selection
+colour is the same as the normal stroke.
 
 Classic derives each coloured node border from its fill: a darker shade of the same hue with at least 4.5:1 contrast. Labels use the same neutral slate border as extensions. Classic Dark mirrors the rule with a brighter tint on its dark fills.
 
