@@ -74,6 +74,7 @@ npm run smoke:connection
 `npm run smoke` covers:
 
 - boot and title,
+- the welcome card title, repository icon/link and `window.ERDMAKER_REPO_URL`,
 - add entity/relationship through the canvas context menu and attribute through the inspector,
 - relationship inspector,
 - connection creation,

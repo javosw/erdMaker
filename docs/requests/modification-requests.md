@@ -73,6 +73,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-47 | Welcome card and app icon | Done | The initial card says Welcome to ERD Maker, links the public repository, and the top bar uses the app icon instead of the ER letters. |
 | T-48 | Distinct grayscale tonalities | Done | Diagram Grayscale uses different neutral fill/border steps for entities, relationships, attributes and extensions; light and dark revisions are 8. |
 | T-49 | Candy diagram theme name | Done | The diagram pair is named Candy / Candy Dark; theme ids stay candy-flat / candy-flat-dark for compatibility. |
+| T-50 | Welcome card restyle | Done | The initial card keeps its title, description, tip and repository link but gains clearer type hierarchy, a themed tip callout, a divider and a themed repository button. |
 
 ### Theme update policy
 
@@ -305,3 +306,4 @@ This document consolidates every product, UX, technical, theme, packaging and do
 64. Office Dark uses neutral black-tone backgrounds; Executive is renamed Halogen and Cyberpunk/Hacker Tropical are removed from the bundle.
 65. Diagram Grayscale uses distinct neutral tonalities for each shape type while staying strictly grayscale.
 66. The diagram pair formerly called Candy Flat is named Candy / Candy Dark while keeping its ids.
+67. The welcome card keeps the same title, description, tip and repository link, with a themed tip callout and repository button.

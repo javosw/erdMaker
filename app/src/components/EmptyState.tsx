@@ -13,17 +13,17 @@ export function EmptyState() {
     <div className="empty-state">
       <div className="empty-card">
         <h2>Welcome to ERD Maker</h2>
-        <p>
+        <p className="empty-intro">
           ERD Maker is an open-source, local-first EER diagram editor. Right-click
           anywhere on the canvas to add an entity, a relationship or a label.
           Everything stays in your browser until you save a YAML document.
         </p>
         <p className="empty-hint">
-          Tip: double-click an element to open its floating inspector. Hold Ctrl/Cmd
-          while dragging to move its attribute cluster.
+          <strong>Tip:</strong> double-click an element to open its floating
+          inspector. Hold Ctrl/Cmd while dragging to move its attribute cluster.
         </p>
         <p className="empty-repo">
-          The source code lives in the public repository:{" "}
+          <span>The source code lives in the public repository:</span>
           <a
             className="empty-repo-link"
             href={REPOSITORY_URL}
@@ -33,7 +33,6 @@ export function EmptyState() {
             <GithubIcon />
             github.com/javosw/erdMaker
           </a>
-          .
         </p>
       </div>
     </div>
