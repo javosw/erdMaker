@@ -1481,13 +1481,19 @@ button:disabled {
 }
 
 .help-about-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  overflow-wrap: anywhere;
+  color: var(--ui-accent);
+  font-size: 12px;
+  font-weight: 700;
   text-decoration: none;
 }
 
-.help-about-url {
-  overflow-wrap: anywhere;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 11px;
+.help-about-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 .help-tech-section {

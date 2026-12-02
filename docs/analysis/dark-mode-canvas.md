@@ -95,7 +95,7 @@ checks:
 
 1. Classic starts with a white `.react-flow__background` SVG.
 2. Office Dark paints `#101010`.
-3. Switching the app to Aero Compact Dark does not change that canvas.
+3. Switching the app to Aero Dark does not change that canvas.
 4. Switching back to Classic restores white.
 5. Grayscale paints `#f0f0f0`.
 6. No console or page errors.

@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
-import { BookOpen, ExternalLink, Info, Keyboard, X } from "lucide-react";
+import { BookOpen, Info, Keyboard, X } from "lucide-react";
 import type { HelpView } from "../store/useUiStore";
 import { useUiStore } from "../store/useUiStore";
 import { REPOSITORY_URL } from "../lib/appConstants";
@@ -159,16 +159,15 @@ function AboutContent() {
         </div>
       </div>
       <a
-        className="button primary help-about-link"
+        className="help-about-link"
         href={REPOSITORY_URL}
         target="_blank"
         rel="noreferrer"
+        title="Open the ERD Maker repository"
       >
         <GithubIcon size={16} />
-        View source on GitHub
-        <ExternalLink size={14} />
+        {REPOSITORY_URL}
       </a>
-      <p className="help-about-url">{REPOSITORY_URL}</p>
       <section className="help-tech-section">
         <p className="help-tech-label">Built with</p>
         <div className="help-tech-list">

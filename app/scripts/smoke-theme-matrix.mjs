@@ -15,12 +15,12 @@ page.on("console", (message) => {
 });
 
 const APP_THEMES = [
-  ["Aero Compact", "#f4fdff"],
-  ["Aero Compact Dark", "#0c2028"],
+  ["Aero", "#f4fdff"],
+  ["Aero Dark", "#0c2028"],
   ["Aero Flow", "#f0feff"],
   ["Aero Flow Dark", "#0a3342"],
-  ["Lagoon Flat", "#ecfdf5"],
-  ["Lagoon Flat Dark", "#031a1a"],
+  ["Lagoon", "#ecfdf5"],
+  ["Lagoon Dark", "#031a1a"],
   ["Monochrome", "#ffffff"],
   ["Monochrome Dark", "#000000"],
   ["Grayscale", "#ffffff"],
@@ -29,8 +29,8 @@ const APP_THEMES = [
   ["Joy Dark", "#121a2e"],
   ["Office", "#ffffff"],
   ["Office Dark", "#1a1a1a"],
-  ["Pop Flat", "#fff7ed"],
-  ["Pop Flat Dark", "#1a1024"],
+  ["Pop", "#fff7ed"],
+  ["Pop Dark", "#1a1024"],
 ];
 
 const DIAGRAM_THEMES = [

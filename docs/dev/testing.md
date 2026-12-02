@@ -20,7 +20,7 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, Aero Flow/Aero Flow Dark, Joy, Pop Flat, Lagoon Flat, Office, Monochrome and Grayscale, plus Candy, Classic, Corporate and Halogen for diagrams.
+- Aero/Aero Dark, Aero Flow/Aero Flow Dark, Joy, Pop, Lagoon, Office, Monochrome and Grayscale, plus Candy, Classic, Corporate and Halogen for diagrams.
 - Office light is the default app theme; Classic light is the default diagram theme.
 - The Monochrome pair uses only `#000000` and `#ffffff`.
 - Grayscale uses neutral grays with stronger tonal separation, grain and solid fills with no gradient.
@@ -152,7 +152,7 @@ npm run smoke:extension-connection
 - `uiMinimapBackground`, `uiMinimapNode`, `uiMinimapMask`, `uiMinimapViewport` and `uiMinimapViewportWidth` reaching the SVG,
 - every diagram node using the same `uiMinimapNode` fill,
 - 3:1 node and viewport-border contrasts against the minimap and the masked surface,
-- the tokens updating when switching to Aero Compact Dark.
+- the tokens updating when switching to Aero Dark.
 
 `npm run smoke:inspector-bottom` covers:
 
@@ -308,5 +308,5 @@ Use the checklist in `docs/design/parity-checklist.md`.
 - Add a Tauri packaging smoke test that launches the AppImage.
 - Add browser tests for the theme update banner and inspector drag.
 - Add a repeatable WebKitGTK screenshot check for the selection flash.
-- Add visual snapshots for Aero Compact and Aero Compact Dark.
+- Add visual snapshots for Aero and Aero Dark.
 - Add fuzz/property tests for YAML parser robustness.

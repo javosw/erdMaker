@@ -48,7 +48,7 @@ green extensions. Its dark canvas is `#101010` rather than pure black. **Joy**
 is available as an app-only palette. **Classic Dark** keeps the legacy
 flat hue mapping on a `#111318` canvas with bright strokes.
 
-Additional app families are **Pop Flat**, **Aero Flow** and **Lagoon Flat**.
+Additional app families are **Pop**, **Aero Flow** and **Lagoon**.
 Additional diagram families are **Candy**, **Corporate** and **Halogen**. All are available in light/dark pairs.
 **Monochrome** uses only `#000000` and `#ffffff`, with no grays and no texture;
 **Grayscale** assigns distinct neutral tonal steps to entities, relationships,

@@ -63,7 +63,7 @@ try {
   if (!appPreviewBox || appPreviewBox.width < 220 || appPreviewBox.height < 100) {
     throw new Error(`The app preview is too small: ${JSON.stringify(appPreviewBox)}`);
   }
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  await page.getByRole("button", { name: /Aero Dark/ }).first().click();
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {
     throw new Error("The app theme did not change.");
   }

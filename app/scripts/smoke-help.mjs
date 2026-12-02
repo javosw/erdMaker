@@ -45,8 +45,11 @@ try {
   const aboutLink = page.locator(
     '.help-about-link[href="https://github.com/javosw/erdMaker"]',
   );
-  if ((await aboutLink.count()) !== 1) {
-    throw new Error("The About tab does not link to the repository.");
+  if ((await aboutLink.count()) !== 1 || (await aboutLink.locator("svg").count()) !== 1) {
+    throw new Error("The About tab does not link to the repository with an icon.");
+  }
+  if (!(await aboutLink.innerText()).includes("github.com/javosw/erdMaker")) {
+    throw new Error("The About repository link does not show the URL.");
   }
   if ((await page.locator(".help-about-mark").getAttribute("src")) !== "/icon.svg") {
     throw new Error("The About tab does not use the app icon.");

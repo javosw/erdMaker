@@ -120,7 +120,7 @@ try {
     throw new Error(`Diagram theme did not apply: ${diagramBackground}`);
   }
   await page.getByRole("tab", { name: "App" }).click();
-  await page.getByRole("button", { name: /Aero Compact Dark/ }).first().click();
+  await page.getByRole("button", { name: /Aero Dark/ }).first().click();
   const appBackground = await page.locator(".app").evaluate((element) =>
     getComputedStyle(element).getPropertyValue("--ui-background-top").trim(),
   );

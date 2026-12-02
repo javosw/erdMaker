@@ -88,7 +88,7 @@ try {
   }
 
   await page.getByRole("tab", { name: "App", exact: true }).click();
-  await clickTheme("Aero Compact Dark");
+  await clickTheme("Aero Dark");
   const darkApp = await backgrounds();
   if (darkApp.svg !== rgb("#101010")) {
     throw new Error(`Changing the app theme altered the diagram canvas: ${darkApp.svg}`);

@@ -2,7 +2,7 @@
   "version": 1,
   "scope": "app",
   "id": "lagoon-flat-dark",
-  "name": "Lagoon Flat Dark",
+  "name": "Lagoon Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

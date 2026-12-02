@@ -2,7 +2,7 @@
   "version": 1,
   "scope": "app",
   "id": "aero-compact-dark",
-  "name": "Aero Compact Dark",
+  "name": "Aero Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

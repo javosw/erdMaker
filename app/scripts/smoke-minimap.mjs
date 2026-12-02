@@ -169,7 +169,7 @@ try {
     throw new Error(`The viewport border disappears over the mask: ${maskedContrast.toFixed(2)}`);
   }
 
-  await clickAppTheme("Aero Compact Dark");
+  await clickAppTheme("Aero Dark");
   const dark = await minimapState();
   if (dark.vars.background !== "#122a32" || dark.vars.viewport !== "#67e8f9") {
     throw new Error(`The dark minimap tokens did not apply: ${JSON.stringify(dark.vars)}`);

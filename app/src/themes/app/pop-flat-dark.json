@@ -2,7 +2,7 @@
   "version": 1,
   "scope": "app",
   "id": "pop-flat-dark",
-  "name": "Pop Flat Dark",
+  "name": "Pop Dark",
   "tokens": {
     "revision": 1,
     "mode": "dark",

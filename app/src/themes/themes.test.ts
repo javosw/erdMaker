@@ -114,6 +114,15 @@ describe("theme registry", () => {
     expect(getDiagramTheme("candy-flat-dark").name).toBe("Candy Dark");
   });
 
+  it("uses the shortened app theme names while keeping their ids", () => {
+    expect(getAppTheme("aero-compact").name).toBe("Aero");
+    expect(getAppTheme("aero-compact-dark").name).toBe("Aero Dark");
+    expect(getAppTheme("lagoon-flat").name).toBe("Lagoon");
+    expect(getAppTheme("lagoon-flat-dark").name).toBe("Lagoon Dark");
+    expect(getAppTheme("pop-flat").name).toBe("Pop");
+    expect(getAppTheme("pop-flat-dark").name).toBe("Pop Dark");
+  });
+
   it("loads the bundled app themes", () => {
     expect(APP_THEMES.length).toBe(16);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);

@@ -199,7 +199,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact and Aero Flow pairs, the Joy, Pop Flat and Lagoon Flat app pairs, the Office/Monochrome/Grayscale pairs and the Candy/Classic/Corporate/Halogen diagram pairs exist;
+- the Aero and Aero Flow pairs, the Joy, Pop and Lagoon app pairs, the Office/Monochrome/Grayscale pairs and the Candy/Classic/Corporate/Halogen diagram pairs exist;
 - Office light is the default app theme and Classic light is the default diagram theme;
 - the Monochrome pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;

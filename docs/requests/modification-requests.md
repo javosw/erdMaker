@@ -31,8 +31,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-05 | User can load their own diagram themes | Done | Import `.erd-theme.json` from the Custom tab of the Theme dialog. |
 | T-06 | User can export/remove diagram themes | Done | Export current, save current, remove custom theme. |
 | T-07 | App and diagram themes must be compact | Done | Zod enforces compact radii, spacing, padding and border ranges. |
-| T-08 | Aero Compact default | Done | Initially the app default; superseded by T-23. |
-| T-09 | Aero Compact Dark | Done | App variant; still available. |
+| T-08 | Aero default | Done | Initially the app default; superseded by T-23. The theme is now named Aero. |
+| T-09 | Aero Dark | Done | App variant; still available. |
 | T-10 | Diagram theme discoverability | Done | One Theme button opens a dialog with App, Diagram and Custom tabs. |
 | T-11 | Theme revisioning | Done | Every theme has a `revision`; newer library revisions produce a manual update banner. |
 | T-12 | Never update themes automatically | Done | Opening and saving preserve the embedded snapshot; applying is explicit. |
@@ -43,7 +43,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-17 | Custom theme management | Done | The Custom tab imports, exports, saves, removes and edits user diagram themes. |
 | T-18 | Themeable connection halo | Done | Diagram themes expose `connectionHalo` and `connectionHaloWidth`; revision 3. |
 | T-19 | Theme interface redesign | Done | Two-pane workbench, search, live previews, grouped editor and contextual actions. |
-| T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero Compact/Aero Compact Dark (app) plus Classic (diagram). Later requests added the pairs below. |
+| T-20 | Reduce bundled themes | Superseded | The initial reduced set was Aero/Aero Dark (app) plus Classic (diagram). Later requests added the pairs below. |
 | T-21 | High contrast theme pairs | Superseded | Colorful remains an app-only pair; Reserved remains available for app and diagram. The Colorful diagram pair was removed by T-27. |
 | T-22 | Classic Dark | Done | Dark legacy diagram palette on a `#111318` canvas with bright strokes. |
 | T-23 | Default app theme | Superseded | High Contrast Reserved was the previous fresh-install default. T-29 renames it to Office; Office Light remains the default app theme, while T-32 makes Classic Light the default diagram theme. |
@@ -65,7 +65,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-39 | Slower vertical label wheel | Done | Vertical wheel travel in labels uses 25% of the horizontal reference pace, on both the text and the rail. |
 | T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `docs/dev/yaml-performance.md`. |
 | T-41 | Import integrity hardening and visual lookup index | Done | Rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute cycles; `buildFlowNodes`/`buildFlowEdges` use id maps instead of linear searches. |
-| T-42 | Additional theme pairs | Done | App: Pop Flat, Aero Flow (flow chrome texture) and Lagoon Flat light/dark. Diagram: Candy, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
+| T-42 | Additional theme pairs | Done | App: Pop, Aero Flow (flow chrome texture) and Lagoon light/dark. Diagram: Candy, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
 | T-43 | Themeable diagram selection box | Done | `selectionBoxStroke` and `selectionBoxWidth` are diagram-theme tokens; the drag selection box uses them and is tested for contrast against every canvas. |
 | T-44 | Single-colour app-themed minimap | Done | Every minimap node uses one `uiMinimapNode` colour; frame, node, mask and viewport are controlled by app-theme tokens and contrast-checked. |
 | T-45 | Themeable full-width popup delete buttons | Done | Inspector and connection popups use `uiDanger`, `uiDangerText`, `uiDangerHover` and `uiDangerBorder`; the Delete button spans the popup content width in every app theme. |
@@ -85,6 +85,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-59 | Swap drag modifiers | Done | Box selection now uses Ctrl/Cmd+drag. The coherent attribute-cluster drag now uses Shift+drag. Ctrl/Cmd+click remains the only multi-select click. |
 | T-60 | About technologies | Done | The About panel lists React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, YAML, CodeMirror 6, Radix UI, html-to-image and Tauri 2. |
 | T-61 | Help guide title | Done | The instructions section is titled and labelled **User guide** instead of "How to use ERD Maker". |
+| T-62 | Shorten app theme names | Done | Aero Compact becomes Aero, Lagoon Flat becomes Lagoon and Pop Flat becomes Pop, including their dark variants. Theme ids stay unchanged for compatibility. |
+| T-63 | About repository link | Done | The About panel removes the GitHub button and keeps a single repository URL link with a GitHub icon on its left. |
 
 ### Theme update policy
 
@@ -309,7 +311,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.
 57. YAML import rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute parent cycles; descendant traversal is cycle-safe.
 58. `npm run bench:yaml` reports import, export, format and visual-conversion timings for large generated documents.
-59. The theme library includes Pop Flat, Aero Flow and Lagoon Flat app pairs plus Candy, Corporate and Halogen diagram pairs, each in light and dark mode.
+59. The theme library includes Aero, Pop, Lagoon and Aero Flow app pairs plus Candy, Corporate and Halogen diagram pairs, each in light and dark mode.
 60. The diagram drag-selection box uses the diagram theme selection-box tokens and remains visible with at least 3:1 contrast against every canvas.
 61. Every minimap node uses one app-theme colour; the minimap frame, node colour, radius, mask and viewport are app-theme tokens and keep 3:1 contrast.
 62. Popup Delete buttons inherit the app danger tokens and span the popup content width.
@@ -329,3 +331,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 76. Deletable relationship and extension-child lines show a solid theme `connectionHalo` band with the same thickness style as node halos on hover and while selected, and the halo is excluded from PNG exports.
 77. Ctrl/Cmd+drag draws a box selection; Shift+drag moves the coherent attribute cluster.
 78. The About panel lists the technologies used by the app.
+79. The app theme pairs are named Aero/Aero Dark, Lagoon/Lagoon Dark and Pop/Pop Dark; their ids stay aero-compact, lagoon-flat and pop-flat for compatibility.
+80. The About panel shows the repository URL as a link with a GitHub icon on its left and no button.
