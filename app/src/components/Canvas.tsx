@@ -36,6 +36,7 @@ import {
 import { statusBarTop } from "../lib/layout";
 import { getCoherentDragIds } from "../domain/neighbors";
 import { canConnectNodes } from "../domain/connections";
+import { extensionChildSelectionId } from "../domain/edgeSelection";
 import { EntityNodeView } from "./nodes/EntityNodeView";
 import { RelationshipNodeView } from "./nodes/RelationshipNodeView";
 import { AttributeNodeView } from "./nodes/AttributeNodeView";
@@ -62,6 +63,17 @@ const edgeTypes: EdgeTypes = {
 const MIN_ZOOM = 0.05;
 const MAX_ZOOM = 2.5;
 const NO_SELECTION: string[] = [];
+
+function isMultiSelectModifier(event: {
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+}) {
+  const primary = event.ctrlKey || event.metaKey;
+  // Ctrl/Cmd-click is the only multi-select gesture. Shift is reserved for
+  // box selection, so Shift-click and Ctrl/Cmd+Shift-click stay normal clicks.
+  return primary && !event.shiftKey;
+}
 
 declare global {
   interface Window {
@@ -106,6 +118,8 @@ export function Canvas() {
   const {
     screenToFlowPosition,
     getViewport,
+    zoomIn,
+    zoomOut,
     zoomTo,
     setViewport: setFlowViewport,
   } = useReactFlow();
@@ -270,7 +284,7 @@ export function Canvas() {
     node: EerFlowNode,
   ) => {
     setConnectionPopup(null);
-    if (!(event.ctrlKey || event.metaKey || event.shiftKey)) return;
+    if (!isMultiSelectModifier(event)) return;
     const snapshot = modifiedClickSelection.current;
     modifiedClickSelection.current = null;
     if (!snapshot || snapshot.nodeId !== node.id) return;
@@ -280,12 +294,19 @@ export function Canvas() {
     setSelection(next);
   };
 
-  const connectionIdFromEdge = (edge: EerFlowEdge): string | null =>
-    edge.data?.kind === "relationship" ? edge.data.connection?.id ?? null : null;
+  const connectionIdFromEdge = (edge: EerFlowEdge): string | null => {
+    if (edge.data?.kind === "relationship") {
+      return edge.data.connection?.id ?? null;
+    }
+    if (edge.data?.kind === "extension-child") {
+      return extensionChildSelectionId(edge.source, edge.target);
+    }
+    return null;
+  };
 
   const onEdgeClick = (_event: ReactMouseEvent, edge: EerFlowEdge) => {
     const connectionId = connectionIdFromEdge(edge);
-    if (!connectionId) return;
+    if (!connectionId || edge.data?.kind === "extension-child") return;
     selectConnection(connectionId);
     setConnectionPopup(null);
   };
@@ -303,15 +324,23 @@ export function Canvas() {
     });
   };
 
-  const openCanvasMenu = (event: MouseEvent | ReactMouseEvent) => {
-    event.preventDefault();
-    const point = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+  const openAddMenuAt = (clientX: number, clientY: number) => {
+    const point = screenToFlowPosition({ x: clientX, y: clientY });
     setCanvasMenu({
-      x: event.clientX,
-      y: event.clientY,
+      x: clientX,
+      y: clientY,
       flowX: point.x,
       flowY: point.y,
     });
+  };
+
+  const handleCanvasDoubleClick = (event: ReactMouseEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (!(target instanceof Element) || !target.classList.contains("react-flow__pane")) {
+      return;
+    }
+    event.preventDefault();
+    openAddMenuAt(event.clientX, event.clientY);
   };
 
   const addAtMenu = (kind: NewNodeKind) => {
@@ -330,13 +359,13 @@ export function Canvas() {
     setCanvasMenu(null);
   };
 
-  // React Flow's multiSelectionKeyCode would make Ctrl/Cmd+drag a group drag,
-  // which conflicts with the coherent attribute-cluster drag. Capture the
-  // modifier + selection before React Flow handles the click and apply the
-  // toggle ourselves after onNodeClick.
+  // React Flow's built-in multi-selection modifier is disabled; Ctrl/Cmd-click
+  // is handled here so it does not conflict with the coherent Ctrl/Cmd
+  // attribute-cluster drag. Capture the modifier + selection before React Flow
+  // handles the click and apply the toggle after onNodeClick.
   useEffect(() => {
     const captureModifiedClick = (event: PointerEvent) => {
-      if (!(event.ctrlKey || event.metaKey || event.shiftKey)) {
+      if (!isMultiSelectModifier(event)) {
         modifiedClickSelection.current = null;
         return;
       }
@@ -377,10 +406,36 @@ export function Canvas() {
     };
   }, [canvasMenu]);
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey)) return;
+      const target = event.target as HTMLElement | null;
+      const editing =
+        target instanceof HTMLInputElement ||
+        target instanceof HTMLTextAreaElement ||
+        target instanceof HTMLSelectElement ||
+        target?.isContentEditable;
+      if (editing) return;
+
+      const zoomInKey = event.key === "+" || event.key === "=";
+      const zoomOutKey = event.key === "-" || event.key === "_";
+      const resetKey = event.key === "0";
+      if (!zoomInKey && !zoomOutKey && !resetKey) return;
+
+      event.preventDefault();
+      if (window.document.querySelector(".dialog-overlay")) return;
+      if (zoomInKey) void zoomIn({ duration: 120 });
+      else if (zoomOutKey) void zoomOut({ duration: 120 });
+      else void zoomTo(1, { duration: 120 });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [zoomIn, zoomOut, zoomTo]);
+
   const canvasMenuBottom = statusBarTop();
 
   return (
-    <div className="canvas-shell">
+    <div className="canvas-shell" onDoubleClick={handleCanvasDoubleClick}>
       <ReactFlow
         nodes={nodes}
         edges={edges}
@@ -406,8 +461,9 @@ export function Canvas() {
           setConnectionPopup(null);
         }}
         onMoveEnd={(_event, nextViewport) => setViewport(nextViewport)}
-        onPaneContextMenu={openCanvasMenu}
-        onNodeContextMenu={(event) => openCanvasMenu(event)}
+        onPaneContextMenu={(event) => event.preventDefault()}
+        onNodeContextMenu={(event) => event.preventDefault()}
+        onEdgeContextMenu={(event) => event.preventDefault()}
         onPaneClick={() => {
           clearSelection();
           closeInspector();
@@ -420,7 +476,7 @@ export function Canvas() {
         zoomOnScroll
         zoomActivationKeyCode={["Meta", "Control"]}
         selectionKeyCode="Shift"
-        multiSelectionKeyCode="Alt"
+        multiSelectionKeyCode={null}
         deleteKeyCode={null}
         connectOnClick={false}
         connectionRadius={32}

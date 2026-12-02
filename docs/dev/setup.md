@@ -154,6 +154,8 @@ The legacy app is retained for reference. It is not required to run the rewrite.
 | `npm run smoke:inspector` | Popup drag, new-element inspector, name preselection, add-button timing |
 | `npm run smoke:notation` | Cardinality glyphs, partial keys, composite cascade and legacy microcopy |
 | `npm run smoke:connection` | Connection selection, details popup, deletion, undo and 100% zoom reset |
+| `npm run smoke:help` | Help menu, shortcut dialog, About link, double-click add menu and modal delete guard |
+| `npm run smoke:extension-connection` | Specialization connection popup, info, deletion, Delete key and undo |
 | `npm run dev:server` | Vite dev server at `127.0.0.1:4173` for fast preview |
 | `npm run release` | Interactive release target selection and packaging |
 | `npm run release:appimage` | Build/package only the AppImage |

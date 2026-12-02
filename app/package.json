@@ -35,7 +35,9 @@
     "smoke:inspector": "node scripts/smoke-inspector.mjs",
     "smoke:inspector-bottom": "node scripts/smoke-inspector-bottom.mjs",
     "smoke:notation": "node scripts/smoke-notation.mjs",
-    "smoke:connection": "node scripts/smoke-connection.mjs"
+    "smoke:connection": "node scripts/smoke-connection.mjs",
+    "smoke:help": "node scripts/smoke-help.mjs",
+    "smoke:extension-connection": "node scripts/smoke-extension-connection.mjs"
   },
   "dependencies": {
     "@codemirror/lang-yaml": "^6.1.3",

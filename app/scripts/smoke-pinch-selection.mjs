@@ -27,6 +27,46 @@ try {
   await addNodeFromCanvas(page, "Entity", 500, 400);
   await addNodeFromCanvas(page, "Entity", 850, 400);
 
+  const firstEntity = await page.locator(".eer-entity").nth(0).boundingBox();
+  const secondEntity = await page.locator(".eer-entity").nth(1).boundingBox();
+  if (!firstEntity || !secondEntity) throw new Error("Missing entities for modifier checks.");
+  const firstCenter = {
+    x: firstEntity.x + firstEntity.width / 2,
+    y: firstEntity.y + firstEntity.height / 2,
+  };
+  const secondCenter = {
+    x: secondEntity.x + secondEntity.width / 2,
+    y: secondEntity.y + secondEntity.height / 2,
+  };
+  await page.mouse.click(firstCenter.x, firstCenter.y);
+  await page.keyboard.down("Alt");
+  await page.mouse.click(secondCenter.x, secondCenter.y);
+  await page.keyboard.up("Alt");
+  await page.waitForTimeout(120);
+  if ((await page.locator(".react-flow__node.selected").count()) !== 1) {
+    throw new Error("Alt+click still creates a multi-selection.");
+  }
+  await page.mouse.click(firstCenter.x, firstCenter.y);
+  await page.keyboard.down("Shift");
+  await page.mouse.click(secondCenter.x, secondCenter.y);
+  await page.keyboard.up("Shift");
+  await page.waitForTimeout(120);
+  if ((await page.locator(".react-flow__node.selected").count()) !== 1) {
+    throw new Error("Shift+click is still a multi-selection shortcut.");
+  }
+  await page.mouse.click(firstCenter.x, firstCenter.y);
+  await page.keyboard.down("Control");
+  await page.keyboard.down("Shift");
+  await page.mouse.click(secondCenter.x, secondCenter.y);
+  await page.keyboard.up("Shift");
+  await page.keyboard.up("Control");
+  await page.waitForTimeout(120);
+  if ((await page.locator(".react-flow__node.selected").count()) !== 1) {
+    throw new Error("Ctrl/Cmd+Shift+click is still a multi-selection shortcut.");
+  }
+  await page.mouse.click(200, 760);
+  await page.waitForTimeout(120);
+
   for (const selector of [".canvas-shell", ".react-flow", ".react-flow__pane"]) {
     const userSelect = await page
       .locator(selector)
@@ -151,6 +191,26 @@ try {
   await page.waitForSelector(".eer-attribute");
   await page.locator(".inspector-popup button[title='Close']").click();
   await page.waitForTimeout(350);
+  await page.mouse.click(200, 760);
+  await page.waitForTimeout(120);
+
+  const attributeHoverBox = await page.locator(".eer-attribute").first().boundingBox();
+  if (!attributeHoverBox) throw new Error("No attribute box for hover halo.");
+  await page.mouse.move(
+    attributeHoverBox.x + attributeHoverBox.width / 2,
+    attributeHoverBox.y + attributeHoverBox.height / 2,
+  );
+  await page.waitForTimeout(180);
+  const attributeHoverOpacity = await page
+    .locator(".eer-attribute .eer-halo-visible")
+    .first()
+    .evaluate((element) => getComputedStyle(element).opacity);
+  if (attributeHoverOpacity !== "1") {
+    throw new Error(`Attribute halo did not appear on hover: ${attributeHoverOpacity}`);
+  }
+  await page.mouse.move(1200, 800);
+  await page.waitForTimeout(120);
+
   await addNodeFromCanvas(page, "Label", 1050, 650);
   await page.mouse.click(200, 760);
   await page.waitForTimeout(150);

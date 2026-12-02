@@ -27,8 +27,13 @@ import {
   nextConnectionId,
   nextNodeId,
   removeConnectionFromDocument,
+  removeExtensionChildFromDocument,
   updateConnectionInDocument,
 } from "../domain/document";
+import {
+  extensionChildSelectionId,
+  parseExtensionChildSelectionId,
+} from "../domain/edgeSelection";
 
 const STORAGE_KEY = "erdmaker.offline.workspace.v1";
 const HISTORY_LIMIT = 100;
@@ -110,6 +115,7 @@ interface DiagramStore {
     patch: Partial<Omit<Connection, "id" | "relationshipId" | "entityId">>,
   ) => void;
   deleteConnection: (id: string) => void;
+  deleteExtensionChild: (extensionId: string, entityId: string) => void;
 
   setTitle: (title: string) => void;
   setDescription: (description: string) => void;
@@ -254,7 +260,18 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
     deleteSelected: () => {
       const { selectedConnectionId, selectedIds } = get();
       if (selectedConnectionId) {
-        commit((draft) => removeConnectionFromDocument(draft, selectedConnectionId));
+        const extensionChild = parseExtensionChildSelectionId(selectedConnectionId);
+        if (extensionChild) {
+          commit((draft) =>
+            removeExtensionChildFromDocument(
+              draft,
+              extensionChild.extensionId,
+              extensionChild.entityId,
+            ),
+          );
+        } else {
+          commit((draft) => removeConnectionFromDocument(draft, selectedConnectionId));
+        }
         set({ selectedConnectionId: null });
         return;
       }
@@ -500,6 +517,14 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
       set((state) => ({
         selectedConnectionId:
           state.selectedConnectionId === id ? null : state.selectedConnectionId,
+      }));
+    },
+    deleteExtensionChild: (extensionId, entityId) => {
+      const selectionId = extensionChildSelectionId(extensionId, entityId);
+      commit((draft) => removeExtensionChildFromDocument(draft, extensionId, entityId));
+      set((state) => ({
+        selectedConnectionId:
+          state.selectedConnectionId === selectionId ? null : state.selectedConnectionId,
       }));
     },
 

@@ -34,7 +34,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Item | Legacy | Rewrite | Notes |
 |---|---|---|---|
 | Single selection | Yes | Yes | |
-| Multi-selection | No | Yes | Shift+click and box selection |
+| Multi-selection | No | Yes | Ctrl/Cmd+click and box selection |
 | Drag one element | Yes | Yes | |
 | Move attributes with entity | Yes | No by default | Deliberate: `Ctrl/Cmd+drag` moves neighbours |
 | Move neighbours with modifier | No | Yes | One hop |
@@ -45,7 +45,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 | Infinite canvas | No | Yes | React Flow |
 | Zoom/pan | No | Yes | |
 | Drag-to-connect | No | Yes | Plus inspector fallback |
-| Select connection line | No | Yes | Double-click details popup; Delete removes |
+| Select connection line | No | Yes | Relationship and extension-child lines open a details popup on double-click; Delete removes |
 | Zoom reset 100% | No | Yes | **1:1** control |
 | Inline label editing | No | No | Inspector textarea |
 | Touch support | Partial | React Flow + HTML controls | |
@@ -97,6 +97,6 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 21. Pinch on the touchpad; verify only the diagram zooms.
 22. Hover an entity/relationship/extension; drag from its halo to a valid target; verify the target halo and connection.
 23. Ctrl/Cmd+drag an entity; verify only it and its attributes move.
-24. Select a relationship ↔ entity line; verify the status bar, double-click the line, inspect the full connection popup, delete it and undo.
+24. Select a relationship ↔ entity line; verify the status bar, double-click the line, inspect the full connection popup, delete it and undo. Repeat with an extension-child specialization line and verify only its child is removed.
 25. Zoom in and use the **1:1** control; verify the viewport returns to 100%.
 26. Reload; verify the last document and viewport restore.

@@ -1,4 +1,5 @@
 import { MousePointer2 } from "lucide-react";
+import { parseExtensionChildSelectionId } from "../domain/edgeSelection";
 import { useDiagramStore } from "../store/useDiagramStore";
 
 export function StatusBar() {
@@ -7,6 +8,9 @@ export function StatusBar() {
   const selectedConnectionId = useDiagramStore((state) => state.selectedConnectionId);
   const entities = document.nodes.filter((node) => node.kind === "entity").length;
   const relationships = document.nodes.filter((node) => node.kind === "relationship").length;
+  const isExtensionChildSelection = Boolean(
+    selectedConnectionId && parseExtensionChildSelectionId(selectedConnectionId),
+  );
 
   return (
     <footer className="status-bar">
@@ -23,15 +27,19 @@ export function StatusBar() {
         </span>
         {selectedIds.length > 0 && <span className="status-selected">{selectedIds.length} selected</span>}
         {selectedConnectionId && (
-          <span className="status-selected">1 connection selected</span>
+          <span className="status-selected">
+            {isExtensionChildSelection ? "1 extension connection selected" : "1 connection selected"}
+          </span>
         )}
       </div>
       <div className="status-hints">
         <MousePointer2 size={13} />
         <span>
           {selectedConnectionId
-            ? "Double-click: connection details · Delete: remove connection"
-            : "Drag: pan · Shift+drag: select box · Ctrl/Cmd/Shift+click: multi-select · Double-click: properties"}
+            ? isExtensionChildSelection
+              ? "Double-click: extension connection details · Delete: remove connection"
+              : "Double-click: connection details · Delete: remove connection"
+            : "Drag: pan · Shift+drag: select box · Ctrl/Cmd+click: multi-select · Double-click canvas: add · Double-click element: properties"}
         </span>
       </div>
     </footer>

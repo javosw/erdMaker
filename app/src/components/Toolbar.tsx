@@ -2,12 +2,16 @@ import { useEffect, useRef } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useReactFlow } from "@xyflow/react";
 import {
+  BookOpen,
+  CircleHelp,
   Code2,
   Download,
   FileDown,
   FilePlus2,
   FolderOpen,
   Image,
+  Info,
+  Keyboard,
   Palette,
   Redo2,
   Save,
@@ -16,6 +20,7 @@ import {
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
 import { REPOSITORY_URL } from "../lib/appConstants";
+import { SHORTCUT_KEYS, shortcutLabel } from "../lib/shortcuts";
 import { createEmptyDocument, createSampleDocument } from "../domain/document";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import type { FileHandleLike } from "../lib/fileSystem";
@@ -52,6 +57,7 @@ export function Toolbar() {
   const showToast = useUiStore((state) => state.showToast);
   const setSourceOpen = useUiStore((state) => state.setSourceOpen);
   const setThemeOpen = useUiStore((state) => state.setThemeOpen);
+  const setHelpView = useUiStore((state) => state.setHelpView);
   const setExporting = useUiStore((state) => state.setExporting);
   const fileHandle = useRef<FileHandleLike | null>(null);
 
@@ -246,20 +252,26 @@ export function Toolbar() {
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu-content" sideOffset={6} align="start">
             <DropdownMenu.Item className="menu-item" onSelect={handleNew}>
-              <FilePlus2 size={15} /> New <span className="menu-shortcut">Ctrl N</span>
+              <FilePlus2 size={15} /> New{" "}
+              <span className="menu-shortcut">
+                {shortcutLabel(SHORTCUT_KEYS.newDocument)}
+              </span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleOpen()}>
-              <FolderOpen size={15} /> Open… <span className="menu-shortcut">Ctrl O</span>
+              <FolderOpen size={15} /> Open…{" "}
+              <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.open)}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={handleExample}>
               <FileDown size={15} /> Load example
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="menu-separator" />
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleSave()}>
-              <Save size={15} /> Save <span className="menu-shortcut">Ctrl S</span>
+              <Save size={15} /> Save{" "}
+              <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.save)}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleSaveAs()}>
-              <Save size={15} /> Save as… <span className="menu-shortcut">Ctrl Shift S</span>
+              <Save size={15} /> Save as…{" "}
+              <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.saveAs)}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleDownloadYaml()}>
               <Download size={15} /> Download YAML copy
@@ -281,7 +293,7 @@ export function Toolbar() {
         <button
           type="button"
           className="toolbar-icon"
-          title="Redo (Ctrl/Cmd+Shift+Z)"
+          title="Redo (Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y)"
           disabled={!future.length}
           onClick={redo}
         >
@@ -330,6 +342,42 @@ export function Toolbar() {
               <DropdownMenu.Separator className="menu-separator" />
               <DropdownMenu.Item className="menu-item" onSelect={() => setSourceOpen(true)}>
                 <Code2 size={15} /> Diagram source (YAML)
+              </DropdownMenu.Item>
+            </DropdownMenu.Content>
+          </DropdownMenu.Portal>
+        </DropdownMenu.Root>
+        <DropdownMenu.Root>
+          <DropdownMenu.Trigger asChild>
+            <button
+              type="button"
+              className="toolbar-button toolbar-help"
+              title="Help"
+              aria-label="Help"
+            >
+              <CircleHelp size={16} />
+              <span className="toolbar-help-label">Help</span>
+            </button>
+          </DropdownMenu.Trigger>
+          <DropdownMenu.Portal>
+            <DropdownMenu.Content className="menu-content" sideOffset={6} align="end">
+              <DropdownMenu.Item
+                className="menu-item"
+                onSelect={() => setHelpView("instructions")}
+              >
+                <BookOpen size={15} /> How to use
+              </DropdownMenu.Item>
+              <DropdownMenu.Item
+                className="menu-item"
+                onSelect={() => setHelpView("shortcuts")}
+              >
+                <Keyboard size={15} /> Keyboard shortcuts
+              </DropdownMenu.Item>
+              <DropdownMenu.Separator className="menu-separator" />
+              <DropdownMenu.Item
+                className="menu-item"
+                onSelect={() => setHelpView("about")}
+              >
+                <Info size={15} /> About ERD Maker
               </DropdownMenu.Item>
             </DropdownMenu.Content>
           </DropdownMenu.Portal>

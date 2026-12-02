@@ -34,7 +34,7 @@ try {
   await page.waitForSelector(".toolbar");
 
   // Legacy microcopy in the canvas creation menu.
-  await page.mouse.click(500, 300, { button: "right" });
+  await page.mouse.dblclick(500, 300);
   const menu = page.locator(".canvas-context-menu");
   await menu.waitFor({ state: "visible" });
   for (const label of ["New Entity", "New Relationship", "New Label"]) {
@@ -44,8 +44,8 @@ try {
   }
   await page.keyboard.press("Escape");
 
-  // A context menu opened near the bottom must stay above the status bar.
-  await page.mouse.click(1200, 850, { button: "right" });
+  // An add menu opened near the bottom must stay above the status bar.
+  await page.mouse.dblclick(1200, 850);
   await menu.waitFor({ state: "visible" });
   const menuBox = await menu.boundingBox();
   const statusTop = await page.locator(".status-bar").evaluate((element) =>

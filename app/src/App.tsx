@@ -8,6 +8,9 @@ const SourceDialog = lazy(() =>
 const ThemePanel = lazy(() =>
   import("./components/ThemePanel").then((module) => ({ default: module.ThemePanel })),
 );
+const HelpDialog = lazy(() =>
+  import("./components/HelpDialog").then((module) => ({ default: module.HelpDialog })),
+);
 import { Toast } from "./components/Toast";
 import { StatusBar } from "./components/StatusBar";
 import { ThemeUpdateBanner } from "./components/ThemeUpdateBanner";
@@ -37,6 +40,7 @@ export default function App() {
         target?.isContentEditable;
 
       if (editing) return;
+      if (document.querySelector(".dialog-overlay")) return;
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "z") {
         event.preventDefault();
         if (event.shiftKey) redo();
@@ -50,6 +54,7 @@ export default function App() {
       }
       if (event.key === "Escape") {
         clearSelection();
+        return;
       }
       if (
         (event.key === "Delete" || event.key === "Backspace") &&
@@ -70,24 +75,8 @@ export default function App() {
       // stops WebKit/Chromium from scaling the whole application UI.
       event.preventDefault();
     };
-    const onZoomKey = (event: KeyboardEvent) => {
-      if (!(event.ctrlKey || event.metaKey)) return;
-      if (!["+", "-", "=", "0"].includes(event.key)) return;
-      const target = event.target as HTMLElement | null;
-      const editing =
-        target instanceof HTMLInputElement ||
-        target instanceof HTMLTextAreaElement ||
-        target instanceof HTMLSelectElement ||
-        target?.isContentEditable;
-      if (editing) return;
-      event.preventDefault();
-    };
     window.addEventListener("wheel", onWheel, { passive: false });
-    window.addEventListener("keydown", onZoomKey);
-    return () => {
-      window.removeEventListener("wheel", onWheel);
-      window.removeEventListener("keydown", onZoomKey);
-    };
+    return () => window.removeEventListener("wheel", onWheel);
   }, []);
 
   const themeVars = useMemo(
@@ -127,6 +116,7 @@ export default function App() {
       <Suspense fallback={null}>
         <SourceDialog />
         <ThemePanel />
+        <HelpDialog />
       </Suspense>
       <Toast />
     </div>

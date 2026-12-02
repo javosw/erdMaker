@@ -151,6 +151,25 @@ try {
     throw new Error(`Zoom reset did not return to 100%: ${resetScale}`);
   }
 
+  await page.keyboard.press("Control+Equal");
+  await page.waitForTimeout(220);
+  const keyboardZoomIn = await viewportScale();
+  if (keyboardZoomIn <= 1) {
+    throw new Error(`Keyboard zoom-in did not change the scale: ${keyboardZoomIn}`);
+  }
+  await page.keyboard.press("Control+Minus");
+  await page.waitForTimeout(220);
+  const keyboardZoomOut = await viewportScale();
+  if (!(keyboardZoomOut < keyboardZoomIn)) {
+    throw new Error(`Keyboard zoom-out did not reduce the scale: ${keyboardZoomOut}`);
+  }
+  await page.keyboard.press("Control+0");
+  await page.waitForTimeout(250);
+  const keyboardReset = await viewportScale();
+  if (Math.abs(keyboardReset - 1) > 0.001) {
+    throw new Error(`Keyboard zoom reset did not return to 100%: ${keyboardReset}`);
+  }
+
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Connection selection smoke passed", {
     selectedStyle,
@@ -158,6 +177,9 @@ try {
     scaleAfter,
     zoomedScale,
     resetScale,
+    keyboardZoomIn,
+    keyboardZoomOut,
+    keyboardReset,
   });
 } finally {
   await browser.close();

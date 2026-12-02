@@ -69,13 +69,15 @@ npm run smoke:inspector
 npm run smoke:inspector-bottom
 npm run smoke:notation
 npm run smoke:connection
+npm run smoke:help
+npm run smoke:extension-connection
 ```
 
 `npm run smoke` covers:
 
 - boot and title,
 - the welcome card title, repository icon/link and `window.ERDMAKER_REPO_URL`,
-- add entity/relationship through the canvas context menu and attribute through the inspector,
+- add entity/relationship through the double-click add menu and attribute through the inspector,
 - relationship inspector,
 - connection creation,
 - multi-selection with Ctrl/Cmd+click,
@@ -210,6 +212,8 @@ This test exists because the default light colour scheme hid the React Flow
 - `user-select: none` on the canvas (WebKitGTK selection-flash guard),
 - the `__erdPinchZoom` canvas bridge,
 - blocking `Ctrl+wheel` page zoom outside the canvas,
+- `Shift+click`, `Alt+click` and `Ctrl/Cmd+Shift+click` no longer creating a multi-selection,
+- the attribute hover halo appearing on mouse-over,
 - `Shift+drag` box selection using the diagram-theme selection-box tokens with a visible contrast, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
 - a plain left drag panning the diagram instead of drawing a selection box.
 
@@ -237,12 +241,30 @@ This test exists because the default light colour scheme hid the React Flow
   values and both side selectors,
 - deleting through the popup button and the `Delete` key,
 - undo restoring the deleted connection,
-- the **1:1** control returning the viewport to 100%.
+- the **1:1** control returning the viewport to 100%,
+- `Ctrl/Cmd++`, `Ctrl/Cmd+-` and `Ctrl/Cmd+0` zooming and resetting the canvas.
+
+`npm run smoke:extension-connection` covers:
+
+- selecting an extension-child line through its direct double-click popup,
+- the popup showing parent entity, child entity, specialization type,
+  participation and cardinality,
+- deleting the child with the popup button,
+- undo restoring the child,
+- Delete removing the selected extension-child connection and undo restoring it.
+
+`npm run smoke:help` covers:
+
+- the Help menu opening the instructions, shortcuts and about tabs,
+- the About tab linking to the repository and using the app icon,
+- Delete being ignored while a modal dialog is open,
+- right-click no longer opening the canvas add menu,
+- double-click on empty canvas opening the add menu.
 
 `npm run smoke:notation` covers:
 
 - the legacy **New Entity / New Relationship / New Label** canvas menu labels,
-- the canvas context menu staying above the status bar,
+- the double-click add menu staying above the status bar,
 - a minimum-zero connection drawing a circle only,
 - a zero-to-one connection drawing a circle and one bar,
 - a zero-to-many connection drawing a circle and a crow's foot,

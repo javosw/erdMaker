@@ -29,13 +29,13 @@ These findings come from a static review of the legacy editor in `src/` and from
 
 - Infinite canvas with zoom/pan.
 - Popup inspector on double-click.
-- Multi-selection with `Shift+click` and box selection.
+- Multi-selection with `Ctrl/Cmd+click` and box selection.
 - `Ctrl/Cmd+drag` to move a node and its direct neighbours.
 - Undo/redo with drag grouping.
 - Local YAML documents with schema validation.
 - Theme tokens stored inside the document.
 - PNG export for the whole diagram or only the selection, cropped to used bounds.
-- Offline-first PWA, no backend.
+- Offline PWA, no backend.
 - Source panel with YAML editing and apply.
 
 ## Next candidates

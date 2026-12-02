@@ -13,6 +13,7 @@ import type {
 } from "../domain/types";
 import { getNode } from "../domain/document";
 import { connectionLabel } from "../domain/schema";
+import { extensionChildSelectionId } from "../domain/edgeSelection";
 
 export const NODE_SIZE: Record<DiagramNode["kind"], { width: number; height: number }> = {
   entity: { width: 105, height: 52.5 },
@@ -196,6 +197,7 @@ export function buildFlowEdges(
     for (const childId of node.childIds) {
       const child = nodesById.get(childId);
       if (child?.kind !== "entity") continue;
+      const selectionId = extensionChildSelectionId(node.id, child.id);
       edges.push({
         id: `extension-child-${node.id}-${childId}`,
         type: "eer",
@@ -208,6 +210,10 @@ export function buildFlowEdges(
           participation: node.participation,
           extensionKind: node.extensionKind,
         },
+        selected: selectionId === selectedConnectionId,
+        // The edge is selected only by its double-click popup. Keeping it out
+        // of React Flow's click selection avoids replacing the path between
+        // the two clicks and allows the native double-click to fire.
         selectable: false,
         focusable: false,
         className: edgeClass(node.id, child.id),

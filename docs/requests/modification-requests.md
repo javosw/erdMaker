@@ -74,6 +74,13 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-48 | Distinct grayscale tonalities | Done | Diagram Grayscale uses different neutral fill/border steps for entities, relationships, attributes and extensions; light and dark revisions are 8. |
 | T-49 | Candy diagram theme name | Done | The diagram pair is named Candy / Candy Dark; theme ids stay candy-flat / candy-flat-dark for compatibility. |
 | T-50 | Welcome card restyle | Done | The initial card keeps its title, description, tip and repository link but gains clearer type hierarchy, a themed tip callout, a divider and a themed repository button. |
+| T-51 | Diagonal app icon | Done | Replaced the app icon with the selected diagonal relationship/entity/attribute icon, regenerated favicon, PWA and Tauri icon sets, and removed rounding from the toolbar mark. |
+| T-52 | Attribute hover halo | Done | Attributes now render the same shape-aware hover halo as entities and relationships while keeping their invisible edge anchor and no connection border. |
+| T-53 | Help menu and shortcut reference | Done | A right-side Help menu opens instructions, a keyboard-shortcut matrix and an About panel with the repository link. Shortcuts are documented in `docs/design/keyboard-shortcuts.md`. |
+| T-54 | Double-click add menu and shortcut cleanup | Done | Empty-canvas double-click opens the add menu; right-click no longer does. Removed the redundant Ctrl/Cmd+Shift+click and hidden Alt+click multi-select paths, added real Ctrl/Cmd +, - and 0 canvas zoom, guarded Delete behind modals and standardised Ctrl/Cmd labels. |
+| T-55 | Remove the former slogan | Done | User-facing copy now describes ERD Maker as open-source and offline; the former "-first" slogan was removed from the app and documentation. |
+| T-56 | Specialization connection popup | Done | Double-clicking an extension-child line selects it and opens a themed popup with parent entity, child entity, specialization/union type, participation, cardinality and a full-width Delete connection button. Delete/Backspace and undo are supported. |
+| T-57 | Single multi-select modifier | Done | Ctrl/Cmd+click is now the only multi-select shortcut. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks; Shift remains the box-selection modifier. |
 
 ### Theme update policy
 
@@ -101,7 +108,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-11 | Extension visual parity | Done | Specialization/union splines restored; the new extension inspector opens after the add pulse; circle size reduced to 48 px. |
 | C-12 | Extension child linking by halo | Done | Extension halo adds child entities only; parent remains fixed. |
 | C-13 | Associative diamond fits the rectangle | Done | The inscribed diamond corners touch the four sides of the outer rectangle. |
-| C-14 | Canvas context menu for new nodes | Done | Right-click adds Entity, Relationship or Label at the clicked point; toolbar add buttons removed. |
+| C-14 | Canvas context menu for new nodes | Done | Right-click originally added Entity, Relationship or Label at the clicked point; toolbar add buttons removed. Superseded by T-54: the add menu now opens on double-click. |
 | C-15 | Group zoom and fit view | Done | Zoom in, zoom out and fit view share the React Flow controls; the toolbar fit button is gone. |
 | C-16 | Classic border tints | Done | Classic light derives each node border from its fill: `#8a5a00` entities, `#155e75` relationships, `#7f1d1d` attributes and `#475569` extensions/labels, all at least 4.5:1 against their fills. Mirror of the Classic Dark logic; Classic is now revision 8. |
 | C-17 | Shape sizes over legacy | Done | Entity 105 × 52.5 (1.05× legacy); relationship 144 × 84, attribute 120 × 64.8 and extension 48 × 48 (1.20×). New labels keep the legacy 150 × 40 initial size. |
@@ -115,7 +122,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | ID | Request | Status | Notes |
 |---|---|---|---|
 | S-01 | Select one element | Done | Click. |
-| S-02 | Multi-select | Done | Shift+click and drag selection box. |
+| S-02 | Multi-select | Done | Original request used Shift+click and a drag selection box. Superseded by T-57: multi-select now uses Ctrl/Cmd+click; Shift remains the box-selection modifier. |
 | S-03 | Move one element without breaking relations | Done | Drag a single element; edges follow. |
 | S-04 | Move a multi-selection | Done | Drag any selected node. |
 | S-05 | Move neighbours with a modifier | Done | Ctrl/Cmd+drag moves the coherent attribute cluster, not the whole EER neighbourhood. |
@@ -129,7 +136,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-13 | Label border | Done | Labels use the diagram theme `labelStroke` token and the same node border width as other shapes. |
 | S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
 | S-15 | Label resize corner | Done | The bottom-right corner is painted inside the label border and uses theme tokens for fill and size. |
-| S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click multi-selects. |
+| S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click originally multi-selected. Superseded by T-57: use Ctrl/Cmd+click only. |
 | S-17 | Selected halos | Done | Every selected element keeps its shape-aware halo lit, including attributes, labels and all members of a multi-selection. |
 
 ## 5. Inspector and popups
@@ -152,7 +159,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-14 | Preselect the element name | Done | The inspector focuses the Name field and selects its text, including composite-child attributes; labels select their text. |
 | I-15 | Remove the Source top-bar button | Done | Source remains available from **Export → Diagram source (YAML)**. |
 | I-16 | Remove Duplicate from inspector popups | Done | The button and its `duplicateNode` store action were removed; the legacy editor has no duplicate command. |
-| I-17 | Keep diagram popups above the bottom bar | Done | The inspector and canvas context menu clamp to the top of the status bar, including after resize and dragging. |
+| I-17 | Keep diagram popups above the bottom bar | Done | The inspector and canvas add menu clamp to the top of the status bar, including after resize and dragging. |
 
 ## 6. Persistence, files and code
 
@@ -260,14 +267,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 18. The dark Office diagram theme uses a non-black canvas and semantic shape colours. Office Light is the default app theme; Classic Light is the default diagram theme.
 19. A document with an embedded legacy theme offers **Use default theme** and repaints the canvas white.
 20. With the OS in dark mode, Classic and every other diagram theme paint the `.react-flow__background` SVG with their own canvas token; app themes never change it.
-21. Right-clicking the canvas opens the themed add menu; the toolbar has no add buttons.
+21. Double-clicking empty canvas opens the themed add menu; right-click does not. The toolbar has no add buttons.
 22. A selected label shows one triangular resize grip and a visible theme border.
 23. Zoom and fit view are grouped in the canvas controls; the toolbar has no fit button.
 24. Classic Dark is available and uses the same semantic shape colours.
 25. New attributes and extensions share the same clockwise radial placement.
 26. The label resize corner is painted inside the border and its fill/size are theme tokens.
 27. A relationship inspector near the bottom edge clamps above the status bar, scrolls to its last control and adapts to window resize.
-28. Left-dragging empty canvas pans; Shift+drag selects a box; Ctrl/Cmd/Shift+click multi-selects.
+28. Left-dragging empty canvas pans; Shift+drag selects a box; only Ctrl/Cmd+click multi-selects. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.
 29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
 30. Monochrome and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
 31. The minimap frame inherits the app theme, and the viewport rectangle uses a theme colour that contrasts with both the minimap background and the masked area.
@@ -286,7 +293,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 44. Opening an inspector focuses the name field and selects its text, including a new child of a composite attribute; a new label selects its text.
 45. The top bar has no **Source** button; the source dialog is available from **Export → Diagram source (YAML)**.
 46. Inspector popups have no **Duplicate** button, and the underlying duplicate action is removed.
-47. The inspector and canvas context menu never extend below the top edge of the status bar.
+47. The inspector and canvas add menu never extend below the top edge of the status bar.
 48. Classic light coloured shape borders are darker tints of their fills with at least 4.5:1 contrast, mirroring the brighter Classic Dark borders.
 49. The entity uses exactly 1.05× the legacy 100 × 50 size; relationship, attribute and extension remain 1.20×, and new labels remain 150 × 40.
 50. Every diagram theme uses 2 px node borders, including inner double shapes.
@@ -307,3 +314,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 65. Diagram Grayscale uses distinct neutral tonalities for each shape type while staying strictly grayscale.
 66. The diagram pair formerly called Candy Flat is named Candy / Candy Dark while keeping its ids.
 67. The welcome card keeps the same title, description, tip and repository link, with a themed tip callout and repository button.
+68. The app icon is the selected diagonal relationship icon, with square corners in the toolbar and matching favicon/PWA/Tauri assets.
+69. Attributes show the shape-aware hover halo just like entities and relationships, without becoming connection targets.
+70. The Help menu opens instructions, keyboard shortcuts and About; About links to the public repository.
+71. Ctrl/Cmd++, Ctrl/Cmd+- and Ctrl/Cmd+0 zoom the canvas; Delete is ignored while a modal dialog is open.
+72. The canonical shortcut matrix lives in `docs/design/keyboard-shortcuts.md` and the visible file/help labels use Ctrl/Cmd consistently.
+73. User-facing copy describes the editor as open-source and offline without the former "-first" slogan.
+74. Double-clicking a specialization/union child connection opens a popup with its parent, child, type, participation and cardinality, and deletes only that extension child with undo support.
+75. Ctrl/Cmd+click is the only multi-select shortcut; Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.

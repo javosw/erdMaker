@@ -25,7 +25,7 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
 
   return (
     <div className={`eer-node eer-attribute${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
-      {selected && <NodeHaloVisual node={node} width={width} height={height} selectionOnly />}
+      <NodeHaloVisual node={node} width={width} height={height} />
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

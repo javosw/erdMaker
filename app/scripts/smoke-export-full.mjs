@@ -26,8 +26,8 @@ try {
   await addNodeFromCanvas(page, "Relationship", 800, 400);
   await addNodeFromCanvas(page, "Label", 600, 520);
   await page.locator(".eer-entity").click();
-  await page.locator(".eer-relationship").click({ modifiers: ["Shift"] });
-  await page.locator(".eer-label").click({ modifiers: ["Shift"] });
+  await page.locator(".eer-relationship").click({ modifiers: ["Control"] });
+  await page.locator(".eer-label").click({ modifiers: ["Control"] });
   await page.waitForTimeout(100);
 
   const selectedBefore = await page.locator(".react-flow__node.selected").count();

@@ -16,7 +16,7 @@ try {
   await addNodeFromCanvas(page, "Entity", 600, 400);
   await addNodeFromCanvas(page, "Relationship", 850, 400);
   await page.locator(".eer-entity").click();
-  await page.locator(".eer-relationship").click({ modifiers: ["Shift"] });
+  await page.locator(".eer-relationship").click({ modifiers: ["Control"] });
   await page.waitForTimeout(100);
 
   const downloadPromise = page.waitForEvent("download", { timeout: 15000 });

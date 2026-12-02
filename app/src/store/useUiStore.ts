@@ -1,11 +1,13 @@
 import { create } from "zustand";
 
 export type ToastKind = "success" | "error" | "info";
+export type HelpView = "instructions" | "shortcuts" | "about";
 
 interface UiStore {
   toast: { id: number; message: string; kind: ToastKind } | null;
   sourceOpen: boolean;
   themeOpen: boolean;
+  helpView: HelpView | null;
   inspectorNodeId: string | null;
   recentNodeId: string | null;
   /**
@@ -18,6 +20,7 @@ interface UiStore {
   dismissToast: () => void;
   setSourceOpen: (open: boolean) => void;
   setThemeOpen: (open: boolean) => void;
+  setHelpView: (view: HelpView | null) => void;
   setExporting: (exporting: boolean) => void;
   flashAddedNode: (nodeId: string) => void;
   openInspector: (nodeId: string) => void;
@@ -34,6 +37,7 @@ export const useUiStore = create<UiStore>((set) => ({
   toast: null,
   sourceOpen: false,
   themeOpen: false,
+  helpView: null,
   inspectorNodeId: null,
   recentNodeId: null,
   exporting: false,
@@ -42,6 +46,7 @@ export const useUiStore = create<UiStore>((set) => ({
   dismissToast: () => set({ toast: null }),
   setSourceOpen: (sourceOpen) => set({ sourceOpen }),
   setThemeOpen: (themeOpen) => set({ themeOpen }),
+  setHelpView: (helpView) => set({ helpView }),
   setExporting: (exporting) => set({ exporting }),
   flashAddedNode: (nodeId) => {
     set({ recentNodeId: nodeId });

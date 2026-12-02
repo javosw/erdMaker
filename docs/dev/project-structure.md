@@ -45,6 +45,7 @@ app/
     │   ├── types.ts          DiagramNode, AppTheme, DiagramTheme
     │   ├── theme.ts          CSS variable mapping, field lists
     │   ├── document.ts       create, IDs, cascade delete, sample
+    │   ├── edgeSelection.ts  encoded extension-child selection ids
     │   ├── schema.ts         Zod, YAML parse/serialize, validation
     │   ├── neighbors.ts      coherent Ctrl/Cmd+drag cluster
     │   └── domain.test.ts    unit tests
@@ -63,15 +64,18 @@ app/
     ├── lib/
     │   ├── flowMapping.ts    domain → React Flow nodes/edges
     │   ├── appConstants.ts   shared repository URL and window global
+    │   ├── shortcuts.ts      keyboard shortcut labels and groups
     │   ├── fileSystem.ts     open/save/download + File System Access API
     │   ├── imageExport.ts    PNG, crop, selection-only
     │   ├── textures.ts       seeded paper/grain SVG tiles and data URLs
     │   └── spawn.ts          staggered spawn positions
     │
     └── components/
-        ├── Canvas.tsx        React Flow host, selection/drag/connect, context menu
-        ├── Toolbar.tsx       file, undo/redo, export, theme, source
+        ├── Canvas.tsx        React Flow host, selection/drag/connect, add menu
+        ├── Toolbar.tsx       file, undo/redo, export, theme, help
         ├── Inspector.tsx     floating editor for the selected node
+        ├── HelpDialog.tsx    instructions, shortcuts and about
+        ├── GithubIcon.tsx    shared GitHub mark
         ├── EmptyState.tsx
         ├── StatusBar.tsx
         ├── Toast.tsx

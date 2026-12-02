@@ -169,7 +169,7 @@ export function NodeHaloVisual({ node, width, height, selectionOnly = false }: N
     fromModel.id !== node.id &&
     canConnectNodes(fromModel, node);
 
-  if (!selectionOnly && (node.kind === "attribute" || node.kind === "label")) {
+  if (!selectionOnly && node.kind === "label") {
     return null;
   }
 

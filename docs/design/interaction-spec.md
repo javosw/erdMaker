@@ -7,7 +7,8 @@ This document describes the interaction model implemented in `app/`.
 | Action | Result |
 |---|---|
 | Click a node | Select only that node. |
-| `Ctrl/Cmd+click` or `Shift+click` a node | Add or remove it from the selection. |
+| `Ctrl/Cmd+click` a node | Add or remove it from the selection. |
+| `Shift+click` or `Ctrl/Cmd+Shift+click` a node | Selects only that node; Shift is reserved for box selection. |
 | Drag on empty canvas | Pan the diagram area. |
 | `Shift+drag` on empty canvas | Box selection. |
 | Click empty canvas | Clear selection and close the inspector. |
@@ -57,21 +58,21 @@ Connected entities, relationships, extension parents and extension children are 
 
 | Action | Where |
 |---|---|
-| New Entity / New Relationship / New Label | Right-click the canvas and choose from the context menu |
+| New Entity / New Relationship / New Label | Double-click empty canvas and choose from the add menu |
 | New Attribute | Entity or relationship inspector |
 | New Attribute | Composite attribute inspector |
 | Add Attribute to Parent | Attribute inspector; creates a sibling |
 | Extend | Entity inspector |
 | Add Connection | Relationship inspector (entity + cardinality) |
 
-The context menu inherits the app theme and adds the node at the clicked canvas
-position. The toolbar has no add buttons. Attributes and extensions share the
-same radial placement around their parent: the first child goes above, then the
-next spots advance clockwise at 45° increments. Context-menu creations open the
-new inspector immediately; buttons inside an inspector wait for their 240 ms
-confirmation before switching. Unchecking **Composite** deletes the attribute's
-child attributes in the same undo entry, matching the legacy editor's ownership
-rule.
+The add menu inherits the app theme and adds the node at the double-clicked
+canvas position. Right-click does not open it. The toolbar has no add buttons.
+Attributes and extensions share the same radial placement around their parent:
+the first child goes above, then the next spots advance clockwise at 45°
+increments. Add-menu creations open the new inspector immediately; buttons
+inside an inspector wait for their 240 ms confirmation before switching.
+Unchecking **Composite** deletes the attribute's child attributes in the same
+undo entry, matching the legacy editor's ownership rule.
 
 ## Connections
 
@@ -90,9 +91,11 @@ Connection borders:
 | Entity | Extension (valid child) | Add child entity |
 | Attribute / label | Anything | No connection border |
 
-The halo appears on hover and turns on for all valid targets while a connection
-is being dragged. Invalid targets do not light up. The node interior remains
-available for selection and dragging.
+The halo appears on hover for entities, relationships, extensions and
+attributes, and turns on for all valid targets while a connection is being
+dragged. Attributes show the hover/selection halo but do not expose a connection
+border or targets. Labels show the halo only while selected. Invalid targets do
+not light up. The node interior remains available for selection and dragging.
 
 Each connection has min, max, role, exact min, exact max, and optional
 relationship/entity side selectors (Auto, Right, Bottom, Left, Top). The side
@@ -102,19 +105,27 @@ parent is fixed; a drag only adds children.
 
 ### Connection selection and deletion
 
-- Only relationship ↔ entity connections are selectable; attribute and
-  extension lines remain derived and non-selectable.
-- A single click selects the connection, clears the node selection, paints the
+- Relationship ↔ entity connections are selectable with a single click.
+- Extension-child connections (specialization or union) are selected by their
+  double-click popup, so the first click does not replace the edge path before
+  the browser can fire the double-click.
+- Attribute and extension-parent lines remain derived and non-selectable.
+- Selecting a relationship connection clears the node selection, paints the
   line with `edgeSelected` / `edgeSelectedWidth` and shows
-  **1 connection selected** in the status bar.
-- Double-clicking the connection opens a themed popup with the complete
-  connection data: relationship, entity, min, max, role, exact values and both
-  side selectors.
-- The popup has a **Delete connection** button. `Delete` / `Backspace` also
-  removes the selected connection while it is selected.
-- Deleting removes the connection from the relationship inspector and updates
-  the status-bar count; the relationship and entity remain. The deletion is
-  undoable.
+  **1 connection selected** in the status bar. An extension-child selection
+  shows **1 extension connection selected**.
+- Double-clicking a relationship connection opens a themed popup with the
+  complete connection data: relationship, entity, min, max, role, exact values
+  and both side selectors.
+- Double-clicking an extension-child connection opens a themed popup with the
+  parent entity, child entity, type (specialization or union), participation and
+  specialization cardinality.
+- Both popups have a full-width **Delete connection** button. `Delete` /
+  `Backspace` also removes the selected connection.
+- Deleting a relationship connection updates the relationship inspector and the
+  status-bar count. Deleting an extension-child connection removes only that
+  child from the extension; the extension and both entities remain. Both
+  deletions are undoable.
 - `Escape`, a click on empty canvas or a node selection closes the popup and
   clears the connection selection.
 
@@ -145,7 +156,7 @@ parent is fixed; a drag only adds children.
 ## History
 
 - `Ctrl/Cmd+Z`: undo.
-- `Ctrl/Cmd+Shift+Z` or `Ctrl+Y`: redo.
+- `Ctrl/Cmd+Shift+Z` or `Ctrl/Cmd+Y`: redo.
 - Drags are grouped into a single entry via `beginTransaction` / `endTransaction`.
 - Text fields commit on blur/Enter so typing does not create one history entry per character.
 - History stores only the document; selection and viewport are not undoable.
@@ -160,6 +171,8 @@ parent is fixed; a drag only adds children.
 | `Ctrl/Cmd+Shift+S` | Save as |
 
 File System Access API is used when available. Other browsers fall back to a file input for open and a download for save.
+
+The canonical shortcut matrix is [`keyboard-shortcuts.md`](keyboard-shortcuts.md).
 
 ## Themes and updates
 
@@ -181,9 +194,10 @@ File System Access API is used when available. Other browsers fall back to a fil
 ## Canvas
 
 - Pan: left, middle or right mouse drag on empty canvas, or scroll.
-- The canvas context menu is clamped above the status bar.
+- The add menu opens on **double-click** over empty canvas and is clamped above the status bar. Right-click does not open it.
 - Box select: `Shift+drag` on empty canvas.
 - Zoom: wheel, or `Ctrl/Cmd` + wheel depending on browser.
+- Keyboard zoom: `Ctrl/Cmd++`, `Ctrl/Cmd+-` and `Ctrl/Cmd+0` (100%).
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
   Linux shell disables WebKitGTK's native page zoom and forwards the gesture to
   the canvas.

@@ -12,6 +12,7 @@ This repository contains two things:
 - **UX findings:** [`analysis/ux-findings.md`](analysis/ux-findings.md)
 - **Dark-mode canvas bug:** [`analysis/dark-mode-canvas.md`](analysis/dark-mode-canvas.md)
 - **New interaction model:** [`design/interaction-spec.md`](design/interaction-spec.md)
+- **Keyboard shortcuts:** [`design/keyboard-shortcuts.md`](design/keyboard-shortcuts.md)
 - **Native YAML format:** [`design/file-format.md`](design/file-format.md)
 - **New architecture:** [`design/architecture.md`](design/architecture.md)
 - **Themes:** [`design/theme-system.md`](design/theme-system.md)
@@ -48,7 +49,7 @@ npm test
 
 ## Principles
 
-- Offline-first, no backend.
+- Works offline, no backend.
 - Native YAML document, lossless round-trip.
 - Local files via File System Access API, with download fallback.
 - Open-source, free technologies only.

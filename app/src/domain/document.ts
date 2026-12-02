@@ -263,6 +263,17 @@ export function removeConnectionFromDocument(draft: DiagramDocument, connectionI
   draft.connections = draft.connections.filter((connection) => connection.id !== connectionId);
 }
 
+export function removeExtensionChildFromDocument(
+  draft: DiagramDocument,
+  extensionId: string,
+  entityId: string,
+): void {
+  const extension = getNode(draft, extensionId);
+  if (extension?.kind === "extension") {
+    extension.childIds = extension.childIds.filter((childId) => childId !== entityId);
+  }
+}
+
 export function updateConnectionInDocument(
   draft: DiagramDocument,
   connectionId: string,

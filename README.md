@@ -19,7 +19,7 @@ Thank you for stopping by!
 
 ## Offline rewrite
 
-This repository also contains a local-first rewrite of the editor in [`app/`](/app), with no backend. It preserves the EER visual language and adds an infinite canvas, local YAML documents, themes, multi-selection, neighbour dragging and undo/redo.
+This repository also contains an offline rewrite of the editor in [`app/`](/app), with no backend. It preserves the EER visual language and adds an infinite canvas, local YAML documents, themes, multi-selection, neighbour dragging and undo/redo.
 
 - Start the app: `cd app && npm install && npm run dev`
 - Linux executable: [`release/linux/`](/release/linux)

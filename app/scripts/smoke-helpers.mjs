@@ -1,7 +1,7 @@
 /**
- * Adds a node through the canvas context menu. The previous toolbar add
- * buttons are intentionally gone, so every smoke test creates nodes the same
- * way a user does.
+ * Adds a node through the canvas add menu. The previous toolbar add buttons
+ * are intentionally gone, so every smoke test creates nodes the same way a
+ * user does: double-click empty canvas.
  */
 export async function waitForNewInspector(page, previousId) {
   const popup = page.locator(".inspector-popup");
@@ -43,7 +43,7 @@ export async function addNodeFromCanvas(page, kind, x = 720, y = 450, options = 
     await popup.waitFor({ state: "detached" });
   }
 
-  await page.mouse.click(x, y, { button: "right" });
+  await page.mouse.dblclick(x, y);
   const menu = page.locator(".canvas-context-menu");
   await menu.waitFor({ state: "visible" });
   await menu.getByRole("menuitem", { name: `New ${kind}` }).click();

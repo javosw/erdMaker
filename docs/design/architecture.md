@@ -8,7 +8,7 @@ The offline editor is in `app/`. It is a React + TypeScript SPA built with Vite.
 ┌────────────────────────────────────────────────────────────┐
 │ UI                                                         │
 │  Toolbar · Canvas · Inspector popup · Source dialog        │
-│  Theme dialog · Status bar · Toast                         │
+│  Theme dialog · Help dialog · Status bar · Toast            │
 ├────────────────────────────────────────────────────────────┤
 │ Canvas projection                                          │
 │  lib/flowMapping.ts → React Flow nodes and edges            │
@@ -70,8 +70,8 @@ The store implements a snapshot history directly, without an extra dependency:
 - React Flow 13 provides infinite coordinates, zoom, pan, selection, connectors, minimap and controls.
 - Custom node components draw EER shapes with inline SVG and theme CSS variables.
 - Connection borders:
-  - Entities, relationships and extensions expose a shape-aware halo handle with a visible hover/target ring and an invisible stroke hit area.
-  - Attributes keep an invisible edge anchor for their derived parent/child lines.
+  - Entities, relationships, extensions and attributes show a shape-aware hover/selection halo.
+  - Entities, relationships and extensions expose a halo handle with an invisible stroke hit area for connections; attributes keep an invisible edge anchor for their derived parent/child lines and have no connection border.
   - A small set of invisible target handles follows the border so React Flow can resolve drops anywhere on the shape.
 - Edge routing uses straight lines (`getStraightPath`), shape-aware endpoints and a custom cardinality glyph at the entity end.
 - The model determines edges; moving nodes never changes the model.

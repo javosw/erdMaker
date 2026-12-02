@@ -1,6 +1,6 @@
 # ERD Maker Offline
 
-Offline, local-first EER diagram editor. No backend, no account, no network calls.
+Offline EER diagram editor. No backend, no account, no network calls.
 
 ## Run
 
@@ -43,6 +43,8 @@ npm run smoke:neighbors
 npm run smoke:export
 npm run smoke:export-full
 npm run smoke:minimap
+npm run smoke:help
+npm run smoke:extension-connection
 ```
 
 ## Document format
@@ -52,15 +54,17 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 ## Interaction cheat sheet
 
 - Click: select.
-- Ctrl/Cmd+click or Shift+click: multi-select.
+- Ctrl/Cmd+click: multi-select. Shift+drag: selection box.
 - Drag empty canvas: pan. Shift+drag: selection box.
-- Right-click canvas: add an entity, relationship or label.
-- Double-click: open the property popup.
-- Zoom and fit view: grouped in the canvas controls at the bottom-left.
+- Double-click empty canvas: add an entity, relationship or label.
+- Double-click an element: open the property popup.
+- Double-click a connection: inspect it and delete it.
+- Zoom and fit view: grouped in the canvas controls at the bottom-left; `Ctrl/Cmd++`, `Ctrl/Cmd+-` and `Ctrl/Cmd+0` also zoom the canvas.
 - Ctrl/Cmd+drag: move a node and its attribute cluster.
 - Ctrl/Cmd+Z: undo.
 - Delete/Backspace: delete selection.
 - File menu: New, Open, Save, Save As, Download YAML copy.
+- Help menu: instructions, keyboard shortcuts and About with the repository link.
 - Export menu: PNG of the whole diagram or only the selection, cropped to used bounds.
 
 ## Themes
@@ -71,7 +75,7 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Diagram default: **Classic** (light); **Classic Dark** is the dark variant.
 - **Joy** is an app-only light/dark pair.
 - Monochrome and grayscale light/dark families: **Monochrome** and **Grayscale**, available for both app and diagram themes. Grayscale uses stronger tonal separation and solid node fills without gradients.
-- App and diagram themes are presented as cards with a use-case description.
+- App and diagram themes are presented as cards with a full preview.
 - Diagram grain textures are token-driven and survive PNG export. The `paper` texture kind remains available for user themes.
 - The minimap inherits the app theme frame and has themeable background, mask and viewport-border colours.
 - Users can import/export diagram themes as `.erd-theme.json`.

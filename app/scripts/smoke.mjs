@@ -31,6 +31,10 @@ try {
   if ((await page.locator(".empty-kicker").count()) !== 0) {
     throw new Error("The old Offline EER editor kicker is still present.");
   }
+  const intro = (await page.locator(".empty-intro").innerText()).toLowerCase();
+  if (!intro.includes("double-click") || intro.includes("local-first")) {
+    throw new Error(`The welcome copy is out of date: ${intro}`);
+  }
   if (
     (await page.locator('.empty-repo-link[href="https://github.com/javosw/erdMaker"]').count()) !== 1 ||
     (await page.locator(".empty-repo-link svg").count()) !== 1
@@ -39,6 +43,12 @@ try {
   }
   if ((await page.locator('img.brand-mark[src="/icon.svg"]').count()) !== 1) {
     throw new Error("The top bar does not use the app icon.");
+  }
+  const brandRadius = await page
+    .locator(".brand-mark")
+    .evaluate((element) => getComputedStyle(element).borderRadius);
+  if (brandRadius !== "0px") {
+    throw new Error(`The app icon is rounded: ${brandRadius}`);
   }
 
   await addNodeFromCanvas(page, "Entity", 600, 400);
