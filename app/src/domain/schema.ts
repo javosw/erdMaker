@@ -180,6 +180,8 @@ function canonicalTheme(theme: DiagramTheme): DiagramTheme {
     labelScrollbarThumb: theme.labelScrollbarThumb,
     labelScrollbarTrack: theme.labelScrollbarTrack,
     selection: theme.selection,
+    selectionBoxStroke: theme.selectionBoxStroke,
+    selectionBoxWidth: theme.selectionBoxWidth,
     connectionHalo: theme.connectionHalo,
     accentLine: theme.accentLine,
     nodeRadius: theme.nodeRadius,

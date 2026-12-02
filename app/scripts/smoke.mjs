@@ -24,6 +24,23 @@ try {
   const initialTitle = await page.title();
   if (!initialTitle.includes("ERD Maker")) throw new Error(`Unexpected title: ${initialTitle}`);
 
+  const welcome = await page.locator(".empty-card h2").textContent();
+  if (welcome !== "Welcome to ERD Maker") {
+    throw new Error(`Unexpected welcome message: ${welcome}`);
+  }
+  if ((await page.locator(".empty-kicker").count()) !== 0) {
+    throw new Error("The old Offline EER editor kicker is still present.");
+  }
+  if (
+    (await page.locator('.empty-repo-link[href="https://github.com/javosw/erdMaker"]').count()) !== 1 ||
+    (await page.locator(".empty-repo-link svg").count()) !== 1
+  ) {
+    throw new Error("The repository icon/link is missing from the welcome card.");
+  }
+  if ((await page.locator('img.brand-mark[src="/icon.svg"]').count()) !== 1) {
+    throw new Error("The top bar does not use the app icon.");
+  }
+
   await addNodeFromCanvas(page, "Entity", 600, 400);
   await addNodeFromCanvas(page, "Relationship", 850, 400);
 

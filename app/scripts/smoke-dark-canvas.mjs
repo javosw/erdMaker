@@ -83,14 +83,14 @@ try {
 
   await clickTheme("Office Dark");
   const darkDiagram = await backgrounds();
-  if (darkDiagram.canvas !== "#0f172a" || darkDiagram.svg !== rgb("#0f172a")) {
+  if (darkDiagram.canvas !== "#101010" || darkDiagram.svg !== rgb("#101010")) {
     throw new Error(`The dark diagram theme was covered: ${JSON.stringify(darkDiagram)}`);
   }
 
   await page.getByRole("tab", { name: "App", exact: true }).click();
   await clickTheme("Aero Compact Dark");
   const darkApp = await backgrounds();
-  if (darkApp.svg !== rgb("#0f172a")) {
+  if (darkApp.svg !== rgb("#101010")) {
     throw new Error(`Changing the app theme altered the diagram canvas: ${darkApp.svg}`);
   }
   if ((await cssVar("--ui-background-top")) !== "#0c2028") {

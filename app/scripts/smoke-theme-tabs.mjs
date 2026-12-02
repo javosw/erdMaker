@@ -47,13 +47,13 @@ try {
   }
 
   await page.getByRole("tab", { name: "App", exact: true }).click();
-  if ((await page.locator(".theme-pick-card").count()) !== 10) {
-    throw new Error("The app theme gallery does not show all ten themes.");
+  if ((await page.locator(".theme-pick-card").count()) !== 16) {
+    throw new Error("The app theme gallery does not show all sixteen themes.");
   }
   if ((await page.locator(".theme-pick-card .theme-card-description").count()) !== 0) {
     throw new Error("App theme cards still render descriptions.");
   }
-  if ((await page.locator(".theme-pick-card .theme-preview-app").count()) !== 10) {
+  if ((await page.locator(".theme-pick-card .theme-preview-app").count()) !== 16) {
     throw new Error("The app theme cards are missing their app previews.");
   }
   const appPreviewBox = await page
@@ -72,13 +72,13 @@ try {
   }
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
-  if ((await page.locator(".theme-pick-card").count()) !== 8) {
-    throw new Error("The diagram theme gallery does not show all eight themes.");
+  if ((await page.locator(".theme-pick-card").count()) !== 14) {
+    throw new Error("The diagram theme gallery does not show all fourteen themes.");
   }
   if ((await page.locator(".theme-pick-card .theme-card-description").count()) !== 0) {
     throw new Error("Diagram theme cards still render descriptions.");
   }
-  if ((await page.locator(".theme-pick-card .theme-preview svg").count()) !== 8) {
+  if ((await page.locator(".theme-pick-card .theme-preview svg").count()) !== 14) {
     throw new Error("The diagram theme cards are missing their full previews.");
   }
   const search = page.locator(".theme-search input");
@@ -177,7 +177,7 @@ try {
 
   await page.getByRole("tab", { name: "Diagram", exact: true }).click();
   await page.getByRole("button", { name: /Office Dark/ }).first().click();
-  if ((await cssVar("--erd-canvas")) !== "#0f172a") {
+  if ((await cssVar("--erd-canvas")) !== "#101010") {
     throw new Error("The Office Dark diagram theme did not apply.");
   }
   if ((await cssVar("--ui-background-top")) !== "#121a2e") {
@@ -186,7 +186,7 @@ try {
   const officeDarkBackground = await page
     .locator(".react-flow")
     .evaluate((element) => getComputedStyle(element).backgroundColor);
-  if (officeDarkBackground !== "rgb(15, 23, 42)") {
+  if (officeDarkBackground !== "rgb(16, 16, 16)") {
     throw new Error(`The Office Dark canvas did not repaint: ${officeDarkBackground}`);
   }
 

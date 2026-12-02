@@ -30,9 +30,20 @@ Required shape:
     "uiAccent": "#0891b2",
     "uiAccentText": "#ffffff",
     "uiAccentLine": "#7dd3e5",
+    "uiDanger": "#dc2626",
+    "uiDangerText": "#ffffff",
+    "uiDangerHover": "#b91c1c",
+    "uiDangerBorder": "#991b1b",
     "uiMinimapBackground": "#ffffff",
+    "uiMinimapBorder": "#a9dce8",
+    "uiMinimapBorderWidth": 1,
+    "uiMinimapRadius": 0,
+    "uiMinimapShadow": "#10313a",
+    "uiMinimapNode": "#0891b2",
+    "uiMinimapNodeRadius": 0,
     "uiMinimapMask": "rgba(16,49,58,0.18)",
     "uiMinimapViewport": "#0e7490",
+    "uiMinimapViewportWidth": 2,
     "uiRadius": 0,
     "uiBorderWidth": 1,
     "uiAccentLineWidth": 1,
@@ -43,27 +54,32 @@ Required shape:
     "uiSpaceMd": 8,
     "uiFontSize": 12,
     "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
-    "uiPanelBlur": 10
+    "uiPanelBlur": 10,
+    "uiTexture": "none"
   }
 }
 ```
 
 ### Minimap tokens
 
-The minimap inherits the app frame (`uiBorder`, `uiBorderWidth`, `uiRadius`) and
-adds three colours:
+The minimap is fully app-themed:
 
 - `uiMinimapBackground`: minimap surface.
+- `uiMinimapBorder`, `uiMinimapBorderWidth`, `uiMinimapRadius` and `uiMinimapShadow`: frame.
+- `uiMinimapNode` and `uiMinimapNodeRadius`: the single colour and corner radius used for every diagram node; diagram-theme node fills are ignored here.
 - `uiMinimapMask`: dim overlay outside the viewport rectangle.
-- `uiMinimapViewport`: viewport rectangle stroke.
+- `uiMinimapViewport` and `uiMinimapViewportWidth`: viewport rectangle.
 
-Keep `uiMinimapViewport` at 3:1 contrast or better against both
-`uiMinimapBackground` and the effective masked surface. `smoke:minimap` checks
-those computed colours.
+Keep `uiMinimapNode` and `uiMinimapViewport` at 3:1 contrast or better against
+`uiMinimapBackground` (and the viewport against the effective masked surface).
+`smoke:minimap` checks the single node colour, frame tokens and computed colours.
+
+Popup **Delete** buttons use `uiDanger`, `uiDangerText`, `uiDangerHover` and
+`uiDangerBorder`, and are stretched to the popup content width.
 
 ## Diagram theme
 
-Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic**, **Office**, and the **Monochrome** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes. **Classic Light** is the default for new documents; the app default is **Office Light**.
+Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled diagram themes are **Classic**, **Office**, **Candy Flat**, **Corporate**, **Halogen**, and the **Monochrome** and **Grayscale** light/dark families; users can import additional themes at runtime. The `paper` texture kind remains available for user themes. **Classic Light** is the default for new documents; the app default is **Office Light**.
 
 ```json
 {
@@ -102,6 +118,8 @@ Location for bundled themes: `app/src/themes/diagram/<id>.json`. The bundled dia
     "labelScrollbarThumb": "#94a3b8",
     "labelScrollbarTrack": "#f1f5f9",
     "selection": "#d62839",
+    "selectionBoxStroke": "#d62839",
+    "selectionBoxWidth": 2,
     "connectionHalo": "#2563eb",
     "accentLine": "#93c5fd",
     "nodeRadius": 0,
@@ -181,7 +199,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 `src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
-- the Aero Compact pair, the Joy app pair, the Office app/diagram pair, the Monochrome and Grayscale pairs, and the Classic pair exist;
+- the Aero Compact and Aero Flow pairs, the Joy, Pop Flat and Lagoon Flat app pairs, the Office/Monochrome/Grayscale pairs and the Candy Flat/Classic/Corporate/Halogen diagram pairs exist;
 - Office light is the default app theme and Classic light is the default diagram theme;
 - the Monochrome pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;

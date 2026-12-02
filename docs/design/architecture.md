@@ -84,8 +84,8 @@ The store implements a snapshot history directly, without an extra dependency:
 - `src/themes/registry.ts` auto-loads and validates them with Zod.
 - App theme: `localStorage`; diagram theme: embedded in `meta.theme`.
 - Node SVGs use `var(--erd-*)`; UI chrome uses `var(--ui-*)`.
-- Bundled app presets are **Aero Compact**, **Joy**, **Office**, **Monochrome** and **Grayscale** light/dark pairs. Bundled diagram presets are **Classic**, **Office**, **Monochrome** and **Grayscale** light/dark pairs. Office light is the default app theme; Classic light is the default diagram theme for new documents.
-- The minimap frame and viewport border inherit app theme tokens; its node colours still come from the diagram theme.
+- Bundled app presets are **Aero Compact**, **Aero Flow**, **Joy**, **Pop Flat**, **Lagoon Flat**, **Office**, **Monochrome** and **Grayscale** light/dark pairs. Bundled diagram presets are **Candy Flat**, **Classic**, **Corporate**, **Halogen**, **Office**, **Monochrome** and **Grayscale** light/dark pairs. Office light is the default app theme; Classic light is the default diagram theme for new documents.
+- The minimap frame, single node colour, background, mask and viewport border inherit app theme tokens; diagram-theme node fills are not used there.
 - Users can import/export/remove their own diagram themes. App themes are bundled.
 - A separate theme file is a template; the diagram keeps its own snapshot.
 - Themes carry a revision. A newer library revision produces a manual “Theme update available” banner; opening and saving never overwrite the diagram theme automatically.

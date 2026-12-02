@@ -24,6 +24,8 @@ import {
 import { Box, Diamond, Type } from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
+import { useThemeStore } from "../store/useThemeStore";
+import { getAppTheme } from "../domain/theme";
 import {
   buildFlowEdges,
   buildFlowNodes,
@@ -85,6 +87,7 @@ type NewNodeKind = "entity" | "relationship" | "label";
 
 export function Canvas() {
   const document = useDiagramStore((state) => state.document);
+  const appTheme = getAppTheme(useThemeStore((state) => state.appThemeId));
   const selectedIds = useDiagramStore((state) => state.selectedIds);
   const selectedConnectionId = useDiagramStore((state) => state.selectedConnectionId);
   const selectConnection = useDiagramStore((state) => state.selectConnection);
@@ -447,21 +450,17 @@ export function Canvas() {
           </ControlButton>
         </Controls>
         <MiniMap
+          className="eer-minimap"
           pannable
           zoomable
-          nodeStrokeWidth={2}
+          nodeColor="var(--ui-minimap-node)"
+          nodeStrokeColor="transparent"
+          nodeStrokeWidth={0}
+          nodeBorderRadius={appTheme.uiMinimapNodeRadius}
           bgColor="var(--ui-minimap-background)"
           maskColor="var(--ui-minimap-mask)"
           maskStrokeColor="var(--ui-minimap-viewport)"
-          maskStrokeWidth={2}
-          nodeColor={(node) => {
-            const kind = (node.data as { node?: { kind?: string } } | undefined)?.node?.kind;
-            if (kind === "entity") return "var(--erd-entity-fill)";
-            if (kind === "relationship") return "var(--erd-relationship-fill)";
-            if (kind === "attribute") return "var(--erd-attribute-fill)";
-            if (kind === "extension") return "var(--erd-extension-fill)";
-            return "var(--erd-label-fill)";
-          }}
+          maskStrokeWidth={appTheme.uiMinimapViewportWidth}
         />
       </ReactFlow>
       {connectionPopup && (

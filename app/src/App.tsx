@@ -115,7 +115,7 @@ export default function App() {
   } as CSSProperties;
 
   return (
-    <div className="app" style={style}>
+    <div className="app" data-app-texture={appTheme.uiTexture} style={style}>
       <ReactFlowProvider>
         <Toolbar />
         <ThemeUpdateBanner />

@@ -35,9 +35,20 @@ export const FALLBACK_APP_THEME: AppTheme = {
   uiAccent: "#1d4ed8",
   uiAccentText: "#ffffff",
   uiAccentLine: "#1e40af",
+  uiDanger: "#b91c1c",
+  uiDangerText: "#ffffff",
+  uiDangerHover: "#991b1b",
+  uiDangerBorder: "#7f1d1d",
   uiMinimapBackground: "#ffffff",
+  uiMinimapBorder: "#64748b",
+  uiMinimapBorderWidth: 1.5,
+  uiMinimapRadius: 0,
+  uiMinimapShadow: "#0f172a",
+  uiMinimapNode: "#1d4ed8",
+  uiMinimapNodeRadius: 0,
   uiMinimapMask: "rgba(15,23,42,0.16)",
   uiMinimapViewport: "#1d4ed8",
+  uiMinimapViewportWidth: 2,
   uiRadius: 0,
   uiBorderWidth: 1.5,
   uiAccentLineWidth: 2,
@@ -49,6 +60,7 @@ export const FALLBACK_APP_THEME: AppTheme = {
   uiFontSize: 12,
   uiFontFamily: '"Inter", "Segoe UI", sans-serif',
   uiPanelBlur: 0,
+  uiTexture: "none",
 };
 
 export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
@@ -84,6 +96,8 @@ export const FALLBACK_DIAGRAM_THEME: DiagramTheme = {
   labelScrollbarThumb: "#94a3b8",
   labelScrollbarTrack: "#f1f5f9",
   selection: "#d62839",
+  selectionBoxStroke: "#2563eb",
+  selectionBoxWidth: 2,
   connectionHalo: "#2563eb",
   accentLine: "#93c5fd",
   nodeRadius: 0,
@@ -148,6 +162,8 @@ const APP_THEME_ALIASES: Record<string, string> = {
 const DIAGRAM_THEME_ALIASES: Record<string, string> = {
   "classic-compact": "classic",
   "classic-compact-dark": "classic-dark",
+  executive: "halogen",
+  "executive-dark": "halogen-dark",
   "high-contrast-reserved": "office",
   "high-contrast-reserved-dark": "office-dark",
   "black-white": "monochrome",
@@ -214,6 +230,12 @@ export function normalizeDiagramTheme(value: unknown): DiagramTheme {
       FALLBACK_DIAGRAM_THEME.labelResizeFill,
     labelResizeSize:
       parsed.data.labelResizeSize ?? FALLBACK_DIAGRAM_THEME.labelResizeSize,
+    selectionBoxStroke:
+      parsed.data.selectionBoxStroke ??
+      parsed.data.edgeSelected ??
+      FALLBACK_DIAGRAM_THEME.selectionBoxStroke,
+    selectionBoxWidth:
+      parsed.data.selectionBoxWidth ?? FALLBACK_DIAGRAM_THEME.selectionBoxWidth,
     id: typeof input.id === "string" ? input.id : FALLBACK_DIAGRAM_THEME.id,
     name: typeof input.name === "string" ? input.name : FALLBACK_DIAGRAM_THEME.name,
     revision:

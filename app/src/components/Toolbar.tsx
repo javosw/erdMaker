@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
+import { REPOSITORY_URL } from "../lib/appConstants";
 import { createEmptyDocument, createSampleDocument } from "../domain/document";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import type { FileHandleLike } from "../lib/fileSystem";
@@ -225,10 +226,16 @@ export function Toolbar() {
 
   return (
     <header className="toolbar">
-      <div className="brand">
-        <span className="brand-mark">ER</span>
+      <a
+        className="brand"
+        href={REPOSITORY_URL}
+        target="_blank"
+        rel="noreferrer"
+        title="Open the ERD Maker repository"
+      >
+        <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" />
         <span className="brand-name">ERD Maker</span>
-      </div>
+      </a>
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>

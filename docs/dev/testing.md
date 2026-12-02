@@ -20,11 +20,12 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, Joy (app), Office (app), Classic (diagram), Monochrome and Grayscale.
+- Aero Compact/Aero Compact Dark, Aero Flow/Aero Flow Dark, Joy, Pop Flat, Lagoon Flat, Office, Monochrome and Grayscale, plus Candy Flat, Classic, Corporate and Halogen for diagrams.
 - Office light is the default app theme; Classic light is the default diagram theme.
 - The Monochrome pair uses only `#000000` and `#ffffff`.
 - Grayscale uses neutral grays with stronger tonal separation, grain and solid fills with no gradient.
-- Every app theme keeps the minimap viewport border at 3:1 contrast.
+- Every app theme keeps the minimap viewport border and single node colour at 3:1 contrast.
+- Every app theme keeps popup Delete text at 4.5:1 contrast.
 - Compact metric constraints on every bundled theme.
 - Diagram theme file round-trip.
 - Invalid theme rejection.
@@ -132,7 +133,7 @@ npm run smoke:connection
 - switching from a dark/custom canvas back to Classic repainting the canvas,
 - Joy (app) and Office (app/diagram) applying independently in their scopes,
 - the App and Diagram tabs rendering description-free card galleries with full previews,
-- ten app theme cards and eight diagram theme cards.
+- sixteen app theme cards and fourteen diagram theme cards.
 
 `npm run smoke:theme-matrix` covers:
 
@@ -140,13 +141,14 @@ npm run smoke:connection
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - every diagram theme exposing a 2 px node border and a 6 px scrollbar width with thumb/track tokens,
 - app and diagram scopes remaining independent for every pair,
-- the ten app themes and eight diagram themes, including the Office app default and Classic diagram default.
+- the sixteen app themes and fourteen diagram themes, including the Office app default and Classic diagram default.
 
 `npm run smoke:minimap` covers:
 
-- the minimap frame inheriting `uiBorder`, `uiBorderWidth` and `uiRadius`,
-- `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` reaching the SVG,
-- a 3:1 viewport-border contrast against the minimap and the masked surface,
+- the minimap frame using `uiMinimapBorder`, `uiMinimapBorderWidth` and `uiMinimapRadius`,
+- `uiMinimapBackground`, `uiMinimapNode`, `uiMinimapMask`, `uiMinimapViewport` and `uiMinimapViewportWidth` reaching the SVG,
+- every diagram node using the same `uiMinimapNode` fill,
+- 3:1 node and viewport-border contrasts against the minimap and the masked surface,
 - the tokens updating when switching to Aero Compact Dark.
 
 `npm run smoke:inspector-bottom` covers:
@@ -207,7 +209,7 @@ This test exists because the default light colour scheme hid the React Flow
 - `user-select: none` on the canvas (WebKitGTK selection-flash guard),
 - the `__erdPinchZoom` canvas bridge,
 - blocking `Ctrl+wheel` page zoom outside the canvas,
-- `Shift+drag` box selection, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
+- `Shift+drag` box selection using the diagram-theme selection-box tokens with a visible contrast, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
 - a plain left drag panning the diagram instead of drawing a selection box.
 
 `npm run smoke:halo` covers:
@@ -228,6 +230,7 @@ This test exists because the default light colour scheme hid the React Flow
 - selecting a relationship ↔ entity connection with the diagram theme's
   `edgeSelected` colour,
 - the status bar showing **1 connection selected** and its delete hint,
+- the popup Delete button inheriting the app danger tokens and spanning the popup,
 - double-clicking the connection without changing zoom,
 - the connection popup showing relationship, entity, min, max, role, exact
   values and both side selectors,

@@ -54,20 +54,32 @@ describe("theme registry", () => {
     expect(APP_THEMES.map((theme) => theme.id).sort()).toEqual([
       "aero-compact",
       "aero-compact-dark",
+      "aero-flow",
+      "aero-flow-dark",
       "grayscale",
       "grayscale-dark",
       "joy",
       "joy-dark",
+      "lagoon-flat",
+      "lagoon-flat-dark",
       "monochrome",
       "monochrome-dark",
       "office",
       "office-dark",
+      "pop-flat",
+      "pop-flat-dark",
     ]);
     expect(DIAGRAM_THEMES.map((theme) => theme.id).sort()).toEqual([
+      "candy-flat",
+      "candy-flat-dark",
       "classic",
       "classic-dark",
+      "corporate",
+      "corporate-dark",
       "grayscale",
       "grayscale-dark",
+      "halogen",
+      "halogen-dark",
       "monochrome",
       "monochrome-dark",
       "office",
@@ -98,14 +110,14 @@ describe("theme registry", () => {
   });
 
   it("loads the bundled app themes", () => {
-    expect(APP_THEMES.length).toBe(10);
+    expect(APP_THEMES.length).toBe(16);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact-dark")).toBe(true);
     expect(getAppTheme("aero-compact-dark").mode).toBe("dark");
   });
 
   it("loads the bundled diagram themes", () => {
-    expect(DIAGRAM_THEMES.length).toBe(8);
+    expect(DIAGRAM_THEMES.length).toBe(14);
     expect(getDiagramTheme("classic").canvas).toBe("#ffffff");
     expect(getDiagramTheme("classic").entityFill).toBe("#ffdd91");
     expect(getDiagramTheme("classic-dark").canvas).toBe("#111318");
@@ -258,9 +270,18 @@ describe("theme registry", () => {
     }
   });
 
-  it("keeps the minimap viewport border legible on every app theme", () => {
+  it("keeps the minimap nodes and viewport border legible on every app theme", () => {
     for (const theme of APP_THEMES) {
       expect(contrastRatio(theme.uiMinimapViewport, theme.uiMinimapBackground)).toBeGreaterThanOrEqual(3);
+      expect(contrastRatio(theme.uiMinimapNode, theme.uiMinimapBackground)).toBeGreaterThanOrEqual(3);
+      expect(theme.uiMinimapBorderWidth).toBeGreaterThanOrEqual(0.5);
+      expect(theme.uiMinimapViewportWidth).toBeGreaterThanOrEqual(1);
+    }
+  });
+
+  it("keeps the popup delete button readable on every app theme", () => {
+    for (const theme of APP_THEMES) {
+      expect(contrastRatio(theme.uiDangerText, theme.uiDanger)).toBeGreaterThanOrEqual(4.5);
     }
   });
 
@@ -305,6 +326,60 @@ describe("theme registry", () => {
     expect(labelStroke).toBe("#475569");
     expect(labelResizeFill).toBe("#d62839");
     expect(labelResizeSize).toBe(16);
+  });
+
+  it("ships the flat, flow and high-contrast theme pairs", () => {
+    for (const id of ["pop-flat", "lagoon-flat"]) {
+      const theme = getAppTheme(id);
+      expect(theme.uiBackgroundTop).toBe(theme.uiBackgroundBottom);
+      expect(theme.uiPanelTop).toBe(theme.uiPanelBottom);
+    }
+    expect(getAppTheme("aero-flow").uiTexture).toBe("flow");
+    expect(getAppTheme("aero-flow-dark").uiTexture).toBe("flow");
+    expect(getAppTheme("aero-flow").uiBackgroundTop).not.toBe(
+      getAppTheme("aero-flow").uiBackgroundBottom,
+    );
+
+    for (const id of [
+      "candy-flat",
+      "candy-flat-dark",
+      "corporate",
+      "corporate-dark",
+      "halogen",
+      "halogen-dark",
+    ]) {
+      const theme = getDiagramTheme(id);
+      expect(theme.entityFillAlt).toBe(theme.entityFill);
+      expect(theme.relationshipFillAlt).toBe(theme.relationshipFill);
+      expect(theme.attributeFillAlt).toBe(theme.attributeFill);
+      expect(theme.extensionFillAlt).toBe(theme.extensionFill);
+      expect(theme.canvasTexture).toBe("none");
+      expect(theme.nodeTexture).toBe("none");
+      const pairs: Array<[string, string]> = [
+        [theme.entityText, theme.entityFill],
+        [theme.relationshipStroke, theme.relationshipFill],
+        [theme.attributeStroke, theme.attributeFill],
+        [theme.extensionStroke, theme.extensionFill],
+        [theme.labelText, theme.labelFill],
+        [theme.edge, theme.canvas],
+      ];
+      for (const [foreground, background] of pairs) {
+        expect(contrastRatio(foreground, background)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+
+    for (const id of ["pop-flat", "pop-flat-dark", "aero-flow", "aero-flow-dark", "lagoon-flat", "lagoon-flat-dark"]) {
+      const theme = getAppTheme(id);
+      expect(contrastRatio(theme.uiText, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
+      expect(contrastRatio(theme.uiMuted, theme.uiPanel)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  it("keeps the selection box legible on every diagram theme", () => {
+    for (const theme of DIAGRAM_THEMES) {
+      expect(theme.selectionBoxWidth).toBeGreaterThanOrEqual(1);
+      expect(contrastRatio(theme.selectionBoxStroke, theme.canvas)).toBeGreaterThanOrEqual(3);
+    }
   });
 
   it("enforces the compact layout on every bundled theme", () => {

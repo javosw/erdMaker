@@ -90,7 +90,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 14. Undo; verify positions restore in one step.
 15. Open **Export → Diagram source (YAML)**; verify YAML; apply; verify canvas.
 16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use description-free card galleries with full previews, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
-17. Switch app themes; verify the minimap frame, background, mask and viewport border follow the app theme and the viewport border stays legible.
+17. Switch app themes; verify the minimap frame, single-colour nodes, background, mask and viewport border follow the app theme and stay legible.
 18. `Shift+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.
 19. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.
 20. Select two nodes; export selection; verify only those nodes.

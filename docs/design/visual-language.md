@@ -40,28 +40,29 @@ colour is the same as the normal stroke.
 
 Classic derives each coloured node border from its fill: a darker shade of the same hue with at least 4.5:1 contrast. Labels use the same neutral slate border as extensions. Classic Dark mirrors the rule with a brighter tint on its dark fills.
 
-Selection uses the theme’s `selection` token. In Classic it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Monochrome** pair where the normal and selection strokes are both black or both white.
+Selection uses the theme’s `selection` token. In Classic it is `#d62839`. Selected nodes also paint a slightly thicker border, which keeps selection visible in the pure **Monochrome** pair where the normal and selection strokes are both black or both white. The drag selection box uses `selectionBoxStroke` and `selectionBoxWidth`; every bundled theme keeps its border at least 3:1 against the canvas.
 
 The **Office** diagram pair keeps the semantic mapping with stronger borders
 and solid fills: blue entities, amber relationships, violet attributes and
-green extensions. Its dark canvas is `#0f172a` rather than pure black. **Joy**
+green extensions. Its dark canvas is `#101010` rather than pure black. **Joy**
 is available as an app-only palette. **Classic Dark** keeps the legacy
 flat hue mapping on a `#111318` canvas with bright strokes.
 
-Two additional families are available in light/dark pairs:
-
-- **Monochrome** uses only `#000000` and `#ffffff`, with no grays and no
-  texture.
-- **Grayscale** uses neutral tonal steps with stronger separation and a subtle grain texture.
+Additional app families are **Pop Flat**, **Aero Flow** and **Lagoon Flat**.
+Additional diagram families are **Candy Flat**, **Corporate** and **Halogen**. All are available in light/dark pairs.
+**Monochrome** uses only `#000000` and `#ffffff`, with no grays and no texture;
+**Grayscale** assigns distinct neutral tonal steps to entities, relationships,
+attributes and extensions, with strong separation and a subtle grain texture.
 
 Textures never introduce extra colours: they are drawn with the theme's edge or
 node-stroke colour at `textureStrength` opacity. The `paper` texture kind
 remains available for user-authored themes even though the bundled Paper and
 Colored Paper families were removed. See `theme-system.md`.
 
-The minimap frame inherits the app theme border, radius and shadow. Its
-background, mask and viewport-border colours are app theme tokens, and the
-viewport border always keeps a legible contrast against the minimap surface.
+The minimap frame, node colour, background, mask and viewport border are app
+theme tokens. Diagram nodes are deliberately rendered with one themeable colour
+instead of their individual diagram fills. The viewport border and node colour
+always keep a legible contrast against the minimap surface.
 
 Labels use the theme’s `labelStroke` token and the same node border width as the
 other EER shapes. A selected label paints its bottom-right corner with the

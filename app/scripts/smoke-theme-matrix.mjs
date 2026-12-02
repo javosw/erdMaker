@@ -17,25 +17,37 @@ page.on("console", (message) => {
 const APP_THEMES = [
   ["Aero Compact", "#f4fdff"],
   ["Aero Compact Dark", "#0c2028"],
+  ["Aero Flow", "#f0feff"],
+  ["Aero Flow Dark", "#0a3342"],
+  ["Lagoon Flat", "#ecfdf5"],
+  ["Lagoon Flat Dark", "#031a1a"],
   ["Monochrome", "#ffffff"],
   ["Monochrome Dark", "#000000"],
   ["Grayscale", "#ffffff"],
-  ["Grayscale Dark", "#242424"],
+  ["Grayscale Dark", "#262626"],
   ["Joy", "#ffffff"],
   ["Joy Dark", "#121a2e"],
   ["Office", "#ffffff"],
-  ["Office Dark", "#1e293b"],
+  ["Office Dark", "#1a1a1a"],
+  ["Pop Flat", "#fff7ed"],
+  ["Pop Flat Dark", "#1a1024"],
 ];
 
 const DIAGRAM_THEMES = [
+  ["Candy Flat", "#fff7fb"],
+  ["Candy Flat Dark", "#1a1024"],
   ["Monochrome", "#ffffff"],
   ["Monochrome Dark", "#000000"],
   ["Classic", "#ffffff"],
   ["Classic Dark", "#111318"],
+  ["Corporate", "#f8fafc"],
+  ["Corporate Dark", "#000000"],
   ["Grayscale", "#f0f0f0"],
-  ["Grayscale Dark", "#161616"],
+  ["Grayscale Dark", "#0f0f0f"],
+  ["Halogen", "#fbf9f4"],
+  ["Halogen Dark", "#000000"],
   ["Office", "#ffffff"],
-  ["Office Dark", "#0f172a"],
+  ["Office Dark", "#101010"],
 ];
 
 function rgb(hex) {
@@ -110,6 +122,12 @@ try {
     }
     if (!(await cssVar("--erd-label-scrollbar-thumb"))) {
       throw new Error(`Diagram theme ${name} is missing its scrollbar thumb.`);
+    }
+    if (!(await cssVar("--erd-selection-box"))) {
+      throw new Error(`Diagram theme ${name} is missing its selection-box colour.`);
+    }
+    if ((await cssVar("--erd-selection-box-width")) !== "2px") {
+      throw new Error(`Diagram theme ${name} is missing its selection-box width.`);
     }
   }
 

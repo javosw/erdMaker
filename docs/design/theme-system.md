@@ -18,6 +18,12 @@ app/src/themes/
 ├── app/
 │   ├── aero-compact.json
 │   ├── aero-compact-dark.json
+│   ├── aero-flow.json
+│   ├── aero-flow-dark.json
+│   ├── lagoon-flat.json
+│   ├── lagoon-flat-dark.json
+│   ├── pop-flat.json
+│   ├── pop-flat-dark.json
 │   ├── monochrome.json
 │   ├── monochrome-dark.json
 │   ├── grayscale.json
@@ -27,8 +33,14 @@ app/src/themes/
 │   ├── office.json
 │   └── office-dark.json
 ├── diagram/
+│   ├── candy-flat.json
+│   ├── candy-flat-dark.json
 │   ├── classic.json
 │   ├── classic-dark.json
+│   ├── corporate.json
+│   ├── corporate-dark.json
+│   ├── halogen.json
+│   ├── halogen-dark.json
 │   ├── monochrome.json
 │   ├── monochrome-dark.json
 │   ├── grayscale.json
@@ -105,10 +117,12 @@ No bundled theme uses large radii or expansive spacing. User themes are validate
 - `mode`: light/dark for native controls and CodeMirror.
 - Background: `uiBackground`, `uiBackgroundTop`, `uiBackgroundBottom`.
 - Panels: `uiPanel`, `uiPanelTop`, `uiPanelBottom`, `uiPanelBlur`.
+- Surface: `uiTexture` (`none` or `flow` for the Frutiger-Aero chrome wash).
 - Text: `uiText`, `uiMuted`.
 - Lines: `uiBorder`, `uiAccentLine`.
 - Accent: `uiAccent`, `uiAccentText`.
-- Minimap: `uiMinimapBackground`, `uiMinimapMask`, `uiMinimapViewport`.
+- Danger: `uiDanger`, `uiDangerText`, `uiDangerHover`, `uiDangerBorder`. Popup **Delete** buttons use these tokens and span the popup content width.
+- Minimap: `uiMinimapBackground`, `uiMinimapBorder`, `uiMinimapBorderWidth`, `uiMinimapRadius`, `uiMinimapShadow`, `uiMinimapNode`, `uiMinimapNodeRadius`, `uiMinimapMask`, `uiMinimapViewport`, `uiMinimapViewportWidth`.
 - Metrics: `uiRadius`, `uiBorderWidth`, `uiAccentLineWidth`, `uiToolbarHeight`, `uiControlHeight`, `uiSpaceXs/Sm/Md`, `uiFontSize`, `uiFontFamily`.
 
 Mapped to `--ui-*` variables by `appThemeToCssVars`.
@@ -117,20 +131,21 @@ Mapped to `--ui-*` variables by `appThemeToCssVars`.
 
 The minimap is part of the app chrome, not the diagram snapshot:
 
-- the frame uses `uiBorder`, `uiBorderWidth`, `uiRadius` and the app shadow;
+- the frame uses `uiMinimapBorder`, `uiMinimapBorderWidth`, `uiMinimapRadius` and `uiMinimapShadow`;
 - `uiMinimapBackground` paints the minimap surface;
+- every diagram node is drawn with the single `uiMinimapNode` colour, never the diagram-theme node fills; `uiMinimapNodeRadius` controls their corner radius;
 - `uiMinimapMask` dims the area outside the viewport rectangle;
-- `uiMinimapViewport` is the stroke of the viewport rectangle.
+- `uiMinimapViewport` and `uiMinimapViewportWidth` control the viewport rectangle.
 
-Every app theme must keep `uiMinimapViewport` at a contrast ratio of at least
-3:1 against `uiMinimapBackground` and against the effective masked surface. The
-`smoke:minimap` test verifies the computed colours, the frame inheritance and the
-contrast for the default and Aero dark themes.
+Every app theme must keep `uiMinimapNode` and `uiMinimapViewport` at a contrast
+ratio of at least 3:1 against `uiMinimapBackground` (and the viewport against the
+effective masked surface). The `smoke:minimap` test verifies the single node
+colour, the frame tokens and the contrast for the default and Aero dark themes.
 
 ## 6. Diagram theme tokens
 
 - Surface: `canvas`, `grid`, `canvasTexture`, `nodeTexture`, `textureStrength`.
-- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `labelScrollbarWidth/Thumb/Track`, `selection`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
+- Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `labelScrollbarWidth/Thumb/Track`, `selection`, `selectionBoxStroke/Width`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
@@ -173,12 +188,14 @@ on top. This keeps textured exports identical to the on-screen canvas.
 
 ## 7. Bundled themes
 
-The app ships ten app themes and eight diagram themes: the Aero pair, the Joy
-app pair, the Office pair in both scopes, the Monochrome and Grayscale pairs
-in both scopes, and the Classic diagram pair.
+The app ships sixteen app themes and fourteen diagram themes: the Aero Compact
+and Aero Flow app pairs, the Joy, Pop Flat and Lagoon Flat app pairs; the
+Office, Monochrome and Grayscale pairs in both scopes; and the Candy Flat,
+Classic, Corporate and Halogen diagram pairs.
 
 **Office** is the default app theme. It uses a formal blue/slate palette, solid
-panels, 1.5 px borders, no blur and 48 px compact chrome. The **Aero Compact**
+panels, 1.5 px borders, no blur and 48 px compact chrome. **Office Dark** uses a
+black-tone neutral background at the same intensity as before. The **Aero Compact**
 light/dark pair remains available for the glossy glass look.
 
 **Classic** is the default diagram theme. It restores the flat legacy palette
@@ -187,6 +204,17 @@ sharp corners, thin border shades derived from each coloured shape fill and
 short internal padding. **Classic Dark** keeps the same flat semantics on a
 `#111318` canvas with brighter tints of those fill hues.
 Users can still import or build additional diagram themes in the Custom tab.
+
+### Additional pairs
+
+| Scope | Pair | Character |
+|---|---|---|
+| App | **Pop Flat** / **Pop Flat Dark** | Flat cream/plum chrome with pink, violet and amber accents |
+| App | **Aero Flow** / **Aero Flow Dark** | Glossy cyan, white and lime Frutiger-Aero chrome with the `flow` texture wash and blurred panels |
+| App | **Lagoon Flat** / **Lagoon Flat Dark** | Flat mint, teal and blue-green chrome |
+| Diagram | **Candy Flat** / **Candy Flat Dark** | Flat pastel amber, cyan, rose and lavender shapes |
+| Diagram | **Corporate** / **Corporate Dark** | Restrained corporate blue and slate, flat fills, black dark canvas |
+| Diagram | **Halogen** / **Halogen Dark** | Warm ivory, burgundy and gold palette, flat fills, black dark canvas |
 
 ### Joy and Office pairs
 
@@ -197,7 +225,7 @@ Users can still import or build additional diagram themes in the Custom tab.
   violet and extensions green.
 
 The diagram Office pair uses zero radius, 2 px borders, 2.5 px lines,
-700-weight labels and a `#0f172a` dark canvas, never pure black, so light
+700-weight labels and a `#101010` black-tone dark canvas, never pure black, so light
 strokes and labels remain readable. Both app pairs use solid panels (no blur).
 
 ### Semantic diagram colours
@@ -219,7 +247,7 @@ stable when switching appearances.
 | Family | Light / dark ids | Palette | Texture |
 |---|---|---|---|
 | **Monochrome** | `monochrome`, `monochrome-dark` | Only `#000000` and `#ffffff`; no gray tokens | None |
-| **Grayscale** | `grayscale`, `grayscale-dark` | Neutral grays with stronger tonal separation | `grain` |
+| **Grayscale** | `grayscale`, `grayscale-dark` | Distinct neutral tonal steps per shape with strong separation | `grain` |
 
 Both scopes ship both families. In the diagram scope the grain is visible on
 the canvas, the EER shapes and the labels; the app themes use the same neutral

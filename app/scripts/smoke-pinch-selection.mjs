@@ -80,6 +80,28 @@ try {
   await page.mouse.move(Math.max(5, left), Math.max(60, top));
   await page.mouse.down();
   await page.mouse.move(right, bottom, { steps: 12 });
+  const selectionBoxStyle = await page.evaluate(() => {
+    const selection = document.querySelector(".react-flow__selection");
+    if (!selection) return null;
+    const style = getComputedStyle(selection);
+    return {
+      borderColor: style.borderTopColor,
+      borderStyle: style.borderTopStyle,
+      borderWidth: style.borderTopWidth,
+      backgroundColor: style.backgroundColor,
+    };
+  });
+  if (
+    !selectionBoxStyle ||
+    selectionBoxStyle.borderStyle !== "dashed" ||
+    selectionBoxStyle.borderWidth !== "2px" ||
+    selectionBoxStyle.borderColor !== "rgb(37, 99, 235)" ||
+    selectionBoxStyle.backgroundColor === "rgba(0, 0, 0, 0)"
+  ) {
+    throw new Error(
+      `The drag selection box does not use the diagram theme tokens: ${JSON.stringify(selectionBoxStyle)}`,
+    );
+  }
   await page.mouse.up();
   await page.keyboard.up("Shift");
   await page.waitForTimeout(200);

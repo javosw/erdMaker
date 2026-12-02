@@ -14,7 +14,7 @@ This document describes the interaction model implemented in `app/`.
 | `Escape` | Clear selection. |
 | `Delete` / `Backspace` | Delete selected nodes (ignored while an input, textarea or select has focus). |
 
-Selection is stored in `selectedIds`. React Flow emits controlled selection changes, which the canvas applies to the store. The inspector is independent: it only opens on double-click.
+Selection is stored in `selectedIds`. The drag selection box is painted from the diagram theme’s `selectionBoxStroke` and `selectionBoxWidth` tokens and keeps a 3:1 contrast against the canvas. React Flow emits controlled selection changes, which the canvas applies to the store. The inspector is independent: it only opens on double-click.
 
 The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines, the selection halo on every selected element (including attributes and labels) and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
 

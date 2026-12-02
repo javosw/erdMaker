@@ -67,6 +67,7 @@ const COLOR_GROUPS: Array<{ label: string; keys: Array<keyof DiagramTheme> }> = 
       "labelScrollbarThumb",
       "labelScrollbarTrack",
       "selection",
+      "selectionBoxStroke",
       "connectionHalo",
     ],
   },
@@ -106,7 +107,10 @@ function AppPreview({ theme }: { theme: AppTheme }) {
     <div
       className="theme-preview theme-preview-app"
       style={{
-        background: `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
+        background:
+          theme.uiTexture === "flow"
+            ? `radial-gradient(ellipse 80% 60% at 15% 10%, ${theme.uiAccent}33, transparent 65%), radial-gradient(ellipse 55% 50% at 85% 90%, ${theme.uiAccentLine}33, transparent 70%), linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`
+            : `linear-gradient(180deg, ${theme.uiBackgroundTop}, ${theme.uiBackgroundBottom})`,
         border: `${borderWidth} solid ${theme.uiBorder}`,
         fontFamily: theme.uiFontFamily,
       }}

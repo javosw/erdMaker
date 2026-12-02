@@ -54,6 +54,29 @@ button:disabled {
   font-size: var(--ui-font-size);
 }
 
+/*
+ * Frutiger-Aero style chrome. The flow texture is painted with the active
+ * theme's accent colours, so it follows light/dark and user theme changes.
+ */
+.app[data-app-texture="flow"] {
+  background-image:
+    radial-gradient(ellipse 70% 48% at 12% 8%, color-mix(in srgb, var(--ui-accent) 18%, transparent), transparent 68%),
+    radial-gradient(ellipse 58% 52% at 88% 94%, color-mix(in srgb, var(--ui-accent-line) 20%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ui-background-top), var(--ui-background-bottom));
+}
+
+.app[data-app-texture="flow"] .toolbar,
+.app[data-app-texture="flow"] .status-bar,
+.app[data-app-texture="flow"] .menu-content,
+.app[data-app-texture="flow"] .inspector-popup,
+.app[data-app-texture="flow"] .connection-popup,
+.app[data-app-texture="flow"] .dialog-content {
+  background-image:
+    radial-gradient(ellipse 80% 58% at 10% 0%, color-mix(in srgb, var(--ui-accent) 18%, transparent), transparent 68%),
+    radial-gradient(ellipse 52% 55% at 92% 100%, color-mix(in srgb, var(--ui-accent-line) 22%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--ui-panel-top), var(--ui-panel-bottom));
+}
+
 /* Toolbar ------------------------------------------------------------------ */
 .toolbar {
   position: relative;
@@ -75,19 +98,16 @@ button:disabled {
   gap: 8px;
   min-width: max-content;
   padding-right: 6px;
+  color: inherit;
+  text-decoration: none;
 }
 
 .brand-mark {
-  display: grid;
-  place-items: center;
+  display: block;
   width: 28px;
   height: 28px;
-  border-radius: var(--ui-radius);
-  background: var(--ui-accent);
-  color: var(--ui-accent-text);
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: -0.04em;
+  border-radius: calc(var(--ui-radius) + 4px);
+  object-fit: cover;
 }
 
 .brand-name {
@@ -676,10 +696,15 @@ button:disabled {
 
 .react-flow__minimap {
   overflow: hidden;
-  border: var(--ui-border-width) solid var(--ui-border);
-  border-radius: var(--ui-radius);
+  border: var(--ui-minimap-border-width, var(--ui-border-width)) solid
+    var(--ui-minimap-border, var(--ui-border));
+  border-radius: var(--ui-minimap-radius, var(--ui-radius));
   background: var(--ui-minimap-background, var(--ui-panel)) !important;
-  box-shadow: 0 6px 22px color-mix(in srgb, var(--ui-text) 14%, transparent);
+  box-shadow: 0 6px 22px color-mix(in srgb, var(--ui-minimap-shadow, var(--ui-text)) 14%, transparent);
+}
+
+.react-flow__minimap-node {
+  fill: var(--ui-minimap-node, var(--ui-accent)) !important;
 }
 
 .react-flow__attribution {
@@ -965,8 +990,19 @@ button:disabled {
 }
 
 .button.danger {
-  background: #c62f3d;
-  color: #fff;
+  border-color: var(--ui-danger-border, transparent);
+  background: var(--ui-danger, #c62f3d);
+  color: var(--ui-danger-text, #ffffff);
+}
+
+.button.danger:hover {
+  border-color: var(--ui-danger-border, transparent);
+  background: var(--ui-danger-hover, var(--ui-danger, #c62f3d));
+}
+
+.inspector-popup .button.danger,
+.connection-popup .button.danger {
+  width: 100%;
 }
 
 .icon-button {
@@ -988,9 +1024,13 @@ button:disabled {
   color: var(--ui-text);
 }
 
+.icon-button.danger {
+  color: var(--ui-danger, #c62f3d);
+}
+
 .icon-button.danger:hover {
-  background: #fbe8ea;
-  color: #a51f2c;
+  background: color-mix(in srgb, var(--ui-danger) 14%, var(--ui-panel));
+  color: var(--ui-danger);
 }
 
 /* Empty state -------------------------------------------------------------- */
@@ -1015,14 +1055,6 @@ button:disabled {
   pointer-events: none;
 }
 
-.empty-kicker {
-  color: var(--ui-accent);
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
 .empty-card h2 {
   margin: 7px 0 8px;
   font-size: 28px;
@@ -1039,6 +1071,22 @@ button:disabled {
 .empty-hint {
   margin-top: 4px;
   font-size: 11.5px !important;
+}
+
+.empty-repo {
+  margin-top: 12px !important;
+  font-size: 11.5px !important;
+  pointer-events: auto;
+}
+
+.empty-repo-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ui-accent);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
 }
 
 /* Canvas context menu ------------------------------------------------------ */
@@ -2121,8 +2169,8 @@ button:disabled {
 }
 
 .react-flow__selection {
-  border: 1px dashed var(--ui-accent);
-  background: color-mix(in srgb, var(--ui-accent) 8%, transparent);
+  border: var(--erd-selection-box-width, 2px) dashed var(--erd-selection-box, #2563eb);
+  background: color-mix(in srgb, var(--erd-selection-box, #2563eb) 12%, transparent);
 }
 
 /*

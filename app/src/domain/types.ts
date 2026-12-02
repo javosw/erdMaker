@@ -82,6 +82,7 @@ export interface Connection {
 }
 
 export type ThemeMode = "light" | "dark";
+export type AppTexture = "none" | "flow";
 
 export type DiagramTexture = "none" | "paper" | "grain";
 
@@ -102,9 +103,20 @@ export interface AppTheme {
   uiAccent: string;
   uiAccentText: string;
   uiAccentLine: string;
+  uiDanger: string;
+  uiDangerText: string;
+  uiDangerHover: string;
+  uiDangerBorder: string;
   uiMinimapBackground: string;
+  uiMinimapBorder: string;
+  uiMinimapBorderWidth: number;
+  uiMinimapRadius: number;
+  uiMinimapShadow: string;
+  uiMinimapNode: string;
+  uiMinimapNodeRadius: number;
   uiMinimapMask: string;
   uiMinimapViewport: string;
+  uiMinimapViewportWidth: number;
   uiRadius: number;
   uiBorderWidth: number;
   uiAccentLineWidth: number;
@@ -116,6 +128,7 @@ export interface AppTheme {
   uiFontSize: number;
   uiFontFamily: string;
   uiPanelBlur: number;
+  uiTexture: AppTexture;
 }
 
 export interface DiagramTheme {
@@ -151,6 +164,8 @@ export interface DiagramTheme {
   labelScrollbarThumb: string;
   labelScrollbarTrack: string;
   selection: string;
+  selectionBoxStroke: string;
+  selectionBoxWidth: number;
   connectionHalo: string;
   accentLine: string;
   nodeRadius: number;

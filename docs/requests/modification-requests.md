@@ -50,8 +50,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
 | T-25 | Monochrome, Grayscale, Paper and Colored Paper pairs | Superseded | Monochrome and Grayscale remain in both scopes. The app and diagram Paper/Colored Paper pairs were removed by T-27. |
 | T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. The `paper` kind remains available for user themes. |
-| T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. The library now has ten app themes and eight diagram themes. |
-| T-28 | Themeable minimap | Done | The frame inherits the app border, radius and shadow. New app tokens `uiMinimapBackground`, `uiMinimapMask` and `uiMinimapViewport` control the surface, mask and viewport border with a 3:1 contrast requirement. |
+| T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. At that time the library had ten app themes and eight diagram themes; later theme requests expand it to sixteen app and fourteen diagram themes. |
+| T-28 | Themeable minimap | Done | Initial minimap theming: background, mask and viewport border with a 3:1 contrast requirement. T-44 extends it with dedicated frame and single-node tokens. |
 | T-29 | Office and Joy theme names + Office default | Done | High Contrast Reserved is now **Office**, High Contrast Colorful is now **Joy**, and Office Light is the default app theme. Old app-theme ids are aliased and migrated. |
 | T-30 | Card-based app and diagram theme gallery | Done | App and Diagram tabs use large cards with real previews. The Custom tab keeps the two-pane editor. |
 | T-31 | Grayscale without gradients | Done | Both bundled Grayscale diagram themes use equal fill and alternative-fill tokens for every shape, so nodes render as solid surfaces. |
@@ -65,6 +65,13 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-39 | Slower vertical label wheel | Done | Vertical wheel travel in labels uses 25% of the horizontal reference pace, on both the text and the rail. |
 | T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `docs/dev/yaml-performance.md`. |
 | T-41 | Import integrity hardening and visual lookup index | Done | Rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute cycles; `buildFlowNodes`/`buildFlowEdges` use id maps instead of linear searches. |
+| T-42 | Additional theme pairs | Done | App: Pop Flat, Aero Flow (flow chrome texture) and Lagoon Flat light/dark. Diagram: Candy Flat, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
+| T-43 | Themeable diagram selection box | Done | `selectionBoxStroke` and `selectionBoxWidth` are diagram-theme tokens; the drag selection box uses them and is tested for contrast against every canvas. |
+| T-44 | Single-colour app-themed minimap | Done | Every minimap node uses one `uiMinimapNode` colour; frame, node, mask and viewport are controlled by app-theme tokens and contrast-checked. |
+| T-45 | Themeable full-width popup delete buttons | Done | Inspector and connection popups use `uiDanger`, `uiDangerText`, `uiDangerHover` and `uiDangerBorder`; the Delete button spans the popup content width in every app theme. |
+| T-46 | Office Dark black-tone background and library cleanup | Done | App and diagram Office Dark use neutral black-tone surfaces at the same intensity; Executive becomes Halogen and the Cyberpunk/Hacker Tropical pairs are retired. |
+| T-47 | Welcome card and app icon | Done | The initial card says Welcome to ERD Maker, links the public repository, and the top bar uses the app icon instead of the ER letters. |
+| T-48 | Distinct grayscale tonalities | Done | Diagram Grayscale uses different neutral fill/border steps for entities, relationships, attributes and extensions; light and dark revisions are 8. |
 
 ### Theme update policy
 
@@ -289,3 +296,10 @@ This document consolidates every product, UX, technical, theme, packaging and do
 56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.
 57. YAML import rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute parent cycles; descendant traversal is cycle-safe.
 58. `npm run bench:yaml` reports import, export, format and visual-conversion timings for large generated documents.
+59. The theme library includes Pop Flat, Aero Flow and Lagoon Flat app pairs plus Candy Flat, Corporate and Halogen diagram pairs, each in light and dark mode.
+60. The diagram drag-selection box uses the diagram theme selection-box tokens and remains visible with at least 3:1 contrast against every canvas.
+61. Every minimap node uses one app-theme colour; the minimap frame, node colour, radius, mask and viewport are app-theme tokens and keep 3:1 contrast.
+62. Popup Delete buttons inherit the app danger tokens and span the popup content width.
+63. The welcome card says **Welcome to ERD Maker**, links to github.com/javosw/erdMaker, and the top bar uses the app icon instead of the letters ER.
+64. Office Dark uses neutral black-tone backgrounds; Executive is renamed Halogen and Cyberpunk/Hacker Tropical are removed from the bundle.
+65. Diagram Grayscale uses distinct neutral tonalities for each shape type while staying strictly grayscale.

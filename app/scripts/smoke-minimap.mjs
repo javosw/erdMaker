@@ -59,10 +59,18 @@ const minimapState = () =>
     return {
       vars: {
         background: appStyle.getPropertyValue("--ui-minimap-background").trim(),
+        border: appStyle.getPropertyValue("--ui-minimap-border").trim(),
+        borderWidth: appStyle.getPropertyValue("--ui-minimap-border-width").trim(),
+        radius: appStyle.getPropertyValue("--ui-minimap-radius").trim(),
+        node: appStyle.getPropertyValue("--ui-minimap-node").trim(),
+        nodeRadius: appStyle.getPropertyValue("--ui-minimap-node-radius").trim(),
         mask: appStyle.getPropertyValue("--ui-minimap-mask").trim(),
         viewport: appStyle.getPropertyValue("--ui-minimap-viewport").trim(),
-        border: appStyle.getPropertyValue("--ui-border").trim(),
+        viewportWidth: appStyle.getPropertyValue("--ui-minimap-viewport-width").trim(),
       },
+      minimapNodes: [...document.querySelectorAll(".react-flow__minimap-node")].map(
+        (node) => getComputedStyle(node).fill,
+      ),
       minimap: {
         backgroundColor: minimapStyle.backgroundColor,
         borderColor: minimapStyle.borderTopColor,
@@ -100,6 +108,8 @@ try {
   await page.reload({ waitUntil: "networkidle" });
   await page.waitForSelector(".toolbar");
   await addNodeFromCanvas(page, "Entity", 600, 400);
+  await addNodeFromCanvas(page, "Relationship", 820, 400);
+  await addNodeFromCanvas(page, "Label", 600, 540);
   await page.mouse.move(1000, 700);
   await page.waitForTimeout(150);
 
@@ -112,6 +122,23 @@ try {
   }
   if (defaults.minimap.borderColor !== "rgb(100, 116, 139)") {
     throw new Error(`The minimap border does not inherit uiBorder: ${defaults.minimap.borderColor}`);
+  }
+  if (defaults.vars.node !== "#1d4ed8") {
+    throw new Error(`Unexpected minimap node token: ${defaults.vars.node}`);
+  }
+  if (
+    defaults.minimapNodes.length < 3 ||
+    new Set(defaults.minimapNodes).size !== 1 ||
+    defaults.minimapNodes[0] !== "rgb(29, 78, 216)"
+  ) {
+    throw new Error(`Minimap nodes do not use one app-theme colour: ${JSON.stringify(defaults.minimapNodes)}`);
+  }
+  if (
+    defaults.vars.borderWidth !== "1.5px" ||
+    Number.parseFloat(defaults.minimap.borderWidth) <= 0 ||
+    defaults.minimap.borderRadius !== "0px"
+  ) {
+    throw new Error(`The minimap frame tokens did not apply: ${JSON.stringify(defaults)}`);
   }
   if (defaults.mask.stroke !== "rgb(29, 78, 216)") {
     throw new Error(`The viewport rectangle is not using the theme colour: ${defaults.mask.stroke}`);
@@ -128,6 +155,11 @@ try {
   const background = parseRgb(defaults.minimap.backgroundColor);
   const viewport = parseRgb(defaults.mask.stroke);
   const mask = parseRgb(defaults.mask.fill);
+  const node = parseRgb(defaults.minimapNodes[0]);
+  const nodeContrast = contrast(node, background);
+  if (nodeContrast < 3) {
+    throw new Error(`The minimap node contrast is too low: ${nodeContrast.toFixed(2)}`);
+  }
   const viewportContrast = contrast(viewport, background);
   if (viewportContrast < 3) {
     throw new Error(`The viewport border contrast is too low: ${viewportContrast.toFixed(2)}`);
@@ -151,10 +183,21 @@ try {
   if (dark.minimap.borderColor !== "rgb(43, 107, 122)") {
     throw new Error(`The dark minimap border did not apply: ${dark.minimap.borderColor}`);
   }
+  if (
+    dark.minimapNodes.length < 3 ||
+    new Set(dark.minimapNodes).size !== 1 ||
+    dark.minimapNodes[0] !== "rgb(34, 211, 238)"
+  ) {
+    throw new Error(`The dark minimap nodes did not use the app accent: ${JSON.stringify(dark.minimapNodes)}`);
+  }
 
   const darkBackground = parseRgb(dark.minimap.backgroundColor);
   const darkViewport = parseRgb(dark.mask.stroke);
   const darkMask = parseRgb(dark.mask.fill);
+  const darkNode = parseRgb(dark.minimapNodes[0]);
+  if (contrast(darkNode, darkBackground) < 3) {
+    throw new Error("The dark minimap node does not contrast with the surface.");
+  }
   if (contrast(darkViewport, darkBackground) < 3) {
     throw new Error("The dark viewport border does not contrast with the minimap.");
   }
@@ -167,12 +210,15 @@ try {
     light: {
       background: defaults.minimap.backgroundColor,
       border: defaults.minimap.borderColor,
+      node: defaults.minimapNodes[0],
       viewport: defaults.mask.stroke,
       contrast: Number(viewportContrast.toFixed(2)),
+      nodeContrast: Number(nodeContrast.toFixed(2)),
     },
     dark: {
       background: dark.minimap.backgroundColor,
       border: dark.minimap.borderColor,
+      node: dark.minimapNodes[0],
       viewport: dark.mask.stroke,
     },
   });

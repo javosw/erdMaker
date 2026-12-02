@@ -31,6 +31,17 @@
     "uiSpaceMd": 8,
     "uiFontSize": 12,
     "uiFontFamily": "\"Inter\", \"Segoe UI\", sans-serif",
-    "uiPanelBlur": 0
+    "uiPanelBlur": 0,
+    "uiMinimapNode": "#1d4ed8",
+    "uiMinimapBorder": "#64748b",
+    "uiMinimapBorderWidth": 1.5,
+    "uiMinimapRadius": 0,
+    "uiMinimapShadow": "#0f172a",
+    "uiMinimapNodeRadius": 0,
+    "uiMinimapViewportWidth": 2,
+    "uiDanger": "#b91c1c",
+    "uiDangerText": "#ffffff",
+    "uiDangerHover": "#991b1b",
+    "uiDangerBorder": "#7f1d1d"
   }
 }

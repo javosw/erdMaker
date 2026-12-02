@@ -97,6 +97,22 @@ try {
   if (popupTop >= statusTop) {
     throw new Error("Connection popup overlaps the status bar.");
   }
+  const deleteButtonBox = await popup
+    .locator(".connection-popup-delete")
+    .boundingBox();
+  const popupBox = await popup.boundingBox();
+  if (
+    !deleteButtonBox ||
+    !popupBox ||
+    deleteButtonBox.width < popupBox.width - 24
+  ) {
+    throw new Error(
+      `The popup delete button does not span the popup: ${JSON.stringify({
+        popupBox,
+        deleteButtonBox,
+      })}`,
+    );
+  }
 
   await popup.locator(".connection-popup-delete").click();
   await page.waitForTimeout(200);
