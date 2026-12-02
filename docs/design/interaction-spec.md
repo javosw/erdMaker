@@ -136,8 +136,9 @@ parent is fixed; a drag only adds children.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
   width and only a vertical scrollbar appears when needed. With wrapping off,
   lines are preserved: long lines use the horizontal rail, while explicit
-  newlines still overflow vertically and the wheel scrolls that axis. Shift or
-  a horizontal gesture scrolls the horizontal rail.
+  newlines still overflow vertically and the wheel scrolls that axis at 25% of
+  the horizontal pixel pace, so the short viewport does not jump several lines
+  per notch. Shift or a horizontal gesture scrolls the horizontal rail.
 - Labels remain draggable by their surface; resizing never changes the diagram
   geometry other than the label box.
 

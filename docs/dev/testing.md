@@ -192,6 +192,7 @@ This test exists because the default light colour scheme hid the React Flow
 - vertical overflow with wrapped text,
 - horizontal overflow when wrapping is disabled,
 - vertical wheel scrolling over unwrapped multiline text and over its rail,
+- the vertical wheel using 25% of the horizontal reference sensitivity,
 - scrollbar rails sitting flush against the label border,
 - a centred selection halo with equal margins on every label edge,
 - the label border and background painting above the halo so the ring never covers the border,

@@ -42,6 +42,11 @@ const EMPTY_SCROLL_STATE: LabelScrollState = {
   clientWidth: 0,
 };
 
+// The label is much wider than it is tall. Match the horizontal wheel's
+// visual pace instead of moving the short vertical viewport at the same
+// pixel-per-notch speed.
+const LABEL_VERTICAL_WHEEL_RATIO = 0.25;
+
 interface ThumbDragState {
   axis: "x" | "y";
   start: number;
@@ -140,7 +145,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         element.scrollLeft += event.deltaX || event.deltaY;
       } else if (canScrollY) {
         event.preventDefault();
-        element.scrollTop += event.deltaY;
+        element.scrollTop += event.deltaY * LABEL_VERTICAL_WHEEL_RATIO;
       } else if (canScrollX) {
         event.preventDefault();
         element.scrollLeft +=
@@ -170,7 +175,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
             Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
         } else if (axis === "y" && canScrollY) {
           event.preventDefault();
-          text.scrollTop += event.deltaY;
+          text.scrollTop += event.deltaY * LABEL_VERTICAL_WHEEL_RATIO;
         }
         measureScroll();
       };

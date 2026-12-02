@@ -301,6 +301,12 @@ try {
       `The wheel did not scroll the unwrapped label vertically: ${scrolledVertically.scrollTop}.`,
     );
   }
+  const verticalWheelRatio = scrolledVertically.scrollTop / scrolled.scrollLeft;
+  if (verticalWheelRatio >= 1 || verticalWheelRatio < 0.15) {
+    throw new Error(
+      `The vertical label wheel is not slower than the horizontal reference: ${verticalWheelRatio}.`,
+    );
+  }
 
   await page.locator(".eer-label-text").evaluate((element) => {
     element.scrollTop = 0;
@@ -316,6 +322,12 @@ try {
   const railScrolled = await textState();
   if (railScrolled.scrollTop <= 0) {
     throw new Error("The wheel over the vertical label rail did not scroll.");
+  }
+  const railWheelRatio = railScrolled.scrollTop / scrolled.scrollLeft;
+  if (Math.abs(railWheelRatio - verticalWheelRatio) > 0.02) {
+    throw new Error(
+      `The rail wheel does not match the text wheel sensitivity: ${railWheelRatio} vs ${verticalWheelRatio}.`,
+    );
   }
 
   await page.locator(".inspector-popup button[title='Close']").click();
@@ -357,6 +369,9 @@ try {
     vertical: verticalBox,
     horizontal: horizontalBox,
     haloMargins,
+    haloLayering,
+    verticalWheelRatio,
+    railWheelRatio,
     scrollAfterDrag,
     initial,
     midResize,
