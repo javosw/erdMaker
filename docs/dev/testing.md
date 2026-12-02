@@ -237,7 +237,7 @@ This test exists because the default light colour scheme hid the React Flow
 - selecting a relationship ↔ entity connection with the diagram theme's
   `edgeSelected` colour,
 - the status bar showing **1 connection selected** and its delete hint,
-- the connection halo appearing on hover and while selected using the diagram theme color and width,
+- the connection halo appearing on hover and while selected using the diagram theme color and exactly the same computed stroke width as node halos,
 - the popup Delete button inheriting the app danger tokens and spanning the popup,
 - double-clicking the connection without changing zoom,
 - the connection popup showing relationship, entity, min, max, role, exact

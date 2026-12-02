@@ -42,6 +42,15 @@ try {
     throw new Error("Only deletable relationship lines should expose a halo path.");
   }
 
+  await page.locator(".eer-entity").first().click();
+  await page.waitForTimeout(120);
+  const nodeHaloWidth = await page
+    .locator(".react-flow__node.selected .eer-halo-visible")
+    .first()
+    .evaluate((element) => getComputedStyle(element).strokeWidth);
+  await page.mouse.click(1100, 700);
+  await page.waitForTimeout(120);
+
   const first = await edgeBox(0);
   const firstEdge = page.locator(".react-flow__edge").nth(0);
   const edgeHalo = firstEdge.locator(".eer-edge-halo");
@@ -57,8 +66,13 @@ try {
   if (hoverHalo.opacity !== 1) {
     throw new Error(`Connection halo did not appear on hover: ${JSON.stringify(hoverHalo)}`);
   }
-  if (hoverHalo.stroke !== "rgb(37, 99, 235)" || Number.parseFloat(hoverHalo.width) <= 2) {
-    throw new Error(`Connection halo does not use the diagram theme: ${JSON.stringify(hoverHalo)}`);
+  if (hoverHalo.stroke !== "rgb(37, 99, 235)" || hoverHalo.width !== nodeHaloWidth) {
+    throw new Error(
+      `Connection halo does not match the node halo width: ${JSON.stringify({
+        hoverHalo,
+        nodeHaloWidth,
+      })}`,
+    );
   }
   await page.mouse.move(1200, 800);
   await page.waitForTimeout(160);

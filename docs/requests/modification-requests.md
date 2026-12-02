@@ -81,13 +81,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-55 | Remove the former slogan | Done | User-facing copy now describes ERD Maker as open-source and offline; the former "-first" slogan was removed from the app and documentation. |
 | T-56 | Specialization connection popup | Done | Double-clicking an extension-child line selects it and opens a themed popup with parent entity, child entity, specialization/union type, participation, cardinality and a full-width Delete connection button. Delete/Backspace and undo are supported. |
 | T-57 | Single multi-select modifier | Done | Ctrl/Cmd+click is now the only multi-select shortcut. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks. Box selection moved to Ctrl/Cmd+drag in T-59. |
-| T-58 | Connection line halos | Done | Deletable relationship and extension-child lines show a theme-styled `connectionHalo` band on hover and while selected; it uses `connectionHaloWidth` on each side, matches the node-halo style and is hidden from PNG exports. |
+| T-58 | Connection line halos | Done | Deletable relationship and extension-child lines show a theme-styled `connectionHalo` band on hover and while selected; its stroke width is exactly the node-halo `connectionHaloWidth` and it is hidden from PNG exports. |
 | T-59 | Swap drag modifiers | Done | Box selection now uses Ctrl/Cmd+drag. The coherent attribute-cluster drag now uses Shift+drag. Ctrl/Cmd+click remains the only multi-select click. |
 | T-60 | About technologies | Done | The About panel lists React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, YAML, CodeMirror 6, Radix UI, html-to-image and Tauri 2. |
 | T-61 | Help guide title | Done | The instructions section is titled and labelled **User guide** instead of "How to use ERD Maker". |
 | T-62 | Shorten app theme names | Done | Aero Compact becomes Aero, Lagoon Flat becomes Lagoon and Pop Flat becomes Pop, including their dark variants. Theme ids stay unchanged for compatibility. |
 | T-63 | About repository link | Done | The About panel removes the GitHub button and keeps a single repository URL link with a GitHub icon on its left. |
 | T-64 | Exported connection halos | Done | Edge halos are no longer rendered while an image capture is in progress. The previous CSS-only hide was lost when html-to-image deep-cloned descendant SVG paths, so relationship and extension-child halos leaked into PNG exports. |
+| T-65 | Uniform selection halo width | Done | Connection halos now use `connectionHaloWidth` directly, exactly like node halos. The previous `connectionHaloWidth * 2 + edgeWidth` formula made line halos wider than entity, relationship and attribute halos. |
 
 ### Theme update policy
 
@@ -329,9 +330,10 @@ This document consolidates every product, UX, technical, theme, packaging and do
 73. User-facing copy describes the editor as open-source and offline without the former "-first" slogan.
 74. Double-clicking a specialization/union child connection opens a popup with its parent, child, type, participation and cardinality, and deletes only that extension child with undo support.
 75. Ctrl/Cmd+click is the only multi-select shortcut; Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.
-76. Deletable relationship and extension-child lines show a solid theme `connectionHalo` band with the same thickness style as node halos on hover and while selected, and the halo is excluded from PNG exports.
+76. Every selectable element uses the theme `connectionHaloWidth` for its selection halo. Deletable connection lines show the same solid theme `connectionHalo` band on hover and while selected, and the halo is excluded from PNG exports.
 77. Ctrl/Cmd+drag draws a box selection; Shift+drag moves the coherent attribute cluster.
 78. The About panel lists the technologies used by the app.
 79. The app theme pairs are named Aero/Aero Dark, Lagoon/Lagoon Dark and Pop/Pop Dark; their ids stay aero-compact, lagoon-flat and pop-flat for compatibility.
 80. The About panel shows the repository URL as a link with a GitHub icon on its left and no button.
 81. Whole-diagram and selection PNG exports contain no relationship or extension-child connection-halo paths.
+82. Every selectable diagram element uses the theme `connectionHaloWidth` as its selection-halo stroke width; connection halos are not wider than node halos.

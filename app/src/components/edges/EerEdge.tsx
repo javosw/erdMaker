@@ -123,7 +123,7 @@ export function EerEdge({
           d={path}
           fill="none"
           stroke="var(--erd-connection-halo)"
-          strokeWidth={theme.connectionHaloWidth * 2 + theme.edgeWidth}
+          strokeWidth={theme.connectionHaloWidth}
           strokeLinecap="round"
           className="eer-edge-halo"
           pointerEvents="none"
