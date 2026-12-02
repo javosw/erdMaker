@@ -360,18 +360,24 @@ button:disabled {
   align-items: stretch;
   justify-content: stretch;
   padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.eer-label-surface {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
   border: var(--erd-node-border-width) solid var(--erd-label-stroke, var(--erd-edge, #1f2430));
   border-radius: var(--erd-label-radius);
   background: var(--erd-label-fill);
   color: var(--erd-label-text);
   box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
-}
-
-.eer-label > .eer-halo-visual {
-  top: calc(-1 * var(--erd-label-border-width, var(--erd-node-border-width)));
-  right: auto;
-  bottom: auto;
-  left: calc(-1 * var(--erd-label-border-width, var(--erd-node-border-width)));
 }
 
 .eer-label-layout {

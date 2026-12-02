@@ -80,7 +80,7 @@ try {
   if (resizeControls !== 1 || grips !== 1) {
     throw new Error(`Expected one painted resize corner, got ${resizeControls} controls.`);
   }
-  const border = await page.locator(".eer-label").evaluate((element) => {
+  const border = await page.locator(".eer-label-surface").evaluate((element) => {
     const style = getComputedStyle(element);
     return {
       width: Number.parseFloat(style.borderTopWidth),
@@ -108,6 +108,29 @@ try {
     Math.abs(haloMargins.left - haloMargins.right) > 0.5
   ) {
     throw new Error(`The label halo is not centred: ${JSON.stringify(haloMargins)}`);
+  }
+  const haloLayering = await page.locator(".eer-label").evaluate((element) => {
+    const children = [...element.children];
+    const halo = element.querySelector(".eer-halo-visual");
+    const surface = element.querySelector(".eer-label-surface");
+    return {
+      haloBeforeSurface:
+        Boolean(halo && surface) &&
+        children.indexOf(halo) >= 0 &&
+        children.indexOf(halo) < children.indexOf(surface),
+      surfaceBackground: surface ? getComputedStyle(surface).backgroundColor : "",
+      surfaceBorderWidth: surface ? getComputedStyle(surface).borderTopWidth : "",
+    };
+  });
+  if (
+    !haloLayering.haloBeforeSurface ||
+    !haloLayering.surfaceBackground ||
+    haloLayering.surfaceBackground === "rgba(0, 0, 0, 0)" ||
+    haloLayering.surfaceBorderWidth === "0px"
+  ) {
+    throw new Error(
+      `The label border/background must paint above the halo: ${JSON.stringify(haloLayering)}`,
+    );
   }
   const labelRect = await page.locator(".eer-label").boundingBox();
   const gripRect = await page.locator(".eer-label-resize-control").boundingBox();

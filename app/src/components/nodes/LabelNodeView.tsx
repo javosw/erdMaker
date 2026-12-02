@@ -5,7 +5,6 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
@@ -265,19 +264,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
   return (
     <div
       className={`eer-node eer-label${recentlyAdded ? " is-just-added" : ""}`}
-      style={{
-        width: node.width,
-        height: node.height,
-        borderRadius: theme.labelRadius,
-        borderWidth: `${borderWidth}px`,
-        borderColor: selected
-          ? "var(--erd-selection)"
-          : "var(--erd-label-stroke, var(--erd-edge, #1f2430))",
-        backgroundImage: texture,
-        backgroundRepeat: texture ? "repeat" : undefined,
-        color: theme.labelText,
-        ["--erd-label-border-width" as string]: `${borderWidth}px`,
-      } as CSSProperties}
+      style={{ width: node.width, height: node.height }}
     >
       {selected && <NodeHaloVisual node={node} width={node.width} height={node.height} selectionOnly />}
       {selected && (
@@ -327,58 +314,72 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         </NodeResizeControl>
       )}
       <div
-        className={`eer-label-layout${scrollState.vertical ? " has-v" : ""}${
-          scrollState.horizontal ? " has-h" : ""
-        }`}
+        className="eer-label-surface"
+        style={{
+          borderRadius: theme.labelRadius,
+          borderWidth: `${borderWidth}px`,
+          borderColor: selected
+            ? "var(--erd-selection)"
+            : "var(--erd-label-stroke, var(--erd-edge, #1f2430))",
+          backgroundImage: texture,
+          backgroundRepeat: texture ? "repeat" : undefined,
+          color: theme.labelText,
+        }}
       >
         <div
-          ref={textRef}
-          className={`eer-label-text${node.wrapText !== false ? " is-wrapped" : " is-nowrap"}`}
-          onScroll={measureScroll}
+          className={`eer-label-layout${scrollState.vertical ? " has-v" : ""}${
+            scrollState.horizontal ? " has-h" : ""
+          }`}
         >
-          {node.text}
+          <div
+            ref={textRef}
+            className={`eer-label-text${node.wrapText !== false ? " is-wrapped" : " is-nowrap"}`}
+            onScroll={measureScroll}
+          >
+            {node.text}
+          </div>
+          {scrollState.vertical && (
+            <div
+              ref={verticalRailRef}
+              className="eer-label-scrollbar is-vertical nodrag"
+              aria-hidden="true"
+            >
+              <div
+                className="eer-label-scrollbar-thumb"
+                style={{
+                  height: verticalThumbHeight,
+                  transform: `translateY(${verticalThumbTop}px)`,
+                }}
+                onPointerDown={(event) => startThumbDrag("y", event)}
+                onPointerMove={moveThumb}
+                onPointerUp={endThumbDrag}
+                onPointerCancel={endThumbDrag}
+              />
+            </div>
+          )}
+          {scrollState.horizontal && (
+            <div
+              ref={horizontalRailRef}
+              className="eer-label-scrollbar is-horizontal nodrag"
+              aria-hidden="true"
+            >
+              <div
+                className="eer-label-scrollbar-thumb"
+                style={{
+                  width: horizontalThumbWidth,
+                  transform: `translateX(${horizontalThumbLeft}px)`,
+                }}
+                onPointerDown={(event) => startThumbDrag("x", event)}
+                onPointerMove={moveThumb}
+                onPointerUp={endThumbDrag}
+                onPointerCancel={endThumbDrag}
+              />
+            </div>
+          )}
+          {scrollState.vertical && scrollState.horizontal && (
+            <div className="eer-label-scrollbar-corner" aria-hidden="true" />
+          )}
         </div>
-        {scrollState.vertical && (
-          <div
-            ref={verticalRailRef}
-            className="eer-label-scrollbar is-vertical nodrag"
-            aria-hidden="true"
-          >
-            <div
-              className="eer-label-scrollbar-thumb"
-              style={{
-                height: verticalThumbHeight,
-                transform: `translateY(${verticalThumbTop}px)`,
-              }}
-              onPointerDown={(event) => startThumbDrag("y", event)}
-              onPointerMove={moveThumb}
-              onPointerUp={endThumbDrag}
-              onPointerCancel={endThumbDrag}
-            />
-          </div>
-        )}
-        {scrollState.horizontal && (
-          <div
-            ref={horizontalRailRef}
-            className="eer-label-scrollbar is-horizontal nodrag"
-            aria-hidden="true"
-          >
-            <div
-              className="eer-label-scrollbar-thumb"
-              style={{
-                width: horizontalThumbWidth,
-                transform: `translateX(${horizontalThumbLeft}px)`,
-              }}
-              onPointerDown={(event) => startThumbDrag("x", event)}
-              onPointerMove={moveThumb}
-              onPointerUp={endThumbDrag}
-              onPointerCancel={endThumbDrag}
-            />
-          </div>
-        )}
-        {scrollState.vertical && scrollState.horizontal && (
-          <div className="eer-label-scrollbar-corner" aria-hidden="true" />
-        )}
       </div>
     </div>
   );
