@@ -99,15 +99,17 @@ npm run smoke:extension-connection
 
 `npm run smoke:export` covers:
 
-- multi-selection,
+- multi-selection with a relationship connection in the selection,
 - Export → PNG selection,
-- PNG signature and dimensions.
+- PNG signature and dimensions,
+- no connection-halo pixels in the selection export.
 
 `npm run smoke:export-full` covers:
 
-- a whole-diagram export while two nodes are selected,
+- a whole-diagram export while three nodes are selected,
+- a relationship connection with an edge halo path in the diagram,
 - no selection-colour pixels in the PNG,
-- no connection-halo pixels in the PNG,
+- no node or connection-halo pixels in the PNG,
 - the editor selection surviving the export.
 
 `npm run smoke:inspector` covers:

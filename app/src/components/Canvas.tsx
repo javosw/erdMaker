@@ -127,6 +127,7 @@ export function Canvas() {
   const closeInspector = useUiStore((state) => state.closeInspector);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
   const exporting = useUiStore((state) => state.exporting);
+  const capturingImage = useUiStore((state) => state.capturingImage);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
   const [connectionPopup, setConnectionPopup] = useState<{
     connectionId: string;
@@ -143,8 +144,8 @@ export function Canvas() {
     [document, renderedSelection],
   );
   const edges = useMemo(
-    () => buildFlowEdges(document, renderedSelection, renderedConnection),
-    [document, renderedConnection, renderedSelection],
+    () => buildFlowEdges(document, renderedSelection, renderedConnection, capturingImage),
+    [capturingImage, document, renderedConnection, renderedSelection],
   );
   const dragContext = useRef<DragContext | null>(null);
 

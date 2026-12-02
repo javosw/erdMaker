@@ -25,6 +25,16 @@ try {
   await addNodeFromCanvas(page, "Entity", 500, 400);
   await addNodeFromCanvas(page, "Relationship", 800, 400);
   await addNodeFromCanvas(page, "Label", 600, 520);
+
+  // Add a connection so the export also has to hide the line halo path.
+  await page.locator(".eer-relationship").dblclick();
+  await page.waitForSelector(".add-connection-row select");
+  await page.locator(".add-connection-row select").selectOption({ index: 1 });
+  await page.locator(".add-connection-row button", { hasText: "Add Connection" }).click();
+  await page.waitForSelector(".connection-card");
+  await page.locator(".inspector-popup button[title='Close']").click();
+  await page.waitForTimeout(120);
+
   await page.locator(".eer-entity").click();
   await page.locator(".eer-relationship").click({ modifiers: ["Control"] });
   await page.locator(".eer-label").click({ modifiers: ["Control"] });

@@ -58,6 +58,7 @@ export function Toolbar() {
   const setSourceOpen = useUiStore((state) => state.setSourceOpen);
   const setThemeOpen = useUiStore((state) => state.setThemeOpen);
   const setHelpView = useUiStore((state) => state.setHelpView);
+  const setCapturingImage = useUiStore((state) => state.setCapturingImage);
   const setExporting = useUiStore((state) => state.setExporting);
   const fileHandle = useRef<FileHandleLike | null>(null);
 
@@ -170,10 +171,9 @@ export function Toolbar() {
       // Whole-diagram exports must not contain interaction chrome: selection
       // strokes, resize grips or the blue hover rings. The UI flag rebuilds the
       // flow nodes as unselected without touching the real selection.
-      if (!selectionOnly) {
-        setExporting(true);
-        await waitForCanvasPaint();
-      }
+      setCapturingImage(true);
+      if (!selectionOnly) setExporting(true);
+      await waitForCanvasPaint();
       try {
         await exportDiagramImage({
           nodes,
@@ -185,6 +185,7 @@ export function Toolbar() {
         });
       } finally {
         if (!selectionOnly) setExporting(false);
+        setCapturingImage(false);
       }
       showToast(
         selectionOnly ? "Selection exported as PNG." : "Diagram exported as PNG.",

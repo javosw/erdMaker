@@ -87,6 +87,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-61 | Help guide title | Done | The instructions section is titled and labelled **User guide** instead of "How to use ERD Maker". |
 | T-62 | Shorten app theme names | Done | Aero Compact becomes Aero, Lagoon Flat becomes Lagoon and Pop Flat becomes Pop, including their dark variants. Theme ids stay unchanged for compatibility. |
 | T-63 | About repository link | Done | The About panel removes the GitHub button and keeps a single repository URL link with a GitHub icon on its left. |
+| T-64 | Exported connection halos | Done | Edge halos are no longer rendered while an image capture is in progress. The previous CSS-only hide was lost when html-to-image deep-cloned descendant SVG paths, so relationship and extension-child halos leaked into PNG exports. |
 
 ### Theme update policy
 
@@ -333,3 +334,4 @@ This document consolidates every product, UX, technical, theme, packaging and do
 78. The About panel lists the technologies used by the app.
 79. The app theme pairs are named Aero/Aero Dark, Lagoon/Lagoon Dark and Pop/Pop Dark; their ids stay aero-compact, lagoon-flat and pop-flat for compatibility.
 80. The About panel shows the repository URL as a link with a GitHub icon on its left and no button.
+81. Whole-diagram and selection PNG exports contain no relationship or extension-child connection-halo paths.

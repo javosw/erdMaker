@@ -8,6 +8,7 @@ interface UiStore {
   sourceOpen: boolean;
   themeOpen: boolean;
   helpView: HelpView | null;
+  capturingImage: boolean;
   inspectorNodeId: string | null;
   recentNodeId: string | null;
   /**
@@ -21,6 +22,7 @@ interface UiStore {
   setSourceOpen: (open: boolean) => void;
   setThemeOpen: (open: boolean) => void;
   setHelpView: (view: HelpView | null) => void;
+  setCapturingImage: (capturingImage: boolean) => void;
   setExporting: (exporting: boolean) => void;
   flashAddedNode: (nodeId: string) => void;
   openInspector: (nodeId: string) => void;
@@ -38,6 +40,7 @@ export const useUiStore = create<UiStore>((set) => ({
   sourceOpen: false,
   themeOpen: false,
   helpView: null,
+  capturingImage: false,
   inspectorNodeId: null,
   recentNodeId: null,
   exporting: false,
@@ -47,6 +50,7 @@ export const useUiStore = create<UiStore>((set) => ({
   setSourceOpen: (sourceOpen) => set({ sourceOpen }),
   setThemeOpen: (themeOpen) => set({ themeOpen }),
   setHelpView: (helpView) => set({ helpView }),
+  setCapturingImage: (capturingImage) => set({ capturingImage }),
   setExporting: (exporting) => set({ exporting }),
   flashAddedNode: (nodeId) => {
     set({ recentNodeId: nodeId });

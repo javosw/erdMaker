@@ -55,6 +55,7 @@ interface EerEdgeDataShape {
   dashed?: boolean;
   participation?: "partial" | "total";
   extensionKind?: ExtensionKind;
+  hideHalo?: boolean;
 }
 
 export function EerEdge({
@@ -112,7 +113,8 @@ export function EerEdge({
     : selected
       ? theme.edgeSelectedWidth
       : theme.edgeWidth;
-  const showEdgeHalo = isRelationship || edgeData?.kind === "extension-child";
+  const showEdgeHalo =
+    (isRelationship || edgeData?.kind === "extension-child") && !edgeData?.hideHalo;
 
   return (
     <>

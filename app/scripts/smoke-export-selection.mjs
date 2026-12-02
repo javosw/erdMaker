@@ -15,6 +15,15 @@ try {
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await addNodeFromCanvas(page, "Entity", 600, 400);
   await addNodeFromCanvas(page, "Relationship", 850, 400);
+
+  await page.locator(".eer-relationship").dblclick();
+  await page.waitForSelector(".add-connection-row select");
+  await page.locator(".add-connection-row select").selectOption({ index: 1 });
+  await page.locator(".add-connection-row button", { hasText: "Add Connection" }).click();
+  await page.waitForSelector(".connection-card");
+  await page.locator(".inspector-popup button[title='Close']").click();
+  await page.waitForTimeout(120);
+
   await page.locator(".eer-entity").click();
   await page.locator(".eer-relationship").click({ modifiers: ["Control"] });
   await page.waitForTimeout(100);
@@ -30,8 +39,34 @@ try {
   const width = buffer.readUInt32BE(16);
   const height = buffer.readUInt32BE(20);
   if (width <= 0 || height <= 0) throw new Error("Invalid PNG dimensions");
+  const haloPixels = await page.evaluate(async (base64) => {
+    const image = new Image();
+    image.src = `data:image/png;base64,${base64}`;
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = image.naturalWidth;
+    canvas.height = image.naturalHeight;
+    const context = canvas.getContext("2d");
+    context.drawImage(image, 0, 0);
+    const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
+    let halo = 0;
+    for (let index = 0; index < data.length; index += 4) {
+      if (data[index] === 37 && data[index + 1] === 99 && data[index + 2] === 235) {
+        halo += 1;
+      }
+    }
+    return halo;
+  }, buffer.toString("base64"));
+  if (haloPixels !== 0) {
+    throw new Error(`The selection export contains connection-halo pixels: ${haloPixels}`);
+  }
   if (errors.length) throw new Error(errors.join("\n"));
-  console.log("Selection export passed", { file: download.suggestedFilename(), width, height });
+  console.log("Selection export passed", {
+    file: download.suggestedFilename(),
+    width,
+    height,
+    haloPixels,
+  });
 } finally {
   await browser.close();
 }

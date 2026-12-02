@@ -40,6 +40,7 @@ export interface EerEdgeData extends Record<string, unknown> {
   dashed?: boolean;
   participation?: Participation;
   extensionKind?: ExtensionKind;
+  hideHalo?: boolean;
 }
 
 export type EerFlowEdge = Edge<EerEdgeData>;
@@ -116,6 +117,7 @@ export function buildFlowEdges(
   document: DiagramDocument,
   selectedIds: string[] = [],
   selectedConnectionId: string | null = null,
+  hideHalos = false,
 ): EerFlowEdge[] {
   const selected = new Set(selectedIds);
   const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
@@ -141,6 +143,7 @@ export function buildFlowEdges(
         kind: "relationship",
         connection,
         label: connectionLabel(connection),
+        hideHalo: hideHalos,
       },
       selected: connection.id === selectedConnectionId,
       selectable: true,
@@ -209,6 +212,7 @@ export function buildFlowEdges(
           kind: "extension-child",
           participation: node.participation,
           extensionKind: node.extensionKind,
+          hideHalo: hideHalos,
         },
         selected: selectionId === selectedConnectionId,
         // The edge is selected only by its double-click popup. Keeping it out
