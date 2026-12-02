@@ -34,8 +34,8 @@ const APP_THEMES = [
 ];
 
 const DIAGRAM_THEMES = [
-  ["Candy Flat", "#fff7fb"],
-  ["Candy Flat Dark", "#1a1024"],
+  ["Candy", "#fff7fb"],
+  ["Candy Dark", "#1a1024"],
   ["Monochrome", "#ffffff"],
   ["Monochrome Dark", "#000000"],
   ["Classic", "#ffffff"],

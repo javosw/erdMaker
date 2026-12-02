@@ -190,7 +190,7 @@ on top. This keeps textured exports identical to the on-screen canvas.
 
 The app ships sixteen app themes and fourteen diagram themes: the Aero Compact
 and Aero Flow app pairs, the Joy, Pop Flat and Lagoon Flat app pairs; the
-Office, Monochrome and Grayscale pairs in both scopes; and the Candy Flat,
+Office, Monochrome and Grayscale pairs in both scopes; and the Candy,
 Classic, Corporate and Halogen diagram pairs.
 
 **Office** is the default app theme. It uses a formal blue/slate palette, solid
@@ -212,7 +212,7 @@ Users can still import or build additional diagram themes in the Custom tab.
 | App | **Pop Flat** / **Pop Flat Dark** | Flat cream/plum chrome with pink, violet and amber accents |
 | App | **Aero Flow** / **Aero Flow Dark** | Glossy cyan, white and lime Frutiger-Aero chrome with the `flow` texture wash and blurred panels |
 | App | **Lagoon Flat** / **Lagoon Flat Dark** | Flat mint, teal and blue-green chrome |
-| Diagram | **Candy Flat** / **Candy Flat Dark** | Flat pastel amber, cyan, rose and lavender shapes |
+| Diagram | **Candy** / **Candy Dark** | Pastel amber, cyan, rose and lavender shapes |
 | Diagram | **Corporate** / **Corporate Dark** | Restrained corporate blue and slate, flat fills, black dark canvas |
 | Diagram | **Halogen** / **Halogen Dark** | Warm ivory, burgundy and gold palette, flat fills, black dark canvas |
 

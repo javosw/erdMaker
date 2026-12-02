@@ -49,7 +49,7 @@ is available as an app-only palette. **Classic Dark** keeps the legacy
 flat hue mapping on a `#111318` canvas with bright strokes.
 
 Additional app families are **Pop Flat**, **Aero Flow** and **Lagoon Flat**.
-Additional diagram families are **Candy Flat**, **Corporate** and **Halogen**. All are available in light/dark pairs.
+Additional diagram families are **Candy**, **Corporate** and **Halogen**. All are available in light/dark pairs.
 **Monochrome** uses only `#000000` and `#ffffff`, with no grays and no texture;
 **Grayscale** assigns distinct neutral tonal steps to entities, relationships,
 attributes and extensions, with strong separation and a subtle grain texture.

@@ -109,6 +109,11 @@ describe("theme registry", () => {
     expect(getDiagramTheme("classic-compact-dark").id).toBe("classic-dark");
   });
 
+  it("names the Candy diagram pair without the Flat suffix", () => {
+    expect(getDiagramTheme("candy-flat").name).toBe("Candy");
+    expect(getDiagramTheme("candy-flat-dark").name).toBe("Candy Dark");
+  });
+
   it("loads the bundled app themes", () => {
     expect(APP_THEMES.length).toBe(16);
     expect(APP_THEMES.some((theme) => theme.id === "aero-compact")).toBe(true);

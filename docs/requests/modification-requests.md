@@ -65,13 +65,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-39 | Slower vertical label wheel | Done | Vertical wheel travel in labels uses 25% of the horizontal reference pace, on both the text and the rail. |
 | T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `docs/dev/yaml-performance.md`. |
 | T-41 | Import integrity hardening and visual lookup index | Done | Rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute cycles; `buildFlowNodes`/`buildFlowEdges` use id maps instead of linear searches. |
-| T-42 | Additional theme pairs | Done | App: Pop Flat, Aero Flow (flow chrome texture) and Lagoon Flat light/dark. Diagram: Candy Flat, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
+| T-42 | Additional theme pairs | Done | App: Pop Flat, Aero Flow (flow chrome texture) and Lagoon Flat light/dark. Diagram: Candy, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
 | T-43 | Themeable diagram selection box | Done | `selectionBoxStroke` and `selectionBoxWidth` are diagram-theme tokens; the drag selection box uses them and is tested for contrast against every canvas. |
 | T-44 | Single-colour app-themed minimap | Done | Every minimap node uses one `uiMinimapNode` colour; frame, node, mask and viewport are controlled by app-theme tokens and contrast-checked. |
 | T-45 | Themeable full-width popup delete buttons | Done | Inspector and connection popups use `uiDanger`, `uiDangerText`, `uiDangerHover` and `uiDangerBorder`; the Delete button spans the popup content width in every app theme. |
 | T-46 | Office Dark black-tone background and library cleanup | Done | App and diagram Office Dark use neutral black-tone surfaces at the same intensity; Executive becomes Halogen and the Cyberpunk/Hacker Tropical pairs are retired. |
 | T-47 | Welcome card and app icon | Done | The initial card says Welcome to ERD Maker, links the public repository, and the top bar uses the app icon instead of the ER letters. |
 | T-48 | Distinct grayscale tonalities | Done | Diagram Grayscale uses different neutral fill/border steps for entities, relationships, attributes and extensions; light and dark revisions are 8. |
+| T-49 | Candy diagram theme name | Done | The diagram pair is named Candy / Candy Dark; theme ids stay candy-flat / candy-flat-dark for compatibility. |
 
 ### Theme update policy
 
@@ -296,10 +297,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.
 57. YAML import rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute parent cycles; descendant traversal is cycle-safe.
 58. `npm run bench:yaml` reports import, export, format and visual-conversion timings for large generated documents.
-59. The theme library includes Pop Flat, Aero Flow and Lagoon Flat app pairs plus Candy Flat, Corporate and Halogen diagram pairs, each in light and dark mode.
+59. The theme library includes Pop Flat, Aero Flow and Lagoon Flat app pairs plus Candy, Corporate and Halogen diagram pairs, each in light and dark mode.
 60. The diagram drag-selection box uses the diagram theme selection-box tokens and remains visible with at least 3:1 contrast against every canvas.
 61. Every minimap node uses one app-theme colour; the minimap frame, node colour, radius, mask and viewport are app-theme tokens and keep 3:1 contrast.
 62. Popup Delete buttons inherit the app danger tokens and span the popup content width.
 63. The welcome card says **Welcome to ERD Maker**, links to github.com/javosw/erdMaker, and the top bar uses the app icon instead of the letters ER.
 64. Office Dark uses neutral black-tone backgrounds; Executive is renamed Halogen and Cyberpunk/Hacker Tropical are removed from the bundle.
 65. Diagram Grayscale uses distinct neutral tonalities for each shape type while staying strictly grayscale.
+66. The diagram pair formerly called Candy Flat is named Candy / Candy Dark while keeping its ids.

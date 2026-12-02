@@ -20,7 +20,7 @@ Covered:
 - Cascade deletion of attributes and extensions.
 - Direct-neighbour computation.
 - Bundled app/diagram theme loading.
-- Aero Compact/Aero Compact Dark, Aero Flow/Aero Flow Dark, Joy, Pop Flat, Lagoon Flat, Office, Monochrome and Grayscale, plus Candy Flat, Classic, Corporate and Halogen for diagrams.
+- Aero Compact/Aero Compact Dark, Aero Flow/Aero Flow Dark, Joy, Pop Flat, Lagoon Flat, Office, Monochrome and Grayscale, plus Candy, Classic, Corporate and Halogen for diagrams.
 - Office light is the default app theme; Classic light is the default diagram theme.
 - The Monochrome pair uses only `#000000` and `#ffffff`.
 - Grayscale uses neutral grays with stronger tonal separation, grain and solid fills with no gradient.
