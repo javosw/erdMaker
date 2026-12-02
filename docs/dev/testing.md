@@ -191,6 +191,9 @@ This test exists because the default light colour scheme hid the React Flow
 - undo after a resize,
 - vertical overflow with wrapped text,
 - horizontal overflow when wrapping is disabled,
+- vertical wheel scrolling over unwrapped multiline text and over its rail,
+- scrollbar rails sitting flush against the label border,
+- a centred selection halo with equal margins on every label edge,
 - wheel scrolling inside the label without panning the canvas,
 - the resize wedge shrinking with the label and staying inside it after zoom out.
 

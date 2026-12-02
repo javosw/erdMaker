@@ -91,6 +91,24 @@ try {
   if (border.style === "none" || border.width <= 0 || border.color === "rgba(0, 0, 0, 0)") {
     throw new Error(`The label border is not visible: ${JSON.stringify(border)}`);
   }
+  const haloMargins = await page.locator(".eer-label").evaluate((element) => {
+    const label = element.getBoundingClientRect();
+    const halo = element.querySelector(".eer-halo-visible")?.getBoundingClientRect();
+    if (!halo) return null;
+    return {
+      top: label.top - halo.top,
+      bottom: halo.bottom - label.bottom,
+      left: label.left - halo.left,
+      right: halo.right - label.right,
+    };
+  });
+  if (
+    !haloMargins ||
+    Math.abs(haloMargins.top - haloMargins.bottom) > 0.5 ||
+    Math.abs(haloMargins.left - haloMargins.right) > 0.5
+  ) {
+    throw new Error(`The label halo is not centred: ${JSON.stringify(haloMargins)}`);
+  }
   const labelRect = await page.locator(".eer-label").boundingBox();
   const gripRect = await page.locator(".eer-label-resize-control").boundingBox();
   if (
@@ -146,6 +164,18 @@ try {
   if (!verticalBox || Math.round(verticalBox.width) !== 6) {
     throw new Error(`The vertical label scrollbar is not 6 px: ${JSON.stringify(verticalBox)}`);
   }
+  const railLabelBox = await page.locator(".eer-label").boundingBox();
+  if (
+    !railLabelBox ||
+    railLabelBox.x + railLabelBox.width - (verticalBox.x + verticalBox.width) > 3
+  ) {
+    throw new Error(
+      `The vertical label scrollbar is too far from the border: ${JSON.stringify({
+        railLabelBox,
+        verticalBox,
+      })}`,
+    );
+  }
   const verticalWidthBeforeHover = verticalBox.width;
   const verticalThumbBox = await page
     .locator(".eer-label-scrollbar.is-vertical .eer-label-scrollbar-thumb")
@@ -188,6 +218,18 @@ try {
   if (!horizontalBox || Math.round(horizontalBox.height) !== 6) {
     throw new Error(`The horizontal label scrollbar is not 6 px: ${JSON.stringify(horizontalBox)}`);
   }
+  const horizontalLabelBox = await page.locator(".eer-label").boundingBox();
+  if (
+    !horizontalLabelBox ||
+    horizontalLabelBox.y + horizontalLabelBox.height - (horizontalBox.y + horizontalBox.height) > 3
+  ) {
+    throw new Error(
+      `The horizontal label scrollbar is too far from the border: ${JSON.stringify({
+        horizontalLabelBox,
+        horizontalBox,
+      })}`,
+    );
+  }
 
   const viewportBefore = await page
     .locator(".react-flow__viewport")
@@ -205,6 +247,52 @@ try {
   }
   if (viewportBefore !== viewportAfter) {
     throw new Error("The wheel over the label panned the canvas instead of scrolling the text.");
+  }
+
+  // With wrapping off, explicit newlines still overflow vertically and the
+  // wheel must scroll that axis instead of forcing horizontal movement.
+  await textarea.fill(
+    Array.from(
+      { length: 14 },
+      (_, index) => `Line ${index + 1} with enough text to keep the label busy.`,
+    ).join("\n"),
+  );
+  await textarea.blur();
+  await page.waitForTimeout(150);
+  await page.locator(".eer-label-text").evaluate((element) => {
+    element.scrollTop = 0;
+    element.scrollLeft = 0;
+  });
+  const nowrapMultiline = await textState();
+  if (nowrapMultiline.scrollHeight <= nowrapMultiline.clientHeight) {
+    throw new Error(
+      `Unwrapped multiline text did not overflow vertically: ${JSON.stringify(nowrapMultiline)}.`,
+    );
+  }
+  await page.mouse.move(textBox.x + textBox.width / 2, textBox.y + textBox.height / 2);
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(150);
+  const scrolledVertically = await textState();
+  if (scrolledVertically.scrollTop <= 0) {
+    throw new Error(
+      `The wheel did not scroll the unwrapped label vertically: ${scrolledVertically.scrollTop}.`,
+    );
+  }
+
+  await page.locator(".eer-label-text").evaluate((element) => {
+    element.scrollTop = 0;
+  });
+  const verticalRailBox = await verticalBar.boundingBox();
+  if (!verticalRailBox) throw new Error("The vertical label scrollbar disappeared.");
+  await page.mouse.move(
+    verticalRailBox.x + verticalRailBox.width / 2,
+    verticalRailBox.y + verticalRailBox.height / 2,
+  );
+  await page.mouse.wheel(0, 200);
+  await page.waitForTimeout(150);
+  const railScrolled = await textState();
+  if (railScrolled.scrollTop <= 0) {
+    throw new Error("The wheel over the vertical label rail did not scroll.");
   }
 
   await page.locator(".inspector-popup button[title='Close']").click();
@@ -245,6 +333,7 @@ try {
     scrollbarStyle,
     vertical: verticalBox,
     horizontal: horizontalBox,
+    haloMargins,
     scrollAfterDrag,
     initial,
     midResize,

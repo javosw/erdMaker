@@ -359,12 +359,19 @@ button:disabled {
   display: flex;
   align-items: stretch;
   justify-content: stretch;
-  padding: var(--erd-label-padding);
+  padding: 0;
   border: var(--erd-node-border-width) solid var(--erd-label-stroke, var(--erd-edge, #1f2430));
   border-radius: var(--erd-label-radius);
   background: var(--erd-label-fill);
   color: var(--erd-label-text);
   box-shadow: 0 2px 8px rgb(15 23 42 / 5%);
+}
+
+.eer-label > .eer-halo-visual {
+  top: calc(-1 * var(--erd-label-border-width, var(--erd-node-border-width)));
+  right: auto;
+  bottom: auto;
+  left: calc(-1 * var(--erd-label-border-width, var(--erd-node-border-width)));
 }
 
 .eer-label-layout {
@@ -392,6 +399,7 @@ button:disabled {
   grid-row: 1;
   min-width: 0;
   min-height: 0;
+  padding: var(--erd-label-padding);
   overflow: auto;
   overscroll-behavior: contain;
   scrollbar-width: none;
@@ -473,6 +481,12 @@ button:disabled {
   background: transparent;
   z-index: 9;
   cursor: nwse-resize;
+}
+
+/* Keep the label scrollbar rails usable instead of covering them with the
+ * resize hit area. The painted wedge remains the visible target. */
+.react-flow__resize-control.handle.eer-label-resize-control::after {
+  inset: 0;
 }
 
 .eer-label-resize-wedge {

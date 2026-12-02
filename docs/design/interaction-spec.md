@@ -129,11 +129,15 @@ parent is fixed; a drag only adds children.
 - Text that exceeds the box scrolls inside it. Scrollbar width, thumb and track
   come from `labelScrollbarWidth`, `labelScrollbarThumb` and
   `labelScrollbarTrack`; the default is a 6 px square bar rendered by the label
-  itself, so it does not change size on hover. The wheel over an overflowing
-  label scrolls the label instead of panning the canvas.
+  itself, so it does not change size on hover, and each rail sits against the
+  inner label border. The theme `labelPadding` belongs to the text area, not
+  to the rail gap. The wheel over an overflowing label scrolls the label
+  instead of panning the canvas.
 - **Wrap text** is enabled by default. With wrapping on, text wraps to the box
   width and only a vertical scrollbar appears when needed. With wrapping off,
-  lines are preserved and a horizontal scrollbar appears for long text.
+  lines are preserved: long lines use the horizontal rail, while explicit
+  newlines still overflow vertically and the wheel scrolls that axis. Shift or
+  a horizontal gesture scrolls the horizontal rail.
 - Labels remain draggable by their surface; resizing never changes the diagram
   geometry other than the label box.
 

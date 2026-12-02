@@ -5,8 +5,8 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent as ReactPointerEvent,
-  type WheelEvent as ReactWheelEvent,
 } from "react";
 import {
   NodeResizeControl,
@@ -61,6 +61,8 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
   const updateNodeTransient = useDiagramStore((state) => state.updateNodeTransient);
   const endTransaction = useDiagramStore((state) => state.endTransaction);
   const textRef = useRef<HTMLDivElement>(null);
+  const verticalRailRef = useRef<HTMLDivElement>(null);
+  const horizontalRailRef = useRef<HTMLDivElement>(null);
   const thumbDrag = useRef<ThumbDragState | null>(null);
   const [scrollState, setScrollState] = useState<LabelScrollState>(EMPTY_SCROLL_STATE);
   const texture = textureDataUrl(
@@ -132,15 +134,57 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
       const canScrollX = element.scrollWidth > element.clientWidth + 1;
       if (!canScrollY && !canScrollX) return;
       event.stopPropagation();
-      if (canScrollX && (!canScrollY || element.classList.contains("is-nowrap"))) {
+      const horizontalIntent =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
+      if (horizontalIntent && canScrollX) {
+        event.preventDefault();
+        element.scrollLeft += event.deltaX || event.deltaY;
+      } else if (canScrollY) {
+        event.preventDefault();
+        element.scrollTop += event.deltaY;
+      } else if (canScrollX) {
         event.preventDefault();
         element.scrollLeft +=
           Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
       }
+      measureScroll();
     };
     element.addEventListener("wheel", onWheel, { passive: false });
     return () => element.removeEventListener("wheel", onWheel);
   }, []);
+
+  // React Flow stops wheel events before they reach React's delegated handler.
+  // Attach the rail listeners natively so the bars scroll the label first.
+  useEffect(() => {
+    const scrollRail = (element: HTMLDivElement | null, axis: "x" | "y") => {
+      if (!element) return undefined;
+      const onWheel = (event: WheelEvent) => {
+        const text = textRef.current;
+        if (!text) return;
+        const canScrollY = text.scrollHeight > text.clientHeight + 1;
+        const canScrollX = text.scrollWidth > text.clientWidth + 1;
+        if (!canScrollY && !canScrollX) return;
+        event.stopPropagation();
+        if (axis === "x" && canScrollX) {
+          event.preventDefault();
+          text.scrollLeft +=
+            Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
+        } else if (axis === "y" && canScrollY) {
+          event.preventDefault();
+          text.scrollTop += event.deltaY;
+        }
+        measureScroll();
+      };
+      element.addEventListener("wheel", onWheel, { passive: false });
+      return () => element.removeEventListener("wheel", onWheel);
+    };
+    const cleanupVertical = scrollRail(verticalRailRef.current, "y");
+    const cleanupHorizontal = scrollRail(horizontalRailRef.current, "x");
+    return () => {
+      cleanupVertical?.();
+      cleanupHorizontal?.();
+    };
+  }, [measureScroll, scrollState.horizontal, scrollState.vertical]);
 
   const verticalThumbHeight = scrollState.vertical
     ? Math.min(
@@ -218,22 +262,6 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
     }
   };
 
-  const scrollFromRail = (event: ReactWheelEvent<HTMLDivElement>) => {
-    const element = textRef.current;
-    if (!element) return;
-    const canScrollY = element.scrollHeight > element.clientHeight + 1;
-    const canScrollX = element.scrollWidth > element.clientWidth + 1;
-    if (!canScrollY && !canScrollX) return;
-    event.stopPropagation();
-    if (canScrollX && (!canScrollY || element.classList.contains("is-nowrap"))) {
-      element.scrollLeft +=
-        Math.abs(event.deltaY) >= Math.abs(event.deltaX) ? event.deltaY : event.deltaX;
-    } else {
-      element.scrollTop += event.deltaY;
-    }
-    measureScroll();
-  };
-
   return (
     <div
       className={`eer-node eer-label${recentlyAdded ? " is-just-added" : ""}`}
@@ -241,7 +269,6 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         width: node.width,
         height: node.height,
         borderRadius: theme.labelRadius,
-        padding: theme.labelPadding,
         borderWidth: `${borderWidth}px`,
         borderColor: selected
           ? "var(--erd-selection)"
@@ -249,7 +276,8 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         backgroundImage: texture,
         backgroundRepeat: texture ? "repeat" : undefined,
         color: theme.labelText,
-      }}
+        ["--erd-label-border-width" as string]: `${borderWidth}px`,
+      } as CSSProperties}
     >
       {selected && <NodeHaloVisual node={node} width={node.width} height={node.height} selectionOnly />}
       {selected && (
@@ -312,9 +340,9 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         </div>
         {scrollState.vertical && (
           <div
+            ref={verticalRailRef}
             className="eer-label-scrollbar is-vertical nodrag"
             aria-hidden="true"
-            onWheel={scrollFromRail}
           >
             <div
               className="eer-label-scrollbar-thumb"
@@ -331,9 +359,9 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         )}
         {scrollState.horizontal && (
           <div
+            ref={horizontalRailRef}
             className="eer-label-scrollbar is-horizontal nodrag"
             aria-hidden="true"
-            onWheel={scrollFromRail}
           >
             <div
               className="eer-label-scrollbar-thumb"

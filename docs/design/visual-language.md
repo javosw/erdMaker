@@ -52,7 +52,9 @@ with the label when the canvas zooms instead of staying at a fixed screen size.
 
 Label scrollbars are theme tokens: `labelScrollbarWidth`, `labelScrollbarThumb`
 and `labelScrollbarTrack`. The default is a fixed 6 px square rail rendered by
-the label itself, so it does not change size or colour on hover.
+the label itself, so it does not change size or colour on hover. Rails sit
+against the inner label border; the theme `labelPadding` is applied inside the
+text area instead of leaving a gap around the rails.
 
 ## Attribute decorations
 

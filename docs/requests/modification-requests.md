@@ -61,6 +61,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-35 | Faster add pulse | Done | The node-added animation is now 240 ms instead of 760 ms, and the transient state clears after 320 ms. |
 | T-36 | Themeable label scrollbars | Done | `labelScrollbarWidth`, `labelScrollbarThumb` and `labelScrollbarTrack` are diagram-theme tokens. Defaults are 6 px, square and stable on hover. |
 | T-37 | Description-free theme cards | Done | Removed every app and diagram card description; cards now show a full live preview, name and mode/badge. |
+| T-38 | Label rail placement and vertical wheel | Done | Scrollbar rails sit against the inner label border, text padding moved inside the scroll area, the halo is centred, and unwrapped multiline labels scroll vertically with the wheel. |
 
 ### Theme update policy
 
@@ -279,7 +280,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 50. Every diagram theme uses 2 px node borders, including inner double shapes.
 51. Relationship ↔ entity connections can be selected, inspected in a double-click popup and deleted with undo.
 52. The canvas controls include a 1:1 reset that returns the zoom to 100%.
-53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 6 px bar is square and stable on hover.
+53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 6 px bar is square, stable on hover and sits against the label border. The label halo is centred and unwrapped multiline text scrolls vertically.
 54. Every selected element keeps its shape-aware halo visible, including attributes, labels and every member of a multi-selection.
 55. Selection halos use square corners and sharp joins in every diagram theme; no rounded diamond tips or rounded halo corners remain.
 56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.
