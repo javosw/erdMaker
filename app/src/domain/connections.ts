@@ -2,6 +2,7 @@ import type { DiagramNode, EntityNode, ExtensionNode } from "./types";
 
 function extensionAcceptsChild(extension: ExtensionNode, entity: EntityNode): boolean {
   return (
+    extension.extensionKind !== "undefined" &&
     extension.parentId !== null &&
     extension.parentId !== entity.id &&
     !extension.childIds.includes(entity.id)

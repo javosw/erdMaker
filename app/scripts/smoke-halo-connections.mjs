@@ -117,6 +117,11 @@ try {
     throw new Error(`Unexpected add-pulse duration: ${pulseDuration}`);
   }
   await page.locator(".inspector-popup .inspector-kicker", { hasText: "Extension" }).waitFor();
+  await page
+    .locator(".inspector-popup label", { hasText: "Type" })
+    .locator("select")
+    .selectOption("specialize");
+  await page.waitForTimeout(120);
   await page.locator(".inspector-popup button[title='Close']").click();
 
   // Extension -> entity adds a child, not a new parent.

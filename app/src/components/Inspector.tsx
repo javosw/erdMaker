@@ -418,24 +418,29 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
             })
           }
         >
+          <option value="undefined" disabled>
+            Select Type
+          </option>
           <option value="specialize">Specialization</option>
           <option value="union">Union</option>
         </select>
       </label>
-      <label>
-        Participation
-        <select
-          value={node.participation}
-          onChange={(event) =>
-            updateNode(node.id, {
-              participation: event.target.value as ExtensionNode["participation"],
-            })
-          }
-        >
-          <option value="partial">Partial</option>
-          <option value="total">Total</option>
-        </select>
-      </label>
+      {node.extensionKind !== "undefined" && (
+        <label>
+          Participation
+          <select
+            value={node.participation}
+            onChange={(event) =>
+              updateNode(node.id, {
+                participation: event.target.value as ExtensionNode["participation"],
+              })
+            }
+          >
+            <option value="partial">Partial</option>
+            <option value="total">Total</option>
+          </select>
+        </label>
+      )}
       {node.extensionKind === "specialize" && (
         <label>
           Cardinality
@@ -452,36 +457,38 @@ function ExtensionInspector({ node }: { node: ExtensionNode }) {
           </select>
         </label>
       )}
-      <div className="inspector-section">
-        <div className="section-title">
-          {parent?.kind === "entity" ? (
-            <>
-              <strong>{parent.name}</strong>{" "}
-              {node.extensionKind === "union" ? "is a Union of:" : "specializes at:"}
-            </>
-          ) : (
-            "Child entities"
-          )}
+      {node.extensionKind !== "undefined" && (
+        <div className="inspector-section">
+          <div className="section-title">
+            {parent?.kind === "entity" ? (
+              <>
+                <strong>{parent.name}</strong>{" "}
+                {node.extensionKind === "union" ? "is a Union of:" : "specializes at:"}
+              </>
+            ) : (
+              "Child entities"
+            )}
+          </div>
+          <div className="check-grid">
+            {entities.map((entity) => (
+              <label key={entity.id} className="inline-check">
+                <input
+                  type="checkbox"
+                  checked={node.childIds.includes(entity.id)}
+                  onChange={(event) =>
+                    updateNode(node.id, {
+                      childIds: event.target.checked
+                        ? [...node.childIds, entity.id]
+                        : node.childIds.filter((id) => id !== entity.id),
+                    })
+                  }
+                />
+                {entity.name}
+              </label>
+            ))}
+          </div>
         </div>
-        <div className="check-grid">
-          {entities.map((entity) => (
-            <label key={entity.id} className="inline-check">
-              <input
-                type="checkbox"
-                checked={node.childIds.includes(entity.id)}
-                onChange={(event) =>
-                  updateNode(node.id, {
-                    childIds: event.target.checked
-                      ? [...node.childIds, entity.id]
-                      : node.childIds.filter((id) => id !== entity.id),
-                  })
-                }
-              />
-              {entity.name}
-            </label>
-          ))}
-        </div>
-      </div>
+      )}
       <div className="button-row wrap">
         <button type="button" className="button danger" onClick={() => deleteNodes([node.id])}>
           Delete

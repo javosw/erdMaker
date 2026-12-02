@@ -69,6 +69,7 @@ the label itself, so it does not change size or colour on hover.
 
 | Concept | Decoration |
 |---|---|
+| Unset | Empty circle until a type is chosen |
 | Specialization, disjoint | `d` inside the circle |
 | Specialization, overlap | `o` inside the circle |
 | Union | `U` inside the circle |
@@ -82,7 +83,8 @@ The extension circle is 48 px, i.e. 1.20× the legacy 40 px circle.
 
 ## Connection halo
 
-Entities, relationships and extensions expose a connection halo:
+Entities, relationships and extensions expose a connection halo. Attributes
+and labels show the same halo only while selected:
 
 - visible on hover, while the element is selected, and during a connection;
 - valid targets light up in the theme `connectionHalo` colour;

@@ -71,7 +71,7 @@ nodes:
   - id: extension-1
     kind: extension
     parentId: entity-1
-    extensionKind: specialize # specialize | union
+    extensionKind: specialize # undefined | specialize | union
     participation: partial    # partial | total
     cardinality: disjoint     # disjoint | overlap
     childIds: [entity-2]

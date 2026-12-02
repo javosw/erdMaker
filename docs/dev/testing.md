@@ -180,7 +180,8 @@ This test exists because the default light colour scheme hid the React Flow
 
 - the first child attribute above the parent,
 - the first extension at the next 45° radial slot,
-- the second extension at the next clockwise slot.
+- the second extension at the next clockwise slot,
+- a new extension starting with no type, an empty circle and **Select Type** without participation, cardinality or child controls.
 
 `npm run smoke:label` covers:
 
@@ -198,7 +199,7 @@ This test exists because the default light colour scheme hid the React Flow
 - `user-select: none` on the canvas (WebKitGTK selection-flash guard),
 - the `__erdPinchZoom` canvas bridge,
 - blocking `Ctrl+wheel` page zoom outside the canvas,
-- `Shift+drag` box selection, every selected element keeping its halo lit, and the hidden duplicate selection rectangle,
+- `Shift+drag` box selection, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
 - a plain left drag panning the diagram instead of drawing a selection box.
 
 `npm run smoke:halo` covers:

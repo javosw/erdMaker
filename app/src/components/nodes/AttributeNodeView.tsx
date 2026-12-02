@@ -5,7 +5,7 @@ import { NODE_SIZE } from "../../lib/flowMapping";
 import { selectedNodeBorderWidth } from "../../domain/theme";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
-import { NodeHaloHandle } from "../NodeHalo";
+import { NodeHaloHandle, NodeHaloVisual } from "../NodeHalo";
 import { NodeTexturePattern } from "./NodeTexture";
 
 export const AttributeNodeView = memo(function AttributeNodeView({ data, selected }: NodeProps) {
@@ -25,6 +25,7 @@ export const AttributeNodeView = memo(function AttributeNodeView({ data, selecte
 
   return (
     <div className={`eer-node eer-attribute${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>
+      {selected && <NodeHaloVisual node={node} width={width} height={height} selectionOnly />}
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">

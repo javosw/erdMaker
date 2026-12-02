@@ -20,9 +20,11 @@ export const ExtensionNodeView = memo(function ExtensionNodeView({ data, selecte
   const text =
     node.extensionKind === "union"
       ? "U"
-      : node.cardinality === "disjoint"
-        ? "d"
-        : "o";
+      : node.extensionKind === "specialize"
+        ? node.cardinality === "disjoint"
+          ? "d"
+          : "o"
+        : "";
 
   return (
     <div className={`eer-node eer-extension${recentlyAdded ? " is-just-added" : ""}`} style={{ width, height }}>

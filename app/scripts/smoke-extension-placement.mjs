@@ -33,6 +33,25 @@ try {
   await page.locator(".inspector-popup .add-node-button", { hasText: "Extend" }).click();
   await page.waitForSelector(".eer-extension");
   await page.locator(".inspector-popup .inspector-kicker", { hasText: "Extension" }).waitFor();
+  const extensionType = page
+    .locator(".inspector-popup label", { hasText: "Type" })
+    .locator("select")
+    .first();
+  if ((await extensionType.inputValue()) !== "undefined") {
+    throw new Error("A new extension must not preselect a type.");
+  }
+  if (!(await extensionType.locator('option[value="undefined"]').isDisabled())) {
+    throw new Error("The Select Type placeholder must be disabled.");
+  }
+  if ((await page.locator(".inspector-popup label", { hasText: "Participation" }).count()) !== 0) {
+    throw new Error("Participation must stay hidden until a type is chosen.");
+  }
+  if ((await page.locator(".inspector-popup .inline-check").count()) !== 0) {
+    throw new Error("Child entities must stay hidden until a type is chosen.");
+  }
+  if ((await page.locator(".eer-extension-title").first().textContent()) !== "") {
+    throw new Error("An untyped extension circle must be empty.");
+  }
   await page.locator(".inspector-popup button[title='Close']").click();
 
   await page.locator(".eer-entity").dblclick();

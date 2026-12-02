@@ -54,7 +54,7 @@ const attributeSchema = baseNodeSchema.extend({
 const extensionSchema = baseNodeSchema.extend({
   kind: z.literal("extension"),
   parentId: z.string().nullable().default(null),
-  extensionKind: z.enum(["specialize", "union"]).default("specialize"),
+  extensionKind: z.enum(["undefined", "specialize", "union"]).default("undefined"),
   participation: z.enum(["partial", "total"]).default("partial"),
   cardinality: z.enum(["disjoint", "overlap"]).default("disjoint"),
   childIds: z.array(z.string()).default([]),

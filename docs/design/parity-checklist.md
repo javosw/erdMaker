@@ -83,7 +83,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 7. Toggle unique/multivalued/composite/derived; verify each decoration.
 8. Make an entity weak, add a unique attribute and verify the dashed partial-key underline and the **Partially Unique** label.
 9. Add a connection from the relationship; set min zero/one and max one/many; verify symbols.
-10. Add an extension; verify its inspector opens after the pulse, then set specialization/union and total/partial; verify circle text, line width and spline marker.
+10. Add an extension; verify its inspector opens after the pulse with **Select Type** and no participation/cardinality or child list; choose specialization/union, then set total/partial; verify circle text, line width and spline marker.
 11. Add a label; resize it from edges and corners; verify live dimensions, undo, the 6 px fixed scrollbar rails, no hover resize, and the Wrap text toggle.
 12. Select several nodes; drag; verify all move and edges follow.
 13. `Ctrl/Cmd+drag` a relationship; verify direct entities and attributes move.

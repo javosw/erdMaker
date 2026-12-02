@@ -36,7 +36,7 @@ export interface AttributeNode extends BaseNode {
   flags: AttributeFlags;
 }
 
-export type ExtensionKind = "specialize" | "union";
+export type ExtensionKind = "undefined" | "specialize" | "union";
 export type Participation = "partial" | "total";
 export type ExtensionCardinality = "disjoint" | "overlap";
 

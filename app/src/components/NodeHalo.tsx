@@ -136,6 +136,7 @@ interface NodeHaloProps {
   node: DiagramNode;
   width: number;
   height: number;
+  selectionOnly?: boolean;
 }
 
 const haloHandleStyle: CSSProperties = {
@@ -157,7 +158,7 @@ const haloHandleStyle: CSSProperties = {
  * selection stroke stay on top. It becomes visible on hover, while the node is
  * selected, or while a connection is being dragged.
  */
-export function NodeHaloVisual({ node, width, height }: NodeHaloProps) {
+export function NodeHaloVisual({ node, width, height, selectionOnly = false }: NodeHaloProps) {
   const theme = useDiagramTheme();
   const connection = useConnection();
   const fromModel = (connection.fromNode?.data as { node?: DiagramNode } | undefined)?.node;
@@ -168,21 +169,27 @@ export function NodeHaloVisual({ node, width, height }: NodeHaloProps) {
     fromModel.id !== node.id &&
     canConnectNodes(fromModel, node);
 
-  if (node.kind === "attribute" || node.kind === "label") return null;
+  if (!selectionOnly && (node.kind === "attribute" || node.kind === "label")) {
+    return null;
+  }
 
-  const stateClass = isSource
-    ? "is-source"
-    : isTarget
-      ? "is-target"
-      : connection.inProgress
-        ? "is-invalid"
-        : "is-idle";
+  const stateClass = selectionOnly
+    ? "is-idle"
+    : isSource
+      ? "is-source"
+      : isTarget
+        ? "is-target"
+        : connection.inProgress
+          ? "is-invalid"
+          : "is-idle";
   const shape =
     node.kind === "relationship"
       ? "diamond"
       : node.kind === "extension"
         ? "circle"
-        : "rectangle";
+        : node.kind === "attribute"
+          ? "ellipse"
+          : "rectangle";
 
   return (
     <svg

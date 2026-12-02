@@ -16,7 +16,7 @@ This document describes the interaction model implemented in `app/`.
 
 Selection is stored in `selectedIds`. React Flow emits controlled selection changes, which the canvas applies to the store. The inspector is independent: it only opens on double-click.
 
-The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines, the selected elements' connection halos and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
+The canvas uses `user-select: none`. This is required on WebKitGTK: without it, dragging a selection starts a native text selection and WebKit briefly paints the whole canvas with its selection colour. Individual node outlines, the selection halo on every selected element (including attributes and labels) and the selection count remain the selection feedback. React Flow's duplicate multi-selection rectangle is hidden.
 
 ## Movement
 

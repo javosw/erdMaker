@@ -9,6 +9,7 @@ import type {
   CardinalityMax,
   CardinalityMin,
   ConnectionSide,
+  ExtensionKind,
 } from "../../domain/types";
 import { boundaryPoint, getFlowNodeBox } from "../../lib/nodeGeometry";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
@@ -53,7 +54,7 @@ interface EerEdgeDataShape {
   label?: string;
   dashed?: boolean;
   participation?: "partial" | "total";
-  extensionKind?: "specialize" | "union";
+  extensionKind?: ExtensionKind;
 }
 
 export function EerEdge({

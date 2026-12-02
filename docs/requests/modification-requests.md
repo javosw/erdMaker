@@ -95,6 +95,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | C-18 | 2 px borders on every diagram theme | Done | Every diagram theme now uses `nodeBorderWidth: 2`; inner double shapes also use 2 px. Selected outlines stay 2 px when the selection colour differs, with a thicker Monochrome exception. |
 | C-19 | Select and delete connections | Done | Relationship ↔ entity lines are selectable, show full details in a double-click popup and can be deleted from the popup or with Delete, with undo and status-bar feedback. |
 | C-20 | Reset zoom to 100% | Done | The canvas controls include a **1:1** button that returns the viewport scale to 1. |
+| C-21 | Untyped extension creation | Done | An extension starts with no type, an empty circle and a disabled **Select Type** option, exactly like the legacy editor. Participation, cardinality and child controls appear after a type is chosen. |
 
 ## 4. Selection and movement
 
@@ -116,7 +117,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
 | S-15 | Label resize corner | Done | The bottom-right corner is painted inside the label border and uses theme tokens for fill and size. |
 | S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click multi-selects. |
-| S-17 | Selected halos | Done | Every selected entity, relationship or extension keeps its shape-aware connection halo lit, including all members of a multi-selection. |
+| S-17 | Selected halos | Done | Every selected element keeps its shape-aware halo lit, including attributes, labels and all members of a multi-selection. |
 
 ## 5. Inspector and popups
 
@@ -279,5 +280,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 51. Relationship ↔ entity connections can be selected, inspected in a double-click popup and deleted with undo.
 52. The canvas controls include a 1:1 reset that returns the zoom to 100%.
 53. Label scrollbar width, thumb and track are diagram-theme tokens; the default 6 px bar is square and stable on hover.
-54. Selected entities, relationships and extensions keep their shape-aware connection halo visible, including every member of a multi-selection.
+54. Every selected element keeps its shape-aware halo visible, including attributes, labels and every member of a multi-selection.
 55. Selection halos use square corners and sharp joins in every diagram theme; no rounded diamond tips or rounded halo corners remain.
+56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.

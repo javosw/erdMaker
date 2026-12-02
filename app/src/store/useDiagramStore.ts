@@ -401,7 +401,7 @@ export const useDiagramStore = create<DiagramStore>((set, get) => {
           id: newId,
           kind: "extension",
           parentId,
-          extensionKind: "specialize",
+          extensionKind: "undefined",
           participation: "partial",
           cardinality: "disjoint",
           childIds: [],

@@ -19,6 +19,7 @@ import { useDiagramStore } from "../../store/useDiagramStore";
 import { useDiagramTheme } from "../../store/useDiagramTheme";
 import { useUiStore } from "../../store/useUiStore";
 import { textureDataUrl } from "../../lib/textures";
+import { NodeHaloVisual } from "../NodeHalo";
 
 interface LabelScrollState {
   vertical: boolean;
@@ -250,6 +251,7 @@ export const LabelNodeView = memo(function LabelNodeView({ data, selected }: Nod
         color: theme.labelText,
       }}
     >
+      {selected && <NodeHaloVisual node={node} width={node.width} height={node.height} selectionOnly />}
       {selected && (
         <NodeResizeControl
           nodeId={node.id}

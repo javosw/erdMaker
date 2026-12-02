@@ -122,6 +122,57 @@ try {
     throw new Error("A plain left drag did not pan the diagram.");
   }
 
+  // Attributes and labels must show the same selection halo as EER shapes.
+  await page.locator(".eer-entity").first().dblclick();
+  await page.waitForSelector(".inspector-popup");
+  await page.locator(".inspector-popup .add-node-button", { hasText: "New Attribute" }).click();
+  await page.waitForSelector(".eer-attribute");
+  await page.locator(".inspector-popup button[title='Close']").click();
+  await page.waitForTimeout(350);
+  await addNodeFromCanvas(page, "Label", 1050, 650);
+  await page.mouse.click(200, 760);
+  await page.waitForTimeout(150);
+
+  const selectionCenters = [];
+  for (const selector of [".eer-entity", ".eer-attribute", ".eer-label"]) {
+    const box = await page.locator(selector).first().boundingBox();
+    if (!box) throw new Error(`Missing ${selector} for halo selection.`);
+    selectionCenters.push({ selector, x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  }
+  await page.keyboard.down("Control");
+  for (const target of selectionCenters) {
+    await page.mouse.click(target.x, target.y);
+    await page.waitForTimeout(120);
+  }
+  await page.keyboard.up("Control");
+  await page.mouse.move(1200, 800);
+  await page.waitForTimeout(250);
+
+  const mixedSelection = await page.evaluate(() => {
+    const selected = [...document.querySelectorAll(".react-flow__node.selected")];
+    return {
+      count: selected.length,
+      halos: selected.map((node) => {
+        const halo = node.querySelector(".eer-halo-visible");
+        return halo
+          ? {
+              tag: halo.tagName.toLowerCase(),
+              opacity: getComputedStyle(halo).opacity,
+            }
+          : null;
+      }),
+    };
+  });
+  if (
+    mixedSelection.count !== 3 ||
+    mixedSelection.halos.some((halo) => !halo || halo.opacity !== "1") ||
+    !mixedSelection.halos.some((halo) => halo?.tag === "ellipse")
+  ) {
+    throw new Error(
+      `Attributes or labels are missing their selection halos: ${JSON.stringify(mixedSelection)}`,
+    );
+  }
+
   if (errors.length) throw new Error(errors.join("\n"));
   console.log("Pinch/selection smoke passed", {
     zoomBefore: zoomOf(before),
