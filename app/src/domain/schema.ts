@@ -295,7 +295,22 @@ export function validateDocumentReferences(document: DiagramDocument): string[] 
     byId.set(node.id, node);
   }
 
+  const connectionIds = new Set<string>();
+  const connectionPairs = new Set<string>();
   for (const connection of document.connections) {
+    if (connectionIds.has(connection.id)) {
+      issues.push(`Duplicate connection id "${connection.id}".`);
+    }
+    connectionIds.add(connection.id);
+
+    const pair = `${connection.relationshipId}\u0000${connection.entityId}`;
+    if (connectionPairs.has(pair)) {
+      issues.push(
+        `Duplicate connection from relationship "${connection.relationshipId}" to entity "${connection.entityId}".`,
+      );
+    }
+    connectionPairs.add(pair);
+
     const relationship = byId.get(connection.relationshipId);
     const entity = byId.get(connection.entityId);
     if (relationship?.kind !== "relationship") {
@@ -308,8 +323,10 @@ export function validateDocumentReferences(document: DiagramDocument): string[] 
     }
   }
 
+  const attributeParent = new Map<string, string>();
   for (const node of document.nodes) {
     if (node.kind === "attribute" && node.parentId) {
+      attributeParent.set(node.id, node.parentId);
       const parent = byId.get(node.parentId);
       if (!parent) {
         issues.push(`Attribute "${node.id}" references missing parent "${node.parentId}".`);
@@ -328,13 +345,40 @@ export function validateDocumentReferences(document: DiagramDocument): string[] 
           issues.push(`Extension "${node.id}" must reference an entity parent.`);
         }
       }
+      const childIds = new Set<string>();
       for (const childId of node.childIds) {
+        if (childIds.has(childId)) {
+          issues.push(`Extension "${node.id}" lists child "${childId}" more than once.`);
+        }
+        childIds.add(childId);
+        if (childId === node.parentId) {
+          issues.push(`Extension "${node.id}" cannot use its parent "${childId}" as a child.`);
+        }
         const child = byId.get(childId);
         if (child?.kind !== "entity") {
           issues.push(`Extension "${node.id}" references missing entity "${childId}".`);
         }
       }
     }
+  }
+
+  const checkedAttributes = new Set<string>();
+  for (const node of document.nodes) {
+    if (node.kind !== "attribute" || !attributeParent.has(node.id)) continue;
+    const path = new Set<string>();
+    let currentId: string | undefined = node.id;
+    while (currentId) {
+      if (path.has(currentId)) {
+        issues.push(`Attribute "${node.id}" has a cyclic parent chain.`);
+        break;
+      }
+      if (checkedAttributes.has(currentId)) break;
+      path.add(currentId);
+      const parentId = attributeParent.get(currentId);
+      currentId =
+        parentId && byId.get(parentId)?.kind === "attribute" ? parentId : undefined;
+    }
+    for (const id of path) checkedAttributes.add(id);
   }
 
   return issues;

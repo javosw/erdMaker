@@ -4,6 +4,7 @@ import {
   createEmptyDocument,
   createSampleDocument,
   deleteNodes,
+  descendantAttributeIds,
   nextNodeId,
 } from "./document";
 import { parseDiagramYaml, serializeDiagramYaml } from "./schema";
@@ -155,6 +156,87 @@ connections: []
     const yaml = serializeDiagramYaml(document);
     expect(() => parseDiagramYaml(yaml)).toThrow(/missing relationship/);
   });
+
+  it("rejects duplicate connection ids and relationship/entity pairs", () => {
+    const document = createSampleDocument();
+    document.connections.push({
+      ...document.connections[0],
+      entityId: "entity-2",
+    });
+    expect(() => parseDiagramYaml(serializeDiagramYaml(document))).toThrow(
+      /Duplicate connection id/,
+    );
+
+    const pairDocument = createSampleDocument();
+    pairDocument.connections.push({
+      ...pairDocument.connections[0],
+      id: "connection-3",
+    });
+    expect(() => parseDiagramYaml(serializeDiagramYaml(pairDocument))).toThrow(
+      /Duplicate connection from relationship/,
+    );
+  });
+
+  it("rejects duplicate and parent extension children", () => {
+    const document = createSampleDocument();
+    document.nodes.push({
+      id: "extension-1",
+      kind: "extension",
+      parentId: "entity-1",
+      extensionKind: "specialize",
+      participation: "partial",
+      cardinality: "disjoint",
+      childIds: ["entity-2", "entity-2"],
+      x: 0,
+      y: 0,
+    });
+    expect(() => parseDiagramYaml(serializeDiagramYaml(document))).toThrow(
+      /lists child "entity-2" more than once/,
+    );
+
+    const parentDocument = createSampleDocument();
+    parentDocument.nodes.push({
+      id: "extension-1",
+      kind: "extension",
+      parentId: "entity-1",
+      extensionKind: "specialize",
+      participation: "partial",
+      cardinality: "disjoint",
+      childIds: ["entity-1"],
+      x: 0,
+      y: 0,
+    });
+    expect(() => parseDiagramYaml(serializeDiagramYaml(parentDocument))).toThrow(
+      /cannot use its parent/,
+    );
+  });
+
+  it("rejects cyclic attribute parent chains", () => {
+    const document = createEmptyDocument("Cycle");
+    document.nodes.push(
+      {
+        id: "attribute-a",
+        kind: "attribute",
+        name: "A",
+        parentId: "attribute-b",
+        flags: { ...ATTRIBUTE_DEFAULT_FLAGS, composite: true },
+        x: 0,
+        y: 0,
+      },
+      {
+        id: "attribute-b",
+        kind: "attribute",
+        name: "B",
+        parentId: "attribute-a",
+        flags: { ...ATTRIBUTE_DEFAULT_FLAGS, composite: true },
+        x: 0,
+        y: 0,
+      },
+    );
+    expect(() => parseDiagramYaml(serializeDiagramYaml(document))).toThrow(
+      /cyclic parent chain/,
+    );
+  });
 });
 
 describe("document operations", () => {
@@ -169,6 +251,33 @@ describe("document operations", () => {
       y: 0,
     });
     expect(nextNodeId("entity", document.nodes)).toBe("entity-2");
+  });
+
+  it("does not loop forever on a cyclic attribute parent chain", () => {
+    const document = createEmptyDocument();
+    document.nodes.push(
+      {
+        id: "attribute-a",
+        kind: "attribute",
+        name: "A",
+        parentId: "attribute-b",
+        flags: { ...ATTRIBUTE_DEFAULT_FLAGS, composite: true },
+        x: 0,
+        y: 0,
+      },
+      {
+        id: "attribute-b",
+        kind: "attribute",
+        name: "B",
+        parentId: "attribute-a",
+        flags: { ...ATTRIBUTE_DEFAULT_FLAGS, composite: true },
+        x: 0,
+        y: 0,
+      },
+    );
+    expect(descendantAttributeIds(document.nodes, "attribute-a")).toEqual([
+      "attribute-b",
+    ]);
   });
 
   it("cascades attribute and extension deletion", () => {

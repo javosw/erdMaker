@@ -33,6 +33,9 @@ Covered:
 - Saving a diagram after a library revision bump preserves the embedded revision and tokens.
 - Manual apply becomes current.
 - Manual connection sides survive YAML round-trip.
+- Duplicate connection ids and relationship/entity pairs are rejected.
+- Duplicate extension children and an extension parent used as a child are rejected.
+- Attribute parent cycles are rejected and descendant traversal terminates.
 
 ## Browser smoke tests
 
@@ -253,6 +256,18 @@ box selection at 30 fps. Before the fix the canvas turned blue for several
 frames; with `user-select: none` it stays stable.
 Repeat this check after changing canvas selection code.
 
+## YAML performance
+
+```bash
+cd app
+npm run bench:yaml                 # 100, 500, 1000 and 5000 nodes
+npm run bench:yaml -- 500 5000
+```
+
+The benchmark is described in `docs/dev/yaml-performance.md`. It measures raw
+YAML parsing, import, export, formatting and the first visual mapping. Import is
+YAML-bound; use it before and after changes to the codec or `flowMapping`.
+
 ## Manual checks
 
 Use the checklist in `docs/design/parity-checklist.md`.
@@ -267,4 +282,3 @@ Use the checklist in `docs/design/parity-checklist.md`.
 - Add a repeatable WebKitGTK screenshot check for the selection flash.
 - Add visual snapshots for Aero Compact and Aero Compact Dark.
 - Add fuzz/property tests for YAML parser robustness.
-- Add a large-document performance test (500+ nodes).

@@ -11,6 +11,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "bench:yaml": "node scripts/bench-yaml.mjs",
     "smoke": "node scripts/smoke.mjs",
     "smoke:neighbors": "node scripts/smoke-neighbors.mjs",
     "smoke:export": "node scripts/smoke-export-selection.mjs",

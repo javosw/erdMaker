@@ -66,10 +66,14 @@ export function buildFlowNodes(
 ): EerFlowNode[] {
   const selected = new Set(selectedIds);
   const seen = new Set<string>();
+  const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
   const flowNodes = document.nodes.map((node) => {
     seen.add(node.id);
     const isSelected = selected.has(node.id);
-    const parent = node.kind === "attribute" ? getNode(document, node.parentId) : undefined;
+    const parent =
+      node.kind === "attribute" && node.parentId
+        ? nodesById.get(node.parentId)
+        : undefined;
     const parentWeak = parent?.kind === "entity" && parent.entityKind === "weak";
     const cached = cache?.get(node.id);
     if (
@@ -113,14 +117,15 @@ export function buildFlowEdges(
   selectedConnectionId: string | null = null,
 ): EerFlowEdge[] {
   const selected = new Set(selectedIds);
+  const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
   const edges: EerFlowEdge[] = [];
 
   const edgeClass = (sourceId: string, targetId: string) =>
     selected.has(sourceId) && selected.has(targetId) ? "export-selected" : undefined;
 
   for (const connection of document.connections) {
-    const relationship = getNode(document, connection.relationshipId);
-    const entity = getNode(document, connection.entityId);
+    const relationship = nodesById.get(connection.relationshipId);
+    const entity = nodesById.get(connection.entityId);
     if (relationship?.kind !== "relationship" || entity?.kind !== "entity") {
       continue;
     }
@@ -145,7 +150,7 @@ export function buildFlowEdges(
 
   for (const node of document.nodes) {
     if (node.kind === "attribute" && node.parentId) {
-      const parent = getNode(document, node.parentId);
+      const parent = nodesById.get(node.parentId);
       if (!parent) continue;
       edges.push({
         id: `attribute-${node.id}`,
@@ -168,7 +173,7 @@ export function buildFlowEdges(
   for (const node of document.nodes) {
     if (node.kind !== "extension") continue;
     if (node.parentId) {
-      const parent = getNode(document, node.parentId);
+      const parent = nodesById.get(node.parentId);
       if (parent) {
         edges.push({
           id: `extension-parent-${node.id}`,
@@ -189,7 +194,7 @@ export function buildFlowEdges(
       }
     }
     for (const childId of node.childIds) {
-      const child = getNode(document, childId);
+      const child = nodesById.get(childId);
       if (child?.kind !== "entity") continue;
       edges.push({
         id: `extension-child-${node.id}-${childId}`,

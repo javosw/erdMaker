@@ -161,12 +161,14 @@ export function isNodeKind<K extends DiagramNode["kind"]>(
 
 export function descendantAttributeIds(nodes: DiagramNode[], rootId: string): string[] {
   const result: string[] = [];
+  const seen = new Set<string>([rootId]);
   const stack = [rootId];
   while (stack.length) {
     const current = stack.pop();
     if (!current) continue;
     for (const node of nodes) {
-      if (node.kind === "attribute" && node.parentId === current) {
+      if (node.kind === "attribute" && node.parentId === current && !seen.has(node.id)) {
+        seen.add(node.id);
         result.push(node.id);
         stack.push(node.id);
       }

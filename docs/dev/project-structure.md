@@ -28,6 +28,7 @@ app/
 │   ├── smoke-helpers.mjs
 │   ├── smoke-pinch-selection.mjs
 │   ├── smoke-halo-connections.mjs
+│   ├── bench-yaml.mjs
 │   └── release.mjs
 ├── src-tauri/
 │   ├── src/                Rust entrypoint + plugins

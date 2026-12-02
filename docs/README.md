@@ -27,6 +27,7 @@ This repository contains two things:
 - [Stack and licences](dev/stack.md)
 - [Project structure](dev/project-structure.md)
 - [Testing](dev/testing.md)
+- [YAML performance and import edge cases](dev/yaml-performance.md)
 
 ## Install
 

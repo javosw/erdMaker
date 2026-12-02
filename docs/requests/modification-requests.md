@@ -63,6 +63,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-37 | Description-free theme cards | Done | Removed every app and diagram card description; cards now show a full live preview, name and mode/badge. |
 | T-38 | Label rail placement and vertical wheel | Done | Scrollbar rails sit against the inner label border, text padding moved inside the scroll area, the halo is centred, and unwrapped multiline labels scroll vertically with the wheel. |
 | T-39 | Slower vertical label wheel | Done | Vertical wheel travel in labels uses 25% of the horizontal reference pace, on both the text and the rail. |
+| T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `docs/dev/yaml-performance.md`. |
+| T-41 | Import integrity hardening and visual lookup index | Done | Rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute cycles; `buildFlowNodes`/`buildFlowEdges` use id maps instead of linear searches. |
 
 ### Theme update policy
 
@@ -285,3 +287,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 54. Every selected element keeps its shape-aware halo visible, including attributes, labels and every member of a multi-selection.
 55. Selection halos use square corners and sharp joins in every diagram theme; no rounded diamond tips or rounded halo corners remain.
 56. A new extension has no preselected type, shows an empty circle and hides participation, cardinality and child controls until a type is chosen.
+57. YAML import rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute parent cycles; descendant traversal is cycle-safe.
+58. `npm run bench:yaml` reports import, export, format and visual-conversion timings for large generated documents.
