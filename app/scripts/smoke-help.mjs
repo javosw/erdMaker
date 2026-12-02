@@ -65,7 +65,7 @@ try {
   await page.keyboard.press("Escape");
 
   await helpMenu().click();
-  await page.getByRole("menuitem", { name: "How to use" }).click();
+  await page.getByRole("menuitem", { name: "User guide" }).click();
   await page.waitForSelector(".help-dialog");
   const instructions = await page.locator(".help-body").innerText();
   if (
@@ -104,8 +104,14 @@ try {
 
   await page.getByRole("tab", { name: "About" }).click();
   await page.waitForTimeout(100);
-  if (!(await page.locator(".help-body").innerText()).includes("ERD Maker")) {
+  const about = await page.locator(".help-body").innerText();
+  if (!about.includes("ERD Maker")) {
     throw new Error("The About tab is missing the app name.");
+  }
+  for (const technology of ["React 18", "React Flow", "Zustand", "Tauri 2"]) {
+    if (!about.includes(technology)) {
+      throw new Error(`The About tab is missing its technology list: ${technology}`);
+    }
   }
 
   await page.keyboard.press("Escape");

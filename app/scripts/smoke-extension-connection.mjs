@@ -61,8 +61,27 @@ try {
   }
 
   let point = await edgePoint();
+  const edgeHalo = edge().locator(".eer-edge-halo");
+  if ((await edgeHalo.count()) !== 1) {
+    throw new Error("The specialization connection has no halo path.");
+  }
+  await page.mouse.move(point.x, point.y);
+  await page.waitForTimeout(180);
+  const hoverHaloOpacity = await edgeHalo.evaluate((element) =>
+    Number(getComputedStyle(element).opacity),
+  );
+  if (hoverHaloOpacity !== 1) {
+    throw new Error(`Specialization halo did not appear on hover: ${hoverHaloOpacity}`);
+  }
+
   await page.mouse.dblclick(point.x, point.y);
   await page.waitForSelector(".connection-popup");
+  const selectedHaloOpacity = await edgeHalo.evaluate((element) =>
+    Number(getComputedStyle(element).opacity),
+  );
+  if (selectedHaloOpacity !== 1) {
+    throw new Error(`Specialization halo did not stay visible when selected: ${selectedHaloOpacity}`);
+  }
   const status = await page.locator(".status-bar").innerText();
   if (!status.includes("1 extension connection selected")) {
     throw new Error(`The specialization connection was not selected: ${status}`);

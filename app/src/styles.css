@@ -617,6 +617,17 @@ button:disabled {
   stroke-linecap: round;
 }
 
+.eer-edge-halo {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 120ms ease;
+}
+
+.react-flow__edge:hover .eer-edge-halo,
+.react-flow__edge.selected .eer-edge-halo {
+  opacity: 1;
+}
+
 .eer-cardinality {
   position: absolute;
   z-index: 4;
@@ -653,7 +664,8 @@ button:disabled {
  * was painted with its blue hover ring. Hiding the SVG root works because the
  * root's computed display style is inlined by the exporter.
  */
-.react-flow.exporting .eer-halo-visual {
+.react-flow.exporting .eer-halo-visual,
+.react-flow.exporting .eer-edge-halo {
   display: none !important;
 }
 
@@ -1476,6 +1488,35 @@ button:disabled {
   overflow-wrap: anywhere;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
+}
+
+.help-tech-section {
+  width: 100%;
+}
+
+.help-tech-label {
+  margin: 0 0 7px !important;
+  color: var(--ui-muted);
+  font-size: 10.5px !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.help-tech-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.help-tech-list span {
+  padding: 3px 7px;
+  border: 1px solid color-mix(in srgb, var(--ui-border) 72%, transparent);
+  border-radius: var(--ui-radius);
+  background: var(--ui-background);
+  color: var(--ui-text);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .help-about-note {

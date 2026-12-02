@@ -146,7 +146,7 @@ The legacy app is retained for reference. It is not required to run the rewrite.
 | `npm run typecheck` | TypeScript project references |
 | `npm test` | Vitest |
 | `npm run smoke` | Main browser smoke test |
-| `npm run smoke:neighbors` | Coherent Ctrl/Cmd attribute-cluster drag test |
+| `npm run smoke:neighbors` | Coherent Shift attribute-cluster drag test |
 | `npm run smoke:export` | Selection PNG export test |
 | `npm run smoke:theme` | Single Theme button and App/Diagram/Custom tabs |
 | `npm run smoke:pinch` | Canvas pinch bridge, selection flash guard and box selection |

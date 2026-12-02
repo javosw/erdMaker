@@ -39,7 +39,7 @@ export function StatusBar() {
             ? isExtensionChildSelection
               ? "Double-click: extension connection details · Delete: remove connection"
               : "Double-click: connection details · Delete: remove connection"
-            : "Drag: pan · Shift+drag: select box · Ctrl/Cmd+click: multi-select · Double-click canvas: add · Double-click element: properties"}
+            : "Drag: pan · Ctrl/Cmd+drag: select box · Shift+drag node: move cluster · Ctrl/Cmd+click: multi-select · Double-click canvas: add · element: properties"}
         </span>
       </div>
     </footer>

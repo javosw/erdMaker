@@ -47,7 +47,7 @@ app/
     │   ├── document.ts       create, IDs, cascade delete, sample
     │   ├── edgeSelection.ts  encoded extension-child selection ids
     │   ├── schema.ts         Zod, YAML parse/serialize, validation
-    │   ├── neighbors.ts      coherent Ctrl/Cmd+drag cluster
+    │   ├── neighbors.ts      coherent Shift+drag cluster
     │   └── domain.test.ts    unit tests
     │
     ├── themes/

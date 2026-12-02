@@ -116,7 +116,7 @@ try {
   const right = Math.max(...boxes.map((box) => box.x + box.width)) + 30;
   const bottom = Math.max(...boxes.map((box) => box.y + box.height)) + 30;
 
-  await page.keyboard.down("Shift");
+  await page.keyboard.down("Control");
   await page.mouse.move(Math.max(5, left), Math.max(60, top));
   await page.mouse.down();
   await page.mouse.move(right, bottom, { steps: 12 });
@@ -143,7 +143,7 @@ try {
     );
   }
   await page.mouse.up();
-  await page.keyboard.up("Shift");
+  await page.keyboard.up("Control");
   await page.waitForTimeout(200);
 
   const selectedText = await page.locator(".status-selected").textContent();

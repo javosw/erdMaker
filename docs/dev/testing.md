@@ -92,8 +92,8 @@ npm run smoke:extension-connection
 
 - connection and attribute creation,
 - entity and relationship attributes, including a nested composite attribute,
-- `Ctrl+drag` of an entity moving only its attribute cluster,
-- `Ctrl+drag` of a relationship moving only its attributes,
+- `Shift+drag` of an entity moving only its attribute cluster,
+- `Shift+drag` of a relationship moving only its attributes,
 - connected entities/relationships staying put,
 - undo restoring the cluster.
 
@@ -214,7 +214,7 @@ This test exists because the default light colour scheme hid the React Flow
 - blocking `Ctrl+wheel` page zoom outside the canvas,
 - `Shift+click`, `Alt+click` and `Ctrl/Cmd+Shift+click` no longer creating a multi-selection,
 - the attribute hover halo appearing on mouse-over,
-- `Shift+drag` box selection using the diagram-theme selection-box tokens with a visible contrast, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
+- `Ctrl/Cmd+drag` box selection using the diagram-theme selection-box tokens with a visible contrast, every selected element keeping its halo lit (including attributes and labels), and the hidden duplicate selection rectangle,
 - a plain left drag panning the diagram instead of drawing a selection box.
 
 `npm run smoke:halo` covers:
@@ -235,6 +235,7 @@ This test exists because the default light colour scheme hid the React Flow
 - selecting a relationship ↔ entity connection with the diagram theme's
   `edgeSelected` colour,
 - the status bar showing **1 connection selected** and its delete hint,
+- the connection halo appearing on hover and while selected using the diagram theme color and width,
 - the popup Delete button inheriting the app danger tokens and spanning the popup,
 - double-clicking the connection without changing zoom,
 - the connection popup showing relationship, entity, min, max, role, exact
@@ -246,6 +247,7 @@ This test exists because the default light colour scheme hid the React Flow
 
 `npm run smoke:extension-connection` covers:
 
+- the extension-child line halo appearing on hover and while selected,
 - selecting an extension-child line through its direct double-click popup,
 - the popup showing parent entity, child entity, specialization type,
   participation and cardinality,

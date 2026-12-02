@@ -112,9 +112,21 @@ export function EerEdge({
     : selected
       ? theme.edgeSelectedWidth
       : theme.edgeWidth;
+  const showEdgeHalo = isRelationship || edgeData?.kind === "extension-child";
 
   return (
     <>
+      {showEdgeHalo && (
+        <path
+          d={path}
+          fill="none"
+          stroke="var(--erd-connection-halo)"
+          strokeWidth={theme.connectionHaloWidth * 2 + theme.edgeWidth}
+          strokeLinecap="round"
+          className="eer-edge-halo"
+          pointerEvents="none"
+        />
+      )}
       <BaseEdge
         path={path}
         style={{

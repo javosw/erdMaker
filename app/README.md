@@ -54,17 +54,17 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 ## Interaction cheat sheet
 
 - Click: select.
-- Ctrl/Cmd+click: multi-select. Shift+drag: selection box.
-- Drag empty canvas: pan. Shift+drag: selection box.
+- Ctrl/Cmd+click: multi-select. Ctrl/Cmd+drag: selection box.
+- Drag empty canvas: pan.
 - Double-click empty canvas: add an entity, relationship or label.
 - Double-click an element: open the property popup.
 - Double-click a connection: inspect it and delete it.
 - Zoom and fit view: grouped in the canvas controls at the bottom-left; `Ctrl/Cmd++`, `Ctrl/Cmd+-` and `Ctrl/Cmd+0` also zoom the canvas.
-- Ctrl/Cmd+drag: move a node and its attribute cluster.
+- Shift+drag: move a node and its attribute cluster.
 - Ctrl/Cmd+Z: undo.
 - Delete/Backspace: delete selection.
 - File menu: New, Open, Save, Save As, Download YAML copy.
-- Help menu: instructions, keyboard shortcuts and About with the repository link.
+- Help menu: instructions, keyboard shortcuts and About with the repository link and technology list.
 - Export menu: PNG of the whole diagram or only the selection, cropped to used bounds.
 
 ## Themes

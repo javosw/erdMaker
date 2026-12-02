@@ -75,7 +75,7 @@ The store implements a snapshot history directly, without an extra dependency:
   - A small set of invisible target handles follows the border so React Flow can resolve drops anywhere on the shape.
 - Edge routing uses straight lines (`getStraightPath`), shape-aware endpoints and a custom cardinality glyph at the entity end.
 - The model determines edges; moving nodes never changes the model.
-- `Ctrl/Cmd+drag` moves the semantic attribute cluster using `domain/neighbors.ts`: entity/relationship + recursive attributes, attribute + descendants, extension/label alone.
+- `Shift+drag` moves the semantic attribute cluster using `domain/neighbors.ts`: entity/relationship + recursive attributes, attribute + descendants, extension/label alone.
 
 ## Theming
 

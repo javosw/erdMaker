@@ -18,17 +18,17 @@ page.on("console", (message) => {
 const transformOf = (id) =>
   page.locator(`.react-flow__node[data-id="${id}"]`).evaluate((element) => element.style.transform);
 
-const ctrlDrag = async (selector, dx, dy) => {
+const clusterDrag = async (selector, dx, dy) => {
   const box = await page.locator(selector).first().boundingBox();
   if (!box) throw new Error(`No box for ${selector}`);
-  await page.keyboard.down("Control");
+  await page.keyboard.down("Shift");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   await page.mouse.down();
   await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy, {
     steps: 10,
   });
   await page.mouse.up();
-  await page.keyboard.up("Control");
+  await page.keyboard.up("Shift");
   await page.waitForTimeout(150);
 };
 
@@ -73,7 +73,7 @@ try {
     nestedAttribute: await transformOf("attribute-3"),
   };
 
-  await ctrlDrag(".eer-entity", 110, 55);
+  await clusterDrag(".eer-entity", 110, 55);
   const afterEntity = {
     entity: await transformOf("entity-1"),
     relationship: await transformOf("relationship-1"),
@@ -90,10 +90,10 @@ try {
     throw new Error("Nested entity attribute did not move");
   }
   if (afterEntity.relationship !== before.relationship) {
-    throw new Error("Ctrl+drag moved the connected relationship");
+    throw new Error("Shift+drag moved the connected relationship");
   }
   if (afterEntity.relationshipAttribute !== before.relationshipAttribute) {
-    throw new Error("Ctrl+drag moved the relationship attribute");
+    throw new Error("Shift+drag moved the relationship attribute");
   }
 
   await page.getByTitle("Undo (Ctrl/Cmd+Z)").click();
@@ -111,7 +111,7 @@ try {
     throw new Error("Undo did not restore the entity attribute cluster");
   }
 
-  await ctrlDrag(".eer-relationship", 110, 55);
+  await clusterDrag(".eer-relationship", 110, 55);
   const afterRelationship = {
     entity: await transformOf("entity-1"),
     relationship: await transformOf("relationship-1"),
@@ -127,17 +127,17 @@ try {
     throw new Error("Relationship attribute did not move");
   }
   if (afterRelationship.entity !== before.entity) {
-    throw new Error("Ctrl+drag moved the connected entity");
+    throw new Error("Shift+drag moved the connected entity");
   }
   if (afterRelationship.entityAttribute !== before.entityAttribute) {
-    throw new Error("Ctrl+drag moved the entity attribute");
+    throw new Error("Shift+drag moved the entity attribute");
   }
   if (afterRelationship.nestedAttribute !== before.nestedAttribute) {
-    throw new Error("Ctrl+drag moved the nested entity attribute");
+    throw new Error("Shift+drag moved the nested entity attribute");
   }
 
   if (errors.length) throw new Error(errors.join("\n"));
-  console.log("Coherent Ctrl+drag passed", {
+  console.log("Coherent Shift+drag passed", {
     entityAttributes: 2,
     relationshipAttributes: 1,
   });

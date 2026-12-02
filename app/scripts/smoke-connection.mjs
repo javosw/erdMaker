@@ -38,9 +38,39 @@ try {
   await page.getByRole("menuitem", { name: /Load example/ }).click();
   await page.waitForTimeout(500);
 
+  if ((await page.locator(".eer-edge-halo").count()) !== 2) {
+    throw new Error("Only deletable relationship lines should expose a halo path.");
+  }
+
   const first = await edgeBox(0);
+  const firstEdge = page.locator(".react-flow__edge").nth(0);
+  const edgeHalo = firstEdge.locator(".eer-edge-halo");
+  if ((await edgeHalo.count()) !== 1) {
+    throw new Error("The relationship connection has no halo path.");
+  }
+  await page.mouse.move(first.x, first.y);
+  await page.waitForTimeout(180);
+  const hoverHalo = await edgeHalo.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return { opacity: Number(style.opacity), stroke: style.stroke, width: style.strokeWidth };
+  });
+  if (hoverHalo.opacity !== 1) {
+    throw new Error(`Connection halo did not appear on hover: ${JSON.stringify(hoverHalo)}`);
+  }
+  if (hoverHalo.stroke !== "rgb(37, 99, 235)" || Number.parseFloat(hoverHalo.width) <= 2) {
+    throw new Error(`Connection halo does not use the diagram theme: ${JSON.stringify(hoverHalo)}`);
+  }
+  await page.mouse.move(1200, 800);
+  await page.waitForTimeout(160);
+  if ((await edgeHalo.evaluate((element) => Number(getComputedStyle(element).opacity))) !== 0) {
+    throw new Error("Connection halo stayed visible after hover.");
+  }
+
   await page.mouse.click(first.x, first.y);
   await page.waitForTimeout(150);
+  if ((await edgeHalo.evaluate((element) => Number(getComputedStyle(element).opacity))) !== 1) {
+    throw new Error("Selected connection has no halo.");
+  }
 
   let status = await statusText();
   if (!status.includes("1 connection selected")) {

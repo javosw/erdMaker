@@ -80,7 +80,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-54 | Double-click add menu and shortcut cleanup | Done | Empty-canvas double-click opens the add menu; right-click no longer does. Removed the redundant Ctrl/Cmd+Shift+click and hidden Alt+click multi-select paths, added real Ctrl/Cmd +, - and 0 canvas zoom, guarded Delete behind modals and standardised Ctrl/Cmd labels. |
 | T-55 | Remove the former slogan | Done | User-facing copy now describes ERD Maker as open-source and offline; the former "-first" slogan was removed from the app and documentation. |
 | T-56 | Specialization connection popup | Done | Double-clicking an extension-child line selects it and opens a themed popup with parent entity, child entity, specialization/union type, participation, cardinality and a full-width Delete connection button. Delete/Backspace and undo are supported. |
-| T-57 | Single multi-select modifier | Done | Ctrl/Cmd+click is now the only multi-select shortcut. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks; Shift remains the box-selection modifier. |
+| T-57 | Single multi-select modifier | Done | Ctrl/Cmd+click is now the only multi-select shortcut. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks. Box selection moved to Ctrl/Cmd+drag in T-59. |
+| T-58 | Connection line halos | Done | Deletable relationship and extension-child lines show a theme-styled `connectionHalo` band on hover and while selected; it uses `connectionHaloWidth` on each side, matches the node-halo style and is hidden from PNG exports. |
+| T-59 | Swap drag modifiers | Done | Box selection now uses Ctrl/Cmd+drag. The coherent attribute-cluster drag now uses Shift+drag. Ctrl/Cmd+click remains the only multi-select click. |
+| T-60 | About technologies | Done | The About panel lists React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, YAML, CodeMirror 6, Radix UI, html-to-image and Tauri 2. |
+| T-61 | Help guide title | Done | The instructions section is titled and labelled **User guide** instead of "How to use ERD Maker". |
 
 ### Theme update policy
 
@@ -122,21 +126,21 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | ID | Request | Status | Notes |
 |---|---|---|---|
 | S-01 | Select one element | Done | Click. |
-| S-02 | Multi-select | Done | Original request used Shift+click and a drag selection box. Superseded by T-57: multi-select now uses Ctrl/Cmd+click; Shift remains the box-selection modifier. |
+| S-02 | Multi-select | Done | Original request used Shift+click and a drag selection box. Superseded by T-57 and T-59: multi-select uses Ctrl/Cmd+click and box selection uses Ctrl/Cmd+drag. |
 | S-03 | Move one element without breaking relations | Done | Drag a single element; edges follow. |
 | S-04 | Move a multi-selection | Done | Drag any selected node. |
-| S-05 | Move neighbours with a modifier | Done | Ctrl/Cmd+drag moves the coherent attribute cluster, not the whole EER neighbourhood. |
+| S-05 | Move neighbours with a modifier | Done | Originally Ctrl/Cmd+drag; now Shift+drag moves the coherent attribute cluster (T-59). |
 | S-06 | Neighbours are easy to understand | Done | Direct-neighbour set; status bar hint. |
 | S-07 | Undo/redo of moves | Done | Drag grouped into one history entry. |
 | S-08 | Selection flicker/larger selection | Done | The redundant React Flow multi-selection rectangle is hidden; individual node outlines and selection count remain. |
 | S-09 | Selection remains after move | Done | Model only changes positions. |
 | S-10 | No native text selection on the canvas | Done | `user-select: none` on the canvas prevents WebKitGTK from painting a text-selection flash during box selection. |
-| S-11 | Coherent Ctrl+drag | Done | Entity/relationship + recursive attributes; attribute + descendants; extension/label alone. |
+| S-11 | Coherent cluster drag | Done | Shift+drag moves entity/relationship + recursive attributes, attribute + descendants; extension/label alone. Superseded the original Ctrl/Cmd modifier in T-59. |
 | S-12 | Label resize UX | Done | Single triangular bottom-right grip, live dimensions while dragging, one undo entry per resize. |
 | S-13 | Label border | Done | Labels use the diagram theme `labelStroke` token and the same node border width as other shapes. |
 | S-14 | Extension placement | Done | Extensions share the radial child placement used by attributes, avoiding stacked extensions. |
 | S-15 | Label resize corner | Done | The bottom-right corner is painted inside the label border and uses theme tokens for fill and size. |
-| S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Shift+drag boxes; Ctrl/Cmd/Shift+click originally multi-selected. Superseded by T-57: use Ctrl/Cmd+click only. |
+| S-16 | Canvas drag pans | Done | Left drag on empty canvas pans; Ctrl/Cmd+drag boxes; Ctrl/Cmd/Shift+click originally multi-selected. Superseded by T-57 and T-59: use Ctrl/Cmd+click only. |
 | S-17 | Selected halos | Done | Every selected element keeps its shape-aware halo lit, including attributes, labels and all members of a multi-selection. |
 
 ## 5. Inspector and popups
@@ -260,7 +264,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 11. The theme dialog opens with App, Diagram and Custom tabs, and changing one scope never changes the other.
 12. Touchpad pinch changes the diagram viewport, not the application UI.
 13. Dragging a node border starts a connection; valid targets show the halo.
-14. Ctrl/Cmd+drag moves only the coherent attribute cluster.
+14. Shift+drag moves only the coherent attribute cluster.
 15. Associative entities render a rectangle with an inset diamond and edges use the rectangle.
 16. Extension child and union/specialization markers match the reference notation.
 17. Joy is available as an app pair; Office is available as app and diagram pairs; Classic is the default diagram pair.
@@ -274,7 +278,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 25. New attributes and extensions share the same clockwise radial placement.
 26. The label resize corner is painted inside the border and its fill/size are theme tokens.
 27. A relationship inspector near the bottom edge clamps above the status bar, scrolls to its last control and adapts to window resize.
-28. Left-dragging empty canvas pans; Shift+drag selects a box; only Ctrl/Cmd+click multi-selects. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.
+28. Left-dragging empty canvas pans; Ctrl/Cmd+drag selects a box; only Ctrl/Cmd+click multi-selects. Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.
 29. Whole-diagram PNG exports never include selection strokes, label resize grips or hover/connection halos, and the editor selection is preserved afterwards.
 30. Monochrome and Grayscale are available as light/dark app and diagram pairs; textures are token-driven, remain legible and survive PNG export. Paper remains a user-theme texture kind.
 31. The minimap frame inherits the app theme, and the viewport rectangle uses a theme colour that contrasts with both the minimap background and the masked area.
@@ -322,3 +326,6 @@ This document consolidates every product, UX, technical, theme, packaging and do
 73. User-facing copy describes the editor as open-source and offline without the former "-first" slogan.
 74. Double-clicking a specialization/union child connection opens a popup with its parent, child, type, participation and cardinality, and deletes only that extension child with undo support.
 75. Ctrl/Cmd+click is the only multi-select shortcut; Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.
+76. Deletable relationship and extension-child lines show a solid theme `connectionHalo` band with the same thickness style as node halos on hover and while selected, and the halo is excluded from PNG exports.
+77. Ctrl/Cmd+drag draws a box selection; Shift+drag moves the coherent attribute cluster.
+78. The About panel lists the technologies used by the app.

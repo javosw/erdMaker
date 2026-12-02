@@ -364,7 +364,7 @@ export function Toolbar() {
                 className="menu-item"
                 onSelect={() => setHelpView("instructions")}
               >
-                <BookOpen size={15} /> How to use
+                <BookOpen size={15} /> User guide
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 className="menu-item"

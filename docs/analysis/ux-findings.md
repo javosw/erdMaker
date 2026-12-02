@@ -30,7 +30,7 @@ These findings come from a static review of the legacy editor in `src/` and from
 - Infinite canvas with zoom/pan.
 - Popup inspector on double-click.
 - Multi-selection with `Ctrl/Cmd+click` and box selection.
-- `Ctrl/Cmd+drag` to move a node and its direct neighbours.
+- `Shift+drag` to move a node and its direct neighbours.
 - Undo/redo with drag grouping.
 - Local YAML documents with schema validation.
 - Theme tokens stored inside the document.

@@ -147,6 +147,7 @@ colour, the frame tokens and the contrast for the default and Aero dark themes.
 - Surface: `canvas`, `grid`, `canvasTexture`, `nodeTexture`, `textureStrength`.
 - Elements: `entityFill/Alt/Stroke/Text`, `relationshipFill/Alt/Stroke`, `attributeFill/Alt/Stroke`, `extensionFill/Alt/Stroke`, `labelFill/Stroke/Text`, `labelResizeFill/Size`, `labelScrollbarWidth/Thumb/Track`, `selection`, `selectionBoxStroke/Width`, `connectionHalo`, `edge`, `edgeSelected`, `accentLine`.
 - Geometry: `nodeRadius`, `nodeBorderWidth`, `connectionHaloWidth`, `nodePadding`, `labelRadius`, `labelPadding`, `edgeWidth`, `edgeSelectedWidth`, `cardinalityScale`.
+- `connectionHalo` and `connectionHaloWidth` style node hover rings and the band around deletable relationship and extension-child lines.
 - Typography: `fontSize`, `fontFamily`, `fontWeight`.
 
 Label scrollbars use `labelScrollbarWidth`, `labelScrollbarThumb` and

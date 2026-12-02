@@ -41,7 +41,7 @@ export function expandWithNeighbors(document: DiagramDocument, ids: Iterable<str
 
 
 /**
- * Ctrl/Cmd+drag moves the semantic attribute cluster, not the whole EER
+ * Shift+drag moves the semantic attribute cluster, not the whole EER
  * neighbourhood. Entities and relationships carry their attributes (including
  * nested composite attributes); attributes carry their descendants; extensions
  * and labels move alone.

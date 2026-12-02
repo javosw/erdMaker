@@ -241,8 +241,8 @@ export function Canvas() {
 
   const onNodeDragStart: OnNodeDrag<EerFlowNode> = (event, node) => {
     beginTransaction();
-    const modifier = "ctrlKey" in event ? event.ctrlKey || event.metaKey : false;
-    if (!modifier) {
+    const clusterDrag = "shiftKey" in event ? event.shiftKey : false;
+    if (!clusterDrag) {
       dragContext.current = null;
       return;
     }
@@ -360,9 +360,10 @@ export function Canvas() {
   };
 
   // React Flow's built-in multi-selection modifier is disabled; Ctrl/Cmd-click
-  // is handled here so it does not conflict with the coherent Ctrl/Cmd
-  // attribute-cluster drag. Capture the modifier + selection before React Flow
-  // handles the click and apply the toggle after onNodeClick.
+  // is handled here. Shift-drag is reserved for the coherent attribute-cluster
+  // drag, so the click handler only toggles with Ctrl/Cmd. Capture the modifier
+  // and selection before React Flow handles the click, then apply the toggle
+  // after onNodeClick.
   useEffect(() => {
     const captureModifiedClick = (event: PointerEvent) => {
       if (!isMultiSelectModifier(event)) {
@@ -475,7 +476,7 @@ export function Canvas() {
         panOnScroll
         zoomOnScroll
         zoomActivationKeyCode={["Meta", "Control"]}
-        selectionKeyCode="Shift"
+        selectionKeyCode={["Meta", "Control"]}
         multiSelectionKeyCode={null}
         deleteKeyCode={null}
         connectOnClick={false}

@@ -13,7 +13,7 @@ export function EmptyState() {
         </p>
         <p className="empty-hint">
           <strong>Tip:</strong> double-click an element to open its floating
-          inspector. Hold Ctrl/Cmd while dragging to move its attribute cluster.
+          inspector. Hold Shift while dragging to move its attribute cluster.
         </p>
         <p className="empty-repo">
           <span>The source code lives in the public repository:</span>

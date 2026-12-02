@@ -118,6 +118,13 @@ and labels show the same halo only while selected:
 - hidden in PNG export;
 - the interior remains selectable/draggable.
 
+Deletable relationship and extension-child lines reuse the same
+`connectionHalo` and `connectionHaloWidth` tokens as a solid band around the
+line on hover and while selected. The band extends `connectionHaloWidth` on
+each side of the stroke, matching the ring thickness of the node halos.
+Attribute, extension-parent and label links do not show it. It is hidden from
+PNG exports.
+
 Attributes keep only an invisible edge anchor because their links are managed
 from the inspector.
 

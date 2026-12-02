@@ -13,12 +13,15 @@ rewrite. The request IDs refer to `docs/requests/modification-requests.md`.
 
 | Request | Shortcut or gesture | Action |
 |---|---|---|
-| S-02 / S-16 | `Shift+drag` on empty canvas | Draw a box selection. |
+| S-02 / S-16 | `Ctrl/Cmd+drag` on empty canvas | Draw a box selection. |
 | S-16 | `Ctrl/Cmd+click` | Add or remove a node from the selection. |
 | S-16 | Left-drag empty canvas | Pan the diagram. |
-| S-05 / S-11 | `Ctrl/Cmd+drag` | Move the coherent attribute cluster. |
+| S-05 / S-11 | `Shift+drag` | Move the coherent attribute cluster. |
 | C-19 | `Delete` / `Backspace` | Delete the selected connection. The same keys delete selected nodes. |
 | D-08 | `Ctrl/Cmd+wheel` or touchpad pinch | Zoom only the diagram and block page zoom. This is a gesture, not a keyboard shortcut. |
+
+The drag modifiers above reflect the current build. T-59 swapped box selection
+to `Ctrl/Cmd+drag` and the coherent attribute-cluster drag to `Shift+drag`.
 
 ## Additional implemented shortcuts
 
@@ -45,7 +48,7 @@ rewrite. The request IDs refer to `docs/requests/modification-requests.md`.
 |---|---|
 | Double-click empty canvas | Open the add menu for an entity, relationship or label. |
 | Double-click an element | Open its inspector. |
-| Double-click a relationship-to-entity line | Open the connection details popup. |
+| Double-click a relationship-to-entity or extension-child line | Open the connection details popup. |
 | Drag empty canvas | Pan the diagram. |
 | Wheel | Zoom the diagram. |
 | Right-click canvas | No add menu. The right-click add action was removed. |

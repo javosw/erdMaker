@@ -11,6 +11,21 @@ import {
 } from "../lib/shortcuts";
 import { GithubIcon } from "./GithubIcon";
 
+const TECHNOLOGIES = [
+  "React 18",
+  "TypeScript",
+  "Vite",
+  "React Flow",
+  "Zustand",
+  "Immer",
+  "Zod",
+  "YAML",
+  "CodeMirror 6",
+  "Radix UI",
+  "html-to-image",
+  "Tauri 2",
+];
+
 const HELP_VIEWS: Array<{
   id: HelpView;
   label: string;
@@ -20,8 +35,8 @@ const HELP_VIEWS: Array<{
 }> = [
   {
     id: "instructions",
-    label: "How to use",
-    title: "How to use ERD Maker",
+    label: "User guide",
+    title: "User guide",
     description: "A quick tour of the canvas, inspectors and documents.",
     icon: BookOpen,
   },
@@ -87,8 +102,8 @@ function InstructionsContent() {
         <ul>
           <li>Click an element to select it. Double-click to open its inspector.</li>
           <li>Hold Ctrl/Cmd while clicking to add or remove elements.</li>
-          <li>Drag empty canvas to pan. Shift-drag to draw a selection box.</li>
-          <li>Ctrl/Cmd-drag moves the element together with its attribute cluster.</li>
+          <li>Drag empty canvas to pan. Ctrl/Cmd-drag to draw a selection box.</li>
+          <li>Shift-drag moves the element together with its attribute cluster.</li>
         </ul>
       </section>
       <section className="help-section">
@@ -154,6 +169,14 @@ function AboutContent() {
         <ExternalLink size={14} />
       </a>
       <p className="help-about-url">{REPOSITORY_URL}</p>
+      <section className="help-tech-section">
+        <p className="help-tech-label">Built with</p>
+        <div className="help-tech-list">
+          {TECHNOLOGIES.map((technology) => (
+            <span key={technology}>{technology}</span>
+          ))}
+        </div>
+      </section>
       <p className="help-about-note">
         Diagrams are native YAML documents. Keep them in Git, a folder or wherever
         you prefer.

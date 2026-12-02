@@ -10,7 +10,7 @@ This document describes the interaction model implemented in `app/`.
 | `Ctrl/Cmd+click` a node | Add or remove it from the selection. |
 | `Shift+click` or `Ctrl/Cmd+Shift+click` a node | Selects only that node; Shift is reserved for box selection. |
 | Drag on empty canvas | Pan the diagram area. |
-| `Shift+drag` on empty canvas | Box selection. |
+| `Ctrl/Cmd+drag` on empty canvas | Box selection. |
 | Click empty canvas | Clear selection and close the inspector. |
 | `Escape` | Clear selection. |
 | `Delete` / `Backspace` | Delete selected nodes (ignored while an input, textarea or select has focus). |
@@ -25,10 +25,10 @@ The canvas uses `user-select: none`. This is required on WebKitGTK: without it, 
 |---|---|
 | Drag an unselected node | Move only that node. |
 | Drag a node that is part of a multi-selection | Move the whole selection. |
-| `Ctrl/Cmd+drag` a node | Move the node's **semantic attribute cluster**. |
+| `Shift+drag` a node | Move the node's **semantic attribute cluster**. |
 | Release | Commit one undo entry for the drag. |
 
-### Coherent Ctrl/Cmd+drag cluster
+### Coherent Shift+drag cluster
 
 | Dragged node | Also moves |
 |---|---|
@@ -110,6 +110,9 @@ parent is fixed; a drag only adds children.
   double-click popup, so the first click does not replace the edge path before
   the browser can fire the double-click.
 - Attribute and extension-parent lines remain derived and non-selectable.
+- Deletable relationship and extension-child lines show a `connectionHalo`
+  band around the stroke on hover and while selected. Its colour and width come
+  from the diagram theme, and it is hidden from PNG exports.
 - Selecting a relationship connection clears the node selection, paints the
   line with `edgeSelected` / `edgeSelectedWidth` and shows
   **1 connection selected** in the status bar. An extension-child selection
@@ -195,7 +198,7 @@ The canonical shortcut matrix is [`keyboard-shortcuts.md`](keyboard-shortcuts.md
 
 - Pan: left, middle or right mouse drag on empty canvas, or scroll.
 - The add menu opens on **double-click** over empty canvas and is clamped above the status bar. Right-click does not open it.
-- Box select: `Shift+drag` on empty canvas.
+- Box select: `Ctrl/Cmd+drag` on empty canvas.
 - Zoom: wheel, or `Ctrl/Cmd` + wheel depending on browser.
 - Keyboard zoom: `Ctrl/Cmd++`, `Ctrl/Cmd+-` and `Ctrl/Cmd+0` (100%).
 - Touchpad pinch zooms only the diagram. The browser blocks page zoom; the
