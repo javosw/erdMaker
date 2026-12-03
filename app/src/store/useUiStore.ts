@@ -2,28 +2,31 @@ import { create } from "zustand";
 
 export type ToastKind = "success" | "error" | "info";
 export type HelpView = "instructions" | "shortcuts" | "about";
+export type ExportMode = "full" | "selection";
 
 interface UiStore {
   toast: { id: number; message: string; kind: ToastKind } | null;
   sourceOpen: boolean;
   themeOpen: boolean;
   helpView: HelpView | null;
-  capturingImage: boolean;
   inspectorNodeId: string | null;
   recentNodeId: string | null;
   /**
-   * While a clean export is being captured, React Flow must not paint the
-   * interactive selection styling into the PNG. The selection itself is kept
-   * in the diagram store so the inspector and status bar do not flicker.
+   * A non-null mode freezes the canvas rendering for an image capture. Both
+   * modes rebuild the flow nodes as unselected so no selection strokes or
+   * resize grips reach the PNG; `exportSelectionIds` is the snapshot used to
+   * mark and filter the elements for a selection export. The real selection
+   * stays in the diagram store so the editor restores it afterwards.
    */
-  exporting: boolean;
+  exportMode: ExportMode | null;
+  exportSelectionIds: string[];
   showToast: (message: string, kind?: ToastKind) => void;
   dismissToast: () => void;
   setSourceOpen: (open: boolean) => void;
   setThemeOpen: (open: boolean) => void;
   setHelpView: (view: HelpView | null) => void;
-  setCapturingImage: (capturingImage: boolean) => void;
-  setExporting: (exporting: boolean) => void;
+  beginExport: (mode: ExportMode, selectionIds?: string[]) => void;
+  endExport: () => void;
   flashAddedNode: (nodeId: string) => void;
   openInspector: (nodeId: string) => void;
   closeInspector: () => void;
@@ -40,18 +43,19 @@ export const useUiStore = create<UiStore>((set) => ({
   sourceOpen: false,
   themeOpen: false,
   helpView: null,
-  capturingImage: false,
   inspectorNodeId: null,
   recentNodeId: null,
-  exporting: false,
+  exportMode: null,
+  exportSelectionIds: [],
   showToast: (message, kind = "info") =>
     set({ toast: { id: Date.now(), message, kind } }),
   dismissToast: () => set({ toast: null }),
   setSourceOpen: (sourceOpen) => set({ sourceOpen }),
   setThemeOpen: (themeOpen) => set({ themeOpen }),
   setHelpView: (helpView) => set({ helpView }),
-  setCapturingImage: (capturingImage) => set({ capturingImage }),
-  setExporting: (exporting) => set({ exporting }),
+  beginExport: (exportMode, selectionIds = []) =>
+    set({ exportMode, exportSelectionIds: [...selectionIds] }),
+  endExport: () => set({ exportMode: null, exportSelectionIds: [] }),
   flashAddedNode: (nodeId) => {
     set({ recentNodeId: nodeId });
     if (addedTimer !== null) window.clearTimeout(addedTimer);

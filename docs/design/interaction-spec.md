@@ -183,7 +183,7 @@ The canonical shortcut matrix is [`keyboard-shortcuts.md`](keyboard-shortcuts.md
 - The default diagram theme is **Classic** (light).
 - The toolbar has one **Theme** button.
 - The dialog has three tabs: **App**, **Diagram** and **Custom**.
-- **App** and **Diagram** present their themes as a searchable gallery of large cards. Each card shows a full miniature app or EER preview plus the theme name and mode/badge.
+- **App** and **Diagram** present their themes as a searchable gallery of large cards. Each card shows a full miniature app or ERD preview plus the theme name and mode/badge.
 - **Custom** is a two-pane workbench: searchable theme library plus live preview and editor.
 - The Custom editor groups colours and geometry into collapsible sections.
 - **App** selects one of the bundled application themes.

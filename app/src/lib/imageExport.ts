@@ -1,16 +1,18 @@
-import { getViewportForBounds } from "@xyflow/react";
 import { toCanvas } from "html-to-image";
-import type { EerFlowNode } from "./flowMapping";
 import { downloadDataUrl, sanitizeFileName } from "./fileSystem";
 
 interface ExportImageOptions {
-  nodes: EerFlowNode[];
   selectionOnly: boolean;
   bounds: { x: number; y: number; width: number; height: number };
   fileName: string;
   backgroundColor: string;
   backgroundTexture?: string;
 }
+
+const EXPORT_PADDING = 48;
+const MAX_EXPORT_ZOOM = 2.5;
+const MIN_EXPORT_ZOOM = 0.05;
+const MAX_EXPORT_PIXELS = 80_000_000;
 
 function nextFrame(): Promise<void> {
   return new Promise((resolve) => {
@@ -28,26 +30,38 @@ function loadImage(source: string): Promise<HTMLImageElement> {
 }
 
 export async function exportDiagramImage({
-  nodes,
   selectionOnly,
   bounds,
   fileName,
   backgroundColor,
   backgroundTexture,
 }: ExportImageOptions): Promise<void> {
-  const selectedNodes = selectionOnly ? nodes.filter((node) => node.selected) : nodes;
-  if (!selectedNodes.length) {
-    throw new Error("Select at least one element before exporting the selection.");
-  }
-
-  if (!Number.isFinite(bounds.width) || !Number.isFinite(bounds.height)) {
+  if (
+    !Number.isFinite(bounds.width) ||
+    !Number.isFinite(bounds.height) ||
+    bounds.width <= 0 ||
+    bounds.height <= 0
+  ) {
     throw new Error("The diagram has no measurable elements.");
   }
 
-  const padding = 48;
-  const width = Math.max(1, Math.ceil(bounds.width + padding * 2));
-  const height = Math.max(1, Math.ceil(bounds.height + padding * 2));
-  const viewport = getViewportForBounds(bounds, width, height, 0.05, 2.5, 0.04);
+  const width = Math.max(1, Math.ceil(bounds.width + EXPORT_PADDING * 2));
+  const height = Math.max(1, Math.ceil(bounds.height + EXPORT_PADDING * 2));
+  const availableWidth = Math.max(1, width - EXPORT_PADDING * 2);
+  const availableHeight = Math.max(1, height - EXPORT_PADDING * 2);
+  const zoom = Math.max(
+    MIN_EXPORT_ZOOM,
+    Math.min(
+      availableWidth / bounds.width,
+      availableHeight / bounds.height,
+      MAX_EXPORT_ZOOM,
+    ),
+  );
+  const viewport = {
+    x: width / 2 - (bounds.x + bounds.width / 2) * zoom,
+    y: height / 2 - (bounds.y + bounds.height / 2) * zoom,
+    zoom,
+  };
   const viewportElement = document.querySelector<HTMLElement>(".react-flow__viewport");
   const flowElement = document.querySelector<HTMLElement>(".react-flow");
   if (!viewportElement || !flowElement) {
@@ -60,7 +74,13 @@ export async function exportDiagramImage({
 
   try {
     const maxDimension = Math.max(width, height);
-    const pixelRatio = maxDimension > 6000 ? 1 : 2;
+    let pixelRatio = maxDimension > 6000 ? 1 : 2;
+    while (
+      pixelRatio > 1 &&
+      width * height * pixelRatio * pixelRatio > MAX_EXPORT_PIXELS
+    ) {
+      pixelRatio -= 1;
+    }
     // Capture with a transparent background. The final canvas is composed
     // below so the texture is painted behind the viewport, not on top of it.
     const captured = await toCanvas(viewportElement, {

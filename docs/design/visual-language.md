@@ -1,6 +1,6 @@
 # Visual Language
 
-The rewrite keeps the EER notation of the legacy editor. The default app theme is **Office**, a formal blue/slate workspace, and the default diagram theme is **Classic**, with the flat legacy palette, sharp corners and compact padding. The Aero pair remains available for glossy application chrome. All colours and visual geometry are CSS variables.
+The rewrite keeps the ERD notation of the legacy editor. **ERD** is the product and UI term for the diagrams; **EER** is reserved for the extended model when the distinction matters. The default app theme is **Office**, a formal blue/slate workspace, and the default diagram theme is **Classic**, with the flat legacy palette, sharp corners and compact padding. The Aero pair remains available for glossy application chrome. All colours and visual geometry are CSS variables.
 
 ## Shapes
 
@@ -19,7 +19,7 @@ The associative-entity diamond is inscribed so its corners touch the four sides 
 
 ## Element sizes
 
-Current EER elements use a per-shape scale over the legacy dimensions: the
+Current ERD elements use a per-shape scale over the legacy dimensions: the
 entity uses the 1.05× scale, while relationships, attributes and extensions
 keep the 1.20× scale. New labels keep the legacy 150 × 40 initial size (1.00×).
 
@@ -65,7 +65,7 @@ instead of their individual diagram fills. The viewport border and node colour
 always keep a legible contrast against the minimap surface.
 
 Labels use the theme’s `labelStroke` token and the same node border width as the
-other EER shapes. A selected label paints its bottom-right corner with the
+other ERD shapes. A selected label paints its bottom-right corner with the
 theme’s `labelResizeFill` and `labelResizeSize` tokens instead of showing eight
 separate handles. The wedge is painted in node units, so it shrinks and grows
 with the label when the canvas zooms instead of staying at a fixed screen size.

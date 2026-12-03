@@ -11,7 +11,7 @@ export default defineConfig({
       manifest: {
         name: "ERD Maker Offline",
         short_name: "ERD Maker",
-        description: "Offline EER diagram editor with YAML documents.",
+        description: "Offline ERD diagram editor with YAML documents.",
         theme_color: "#f5f7fa",
         background_color: "#f5f7fa",
         display: "standalone",

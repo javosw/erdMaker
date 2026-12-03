@@ -55,6 +55,7 @@ export function nodeSize(node: DiagramNode): { width: number; height: number } {
 export interface FlowNodeCacheEntry {
   node: DiagramNode;
   selected: boolean;
+  exportSelected: boolean;
   parentWeak: boolean;
   flowNode: EerFlowNode;
 }
@@ -65,13 +66,20 @@ export function buildFlowNodes(
   document: DiagramDocument,
   selectedIds: string[],
   cache?: FlowNodeCache,
+  exportSelectionIds?: ReadonlySet<string>,
 ): EerFlowNode[] {
   const selected = new Set(selectedIds);
   const seen = new Set<string>();
   const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
-  const flowNodes = document.nodes.map((node) => {
+  // A selection export renders only its snapshot. CSS visibility cannot be
+  // trusted here because html-to-image does not preserve all descendant styles.
+  const sourceNodes = exportSelectionIds
+    ? document.nodes.filter((node) => exportSelectionIds.has(node.id))
+    : document.nodes;
+  const flowNodes = sourceNodes.map((node) => {
     seen.add(node.id);
     const isSelected = selected.has(node.id);
+    const isExportSelected = exportSelectionIds?.has(node.id) ?? false;
     const parent =
       node.kind === "attribute" && node.parentId
         ? nodesById.get(node.parentId)
@@ -82,6 +90,7 @@ export function buildFlowNodes(
       cached &&
       cached.node === node &&
       cached.selected === isSelected &&
+      cached.exportSelected === isExportSelected &&
       cached.parentWeak === parentWeak
     ) {
       return cached.flowNode;
@@ -98,9 +107,17 @@ export function buildFlowNodes(
       selectable: true,
       width: size.width,
       height: size.height,
-      className: `eer-flow-node eer-flow-node-${node.kind}`,
+      className: `eer-flow-node eer-flow-node-${node.kind}${
+        isExportSelected ? " export-selected" : ""
+      }`,
     };
-    cache?.set(node.id, { node, selected: isSelected, parentWeak, flowNode });
+    cache?.set(node.id, {
+      node,
+      selected: isSelected,
+      exportSelected: isExportSelected,
+      parentWeak,
+      flowNode,
+    });
     return flowNode;
   });
 
@@ -118,13 +135,19 @@ export function buildFlowEdges(
   selectedIds: string[] = [],
   selectedConnectionId: string | null = null,
   hideHalos = false,
+  exportSelectionIds?: ReadonlySet<string>,
 ): EerFlowEdge[] {
   const selected = new Set(selectedIds);
   const nodesById = new Map(document.nodes.map((node) => [node.id, node]));
   const edges: EerFlowEdge[] = [];
 
+  const isExportSelected = (sourceId: string, targetId: string) =>
+    !exportSelectionIds ||
+    (exportSelectionIds.has(sourceId) && exportSelectionIds.has(targetId));
   const edgeClass = (sourceId: string, targetId: string) =>
-    selected.has(sourceId) && selected.has(targetId) ? "export-selected" : undefined;
+    exportSelectionIds || (selected.has(sourceId) && selected.has(targetId))
+      ? "export-selected"
+      : undefined;
 
   for (const connection of document.connections) {
     const relationship = nodesById.get(connection.relationshipId);
@@ -132,6 +155,7 @@ export function buildFlowEdges(
     if (relationship?.kind !== "relationship" || entity?.kind !== "entity") {
       continue;
     }
+    if (!isExportSelected(relationship.id, entity.id)) continue;
     edges.push({
       id: `relationship-${connection.id}`,
       type: "eer",
@@ -156,6 +180,7 @@ export function buildFlowEdges(
     if (node.kind === "attribute" && node.parentId) {
       const parent = nodesById.get(node.parentId);
       if (!parent) continue;
+      if (!isExportSelected(node.id, parent.id)) continue;
       edges.push({
         id: `attribute-${node.id}`,
         type: "eer",
@@ -178,7 +203,7 @@ export function buildFlowEdges(
     if (node.kind !== "extension") continue;
     if (node.parentId) {
       const parent = nodesById.get(node.parentId);
-      if (parent) {
+      if (parent && isExportSelected(node.id, parent.id)) {
         edges.push({
           id: `extension-parent-${node.id}`,
           type: "eer",
@@ -200,6 +225,7 @@ export function buildFlowEdges(
     for (const childId of node.childIds) {
       const child = nodesById.get(childId);
       if (child?.kind !== "entity") continue;
+      if (!isExportSelected(node.id, child.id)) continue;
       const selectionId = extensionChildSelectionId(node.id, child.id);
       edges.push({
         id: `extension-child-${node.id}-${childId}`,

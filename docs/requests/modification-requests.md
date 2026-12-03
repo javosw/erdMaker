@@ -49,7 +49,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-23 | Default app theme | Superseded | High Contrast Reserved was the previous fresh-install default. T-29 renames it to Office; Office Light remains the default app theme, while T-32 makes Classic Light the default diagram theme. |
 | T-24 | Label resize corner tokens | Done | `labelResizeFill` and `labelResizeSize` are editable from the diagram theme. |
 | T-25 | Monochrome, Grayscale, Paper and Colored Paper pairs | Superseded | Monochrome and Grayscale remain in both scopes. The app and diagram Paper/Colored Paper pairs were removed by T-27. |
-| T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, EER nodes, labels, theme previews and PNG exports. The `paper` kind remains available for user themes. |
+| T-26 | Token-driven surface textures | Done | `canvasTexture`, `nodeTexture` and `textureStrength`; textures appear on the canvas, ERD nodes, labels, theme previews and PNG exports. The `paper` kind remains available for user themes. |
 | T-27 | Trim bundled theme library | Done | Removed app Paper/Colored Paper pairs, diagram Paper/Colored Paper pairs and the diagram High Contrast Colorful pair. At that time the library had ten app themes and eight diagram themes; later theme requests expand it to sixteen app and fourteen diagram themes. |
 | T-28 | Themeable minimap | Done | Initial minimap theming: background, mask and viewport border with a 3:1 contrast requirement. T-44 extends it with dedicated frame and single-node tokens. |
 | T-29 | Office and Joy theme names + Office default | Done | High Contrast Reserved is now **Office**, High Contrast Colorful is now **Joy**, and Office Light is the default app theme. Old app-theme ids are aliased and migrated. |
@@ -89,6 +89,9 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-63 | About repository link | Done | The About panel removes the GitHub button and keeps a single repository URL link with a GitHub icon on its left. |
 | T-64 | Exported connection halos | Done | Edge halos are no longer rendered while an image capture is in progress. The previous CSS-only hide was lost when html-to-image deep-cloned descendant SVG paths, so relationship and extension-child halos leaked into PNG exports. |
 | T-65 | Uniform selection halo width | Done | Connection halos now use `connectionHaloWidth` directly, exactly like node halos. The previous `connectionHaloWidth * 2 + edgeWidth` formula made line halos wider than entity, relationship and attribute halos. |
+| T-66 | Clean selection exports | Done | Selection exports snapshot the selected nodes and render only that snapshot unselected, so selection borders, label resize wedges, and connections/labels outside the snapshot cannot leak into the PNG. Labels are measured into the export bounds, the 48 px margin is enforced, and selected connections export with their endpoints. |
+| T-67 | Focused header and refreshed entry screens | Done | The top bar uses a plain ERD Maker wordmark with no app icon or repository link. The welcome card gets a diagram motif, three quick-start steps and a YAML note; About gets a product hero, three fact cards and the technology stack, also without a repository link. Superseded in part by T-68. |
+| T-68 | ERD terminology and About/welcome refinements | Done | User-facing app copy, metadata and current documentation use ERD consistently. About restores the GitHub repository link, removes the right-aligned "A small, typed stack" tagline and uses ERD terminology. Welcome removes the large diagram illustration and uses a compact text-and-steps card. |
 
 ### Theme update policy
 
@@ -317,14 +320,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 60. The diagram drag-selection box uses the diagram theme selection-box tokens and remains visible with at least 3:1 contrast against every canvas.
 61. Every minimap node uses one app-theme colour; the minimap frame, node colour, radius, mask and viewport are app-theme tokens and keep 3:1 contrast.
 62. Popup Delete buttons inherit the app danger tokens and span the popup content width.
-63. The welcome card says **Welcome to ERD Maker**, links to github.com/javosw/erdMaker, and the top bar uses the app icon instead of the letters ER.
+63. The welcome card says **Welcome to ERD Maker**, links to github.com/javosw/erdMaker, and the top bar uses the app icon instead of the letters ER. *Superseded by 85–86.*
 64. Office Dark uses neutral black-tone backgrounds; Executive is renamed Halogen and Cyberpunk/Hacker Tropical are removed from the bundle.
 65. Diagram Grayscale uses distinct neutral tonalities for each shape type while staying strictly grayscale.
 66. The diagram pair formerly called Candy Flat is named Candy / Candy Dark while keeping its ids.
-67. The welcome card keeps the same title, description, tip and repository link, with a themed tip callout and repository button.
+67. The welcome card keeps the same title, description, tip and repository link, with a themed tip callout and repository button. *Superseded by 86.*
 68. The app icon is the selected diagonal relationship icon, with square corners in the toolbar and matching favicon/PWA/Tauri assets.
 69. Attributes show the shape-aware hover halo just like entities and relationships, without becoming connection targets.
-70. The Help menu opens instructions, keyboard shortcuts and About; About links to the public repository.
+70. The Help menu opens instructions, keyboard shortcuts and About; About links to the public repository. *Superseded by 86.*
 71. Ctrl/Cmd++, Ctrl/Cmd+- and Ctrl/Cmd+0 zoom the canvas; Delete is ignored while a modal dialog is open.
 72. The canonical shortcut matrix lives in `docs/design/keyboard-shortcuts.md` and the visible file/help labels use Ctrl/Cmd consistently.
 73. User-facing copy describes the editor as open-source and offline without the former "-first" slogan.
@@ -334,6 +337,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 77. Ctrl/Cmd+drag draws a box selection; Shift+drag moves the coherent attribute cluster.
 78. The About panel lists the technologies used by the app.
 79. The app theme pairs are named Aero/Aero Dark, Lagoon/Lagoon Dark and Pop/Pop Dark; their ids stay aero-compact, lagoon-flat and pop-flat for compatibility.
-80. The About panel shows the repository URL as a link with a GitHub icon on its left and no button.
+80. The About panel shows the repository URL as a link with a GitHub icon on its left and no button. *Superseded by 86.*
 81. Whole-diagram and selection PNG exports contain no relationship or extension-child connection-halo paths.
 82. Every selectable diagram element uses the theme `connectionHaloWidth` as its selection-halo stroke width; connection halos are not wider than node halos.
+83. Selection PNG exports contain only the selected snapshot: no selection borders, label resize grips, or connections and labels outside that snapshot.
+84. Selection exports keep a fixed 48 px margin, include connection labels and cardinality glyphs in their bounds, and support exporting a selected connection with both endpoints.
+85. The top bar shows only the **ERD Maker** wordmark; it contains no app icon and no repository link.
+86. The welcome card contains no repository link or illustration; it presents three quick-start steps and a YAML note. About presents a product hero, three fact cards, the technology stack and a GitHub repository link, with no right-aligned tagline.
+87. User-facing app copy, metadata and current documentation use **ERD** as the general term; **EER** remains only as a technical term for the extended model.

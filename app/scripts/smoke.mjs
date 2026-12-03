@@ -35,20 +35,31 @@ try {
   if (!intro.includes("double-click") || intro.includes("local-first")) {
     throw new Error(`The welcome copy is out of date: ${intro}`);
   }
-  if (
-    (await page.locator('.empty-repo-link[href="https://github.com/javosw/erdMaker"]').count()) !== 1 ||
-    (await page.locator(".empty-repo-link svg").count()) !== 1
-  ) {
-    throw new Error("The repository icon/link is missing from the welcome card.");
+  if ((await page.locator(".empty-step").count()) !== 3) {
+    throw new Error("The welcome card is missing its three quick-start steps.");
   }
-  if ((await page.locator('img.brand-mark[src="/icon.svg"]').count()) !== 1) {
-    throw new Error("The top bar does not use the app icon.");
+  if ((await page.locator(".empty-motif, .empty-motif-wrap").count()) !== 0) {
+    throw new Error("The welcome card still contains the large illustration.");
   }
-  const brandRadius = await page
-    .locator(".brand-mark")
-    .evaluate((element) => getComputedStyle(element).borderRadius);
-  if (brandRadius !== "0px") {
-    throw new Error(`The app icon is rounded: ${brandRadius}`);
+  if ((await page.locator(".empty-card a, .empty-repo-link").count()) !== 0) {
+    throw new Error("The welcome card still contains a repository link.");
+  }
+
+  const brand = page.locator(".brand");
+  if ((await brand.count()) !== 1) {
+    throw new Error("The top bar is missing its wordmark.");
+  }
+  if ((await brand.innerText()).trim() !== "ERD Maker") {
+    throw new Error(`Unexpected top-bar brand: ${await brand.innerText()}`);
+  }
+  if ((await brand.evaluate((element) => element.tagName)) !== "DIV") {
+    throw new Error("The top-bar brand is still a link.");
+  }
+  if ((await page.locator(".brand-mark, .toolbar a[href*='github']").count()) !== 0) {
+    throw new Error("The top bar still contains the app icon or a repository link.");
+  }
+  if (await page.evaluate(() => "ERDMAKER_REPO_URL" in window)) {
+    throw new Error("The repository URL global is still exposed.");
   }
 
   await addNodeFromCanvas(page, "Entity", 600, 400);

@@ -35,7 +35,7 @@ export function createEmptyDocument(title = "Untitled diagram"): DiagramDocument
 export function createSampleDocument(): DiagramDocument {
   const document = createEmptyDocument("Library example");
   document.meta.description =
-    "A small EER example showing weak entities, a relationship and attributes.";
+    "A small ERD example showing weak entities, a relationship and attributes.";
 
   const author: EntityNode = {
     id: "entity-1",

@@ -26,7 +26,7 @@ There is no separate “export code” step for saving. The native file **is** c
 version: 1
 meta:
   title: Library
-  description: A small EER example
+  description: A small ERD example
   theme:
     id: classic
     revision: 8
@@ -158,14 +158,14 @@ A file handle is held in memory for the current session. After a reload, **Save*
 The Export menu has:
 
 - **PNG — whole diagram.**
-- **PNG — selection** (disabled when nothing is selected).
+- **PNG — selection** (disabled when no node or connection is selected).
 
 Implementation:
 
-1. Compute the bounding box of all nodes, or of the selected nodes.
-2. Add 48 px of padding.
+1. Compute the bounding box of all nodes, or of the selected nodes and connection endpoints; union the visible edge labels and cardinality glyphs.
+2. Add 48 px of padding on every side.
 3. Fit the bounding box into an image of exactly that size.
-4. Hide all non-selected nodes/edges during a selection-only capture.
+4. Render the export snapshot with every node unselected; a selection export only renders the snapshot nodes and the edges whose endpoints are in the snapshot.
 5. Rasterise the React Flow viewport with `html-to-image` at 2× (1× for very large diagrams).
 6. Download the PNG.
 

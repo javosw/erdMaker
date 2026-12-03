@@ -8,7 +8,7 @@
 
 ## 1. Mental model
 
-The editor is a direct-manipulation EER canvas. The user places **entities**, **relationships**, **attributes**, **extensions** and **labels** on a fixed canvas. Lines are not independent objects: they are derived from the semantic links between those elements. Moving an element changes the geometry of its lines but never changes the logical model.
+The editor is a direct-manipulation ERD canvas. The user places **entities**, **relationships**, **attributes**, **extensions** and **labels** on a fixed canvas. Lines are not independent objects: they are derived from the semantic links between those elements. Moving an element changes the geometry of its lines but never changes the logical model.
 
 The diagram is an Extended Entity–Relationship model:
 
@@ -381,7 +381,8 @@ sequenceDiagram
 
 | Term | Meaning in the UI |
 |---|---|
-| EER | Extended Entity–Relationship model. |
+| ERD | Entity–Relationship Diagram; the product and UI term used by the rewrite. |
+| EER | Extended Entity–Relationship model; the legacy UI also used this term for its extended shapes. |
 | Entity | Rectangle element that represents a thing. |
 | Weak entity | Entity with an inner rectangle; depends on an identifying relationship. |
 | Associative entity | Entity drawn as a rectangle with an inscribed diamond; it also acts as a relationship. |
@@ -400,7 +401,7 @@ sequenceDiagram
 
 ## 9. What the rewrite should preserve
 
-- The EER notation and the meaning of every shape and symbol.
+- The ERD notation and the meaning of every shape and symbol.
 - The direct-manipulation feel: select → edit → canvas updates immediately.
 - Contextual properties for the selected element.
 - The classic visual language as the default theme.

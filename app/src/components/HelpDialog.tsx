@@ -3,13 +3,14 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { BookOpen, Info, Keyboard, X } from "lucide-react";
 import type { HelpView } from "../store/useUiStore";
 import { useUiStore } from "../store/useUiStore";
-import { REPOSITORY_URL } from "../lib/appConstants";
 import {
   CANVAS_GESTURES,
   SHORTCUT_GROUPS,
   type ShortcutGroup,
 } from "../lib/shortcuts";
 import { GithubIcon } from "./GithubIcon";
+
+const REPOSITORY_URL = "https://github.com/javosw/erdMaker";
 
 const TECHNOLOGIES = [
   "React 18",
@@ -52,7 +53,7 @@ const HELP_VIEWS: Array<{
     id: "about",
     label: "About",
     title: "About ERD Maker",
-    description: "An open-source EER diagram editor that runs offline in your browser.",
+    description: "The editor at a glance, plus the stack it is built on.",
     icon: Info,
   },
 ];
@@ -148,26 +149,47 @@ function ShortcutsContent() {
 function AboutContent() {
   return (
     <div className="help-about">
-      <div className="help-about-head">
-        <img className="help-about-mark" src="/icon.svg" alt="" aria-hidden="true" />
-        <div>
-          <h3>ERD Maker</h3>
-          <p>
-            An open-source EER diagram editor that runs offline in your browser.
-            No account, no backend, no network calls.
-          </p>
+      <section className="help-about-hero" aria-labelledby="about-product-title">
+        <div className="help-about-identity">
+          <span className="help-about-eyebrow">ERD diagram editor</span>
+          <div className="help-about-lockup">
+            <img
+              className="help-about-mark"
+              src="/icon.svg"
+              alt=""
+              aria-hidden="true"
+            />
+            <div>
+              <h3 id="about-product-title">ERD Maker</h3>
+              <span className="help-about-meta">Browser workspace</span>
+            </div>
+          </div>
+        </div>
+        <p className="help-about-lede">
+          A focused place to model entities, relationships and attributes. Work
+          directly on the canvas, keep the document as YAML and export a clean
+          PNG when you need one.
+        </p>
+      </section>
+
+      <div className="help-about-facts">
+        <div className="help-about-fact">
+          <span className="help-about-fact-label">Model</span>
+          <strong>ERD notation</strong>
+          <span>Entities, relationships and attributes on one canvas.</span>
+        </div>
+        <div className="help-about-fact">
+          <span className="help-about-fact-label">Documents</span>
+          <strong>Native YAML</strong>
+          <span>Portable .erd.yaml files with no hidden state.</span>
+        </div>
+        <div className="help-about-fact">
+          <span className="help-about-fact-label">Output</span>
+          <strong>PNG + YAML</strong>
+          <span>Whole diagram, selected elements or the source.</span>
         </div>
       </div>
-      <a
-        className="help-about-link"
-        href={REPOSITORY_URL}
-        target="_blank"
-        rel="noreferrer"
-        title="Open the ERD Maker repository"
-      >
-        <GithubIcon size={16} />
-        {REPOSITORY_URL}
-      </a>
+
       <section className="help-tech-section">
         <p className="help-tech-label">Built with</p>
         <div className="help-tech-list">
@@ -176,10 +198,22 @@ function AboutContent() {
           ))}
         </div>
       </section>
-      <p className="help-about-note">
-        Diagrams are native YAML documents. Keep them in Git, a folder or wherever
-        you prefer.
-      </p>
+
+      <footer className="help-about-footer">
+        <a
+          className="help-about-repo"
+          href={REPOSITORY_URL}
+          target="_blank"
+          rel="noreferrer"
+          title="Open the ERD Maker repository"
+        >
+          <GithubIcon size={15} />
+          github.com/javosw/erdMaker
+        </a>
+        <p className="help-about-note">
+          No account, no backend. Diagrams live in the YAML files you save.
+        </p>
+      </footer>
     </div>
   );
 }

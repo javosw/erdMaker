@@ -1,6 +1,6 @@
 # Visual Parity Checklist
 
-This checklist compares the legacy editor (`src/`) with the offline rewrite (`app/`). “Parity” means the EER notation and the direct-manipulation feel are preserved; some deliberate UX changes are listed separately.
+This checklist compares the legacy editor (`src/`) with the offline rewrite (`app/`). “Parity” means the ERD notation and the direct-manipulation feel are preserved; some deliberate UX changes are listed separately.
 
 ## Notation
 
@@ -93,10 +93,11 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 17. Switch app themes; verify the minimap frame, single-colour nodes, background, mask and viewport border follow the app theme and stay legible.
 18. `Ctrl/Cmd+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.
 19. Select two nodes and export the whole PNG; verify the image is cropped and contains no selection strokes, resize grips or hover halos.
-20. Select two nodes; export selection; verify only those nodes.
+20. Select two nodes; export selection; verify only those nodes appear, with their normal borders and no selected-node strokes, resize grips, or lines/labels belonging to unselected nodes.
 21. Pinch on the touchpad; verify only the diagram zooms.
 22. Hover an entity/relationship/extension; drag from its halo to a valid target; verify the target halo and connection.
 23. Shift+drag an entity; verify only it and its attributes move.
 24. Hover and select deletable connection lines; verify the theme halo. Then inspect the full connection popup, delete it and undo. Repeat with an extension-child specialization line and verify only its child is removed.
 25. Zoom in and use the **1:1** control; verify the viewport returns to 100%.
 26. Reload; verify the last document and viewport restore.
+27. Verify the top bar has a plain wordmark with no app icon or repository link; Welcome shows the compact quick-start steps without an illustration; About shows the product hero, fact cards, technology stack and left-aligned repository link.

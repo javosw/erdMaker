@@ -1,33 +1,48 @@
-import { REPOSITORY_URL } from "../lib/appConstants";
-import { GithubIcon } from "./GithubIcon";
-
 export function EmptyState() {
   return (
     <div className="empty-state">
-      <div className="empty-card">
-        <h2>Welcome to ERD Maker</h2>
-        <p className="empty-intro">
-          ERD Maker is an open-source, offline EER diagram editor. Double-click
-          anywhere on the canvas to add an entity, a relationship or a label.
-          Everything stays in your browser until you save a YAML document.
-        </p>
-        <p className="empty-hint">
-          <strong>Tip:</strong> double-click an element to open its floating
-          inspector. Hold Shift while dragging to move its attribute cluster.
-        </p>
-        <p className="empty-repo">
-          <span>The source code lives in the public repository:</span>
-          <a
-            className="empty-repo-link"
-            href={REPOSITORY_URL}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <GithubIcon />
-            github.com/javosw/erdMaker
-          </a>
-        </p>
-      </div>
+      <section className="empty-card" aria-labelledby="welcome-title">
+        <div className="empty-hero">
+          <span className="empty-eyebrow">Blank canvas</span>
+          <h2 id="welcome-title">Welcome to ERD Maker</h2>
+          <p className="empty-intro">
+            Double-click the canvas to add a shape, then connect entities,
+            relationships and attributes as the model takes shape.
+          </p>
+        </div>
+
+        <div className="empty-steps">
+          <div className="empty-step">
+            <span className="empty-step-number">01</span>
+            <div>
+              <strong>Add a shape</strong>
+              <span>Double-click anywhere on the canvas.</span>
+            </div>
+          </div>
+          <div className="empty-step">
+            <span className="empty-step-number">02</span>
+            <div>
+              <strong>Open the inspector</strong>
+              <span>Double-click a shape to edit its details.</span>
+            </div>
+          </div>
+          <div className="empty-step">
+            <span className="empty-step-number">03</span>
+            <div>
+              <strong>Connect the model</strong>
+              <span>Drag from a shape border to another shape.</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="empty-note">
+          <span className="empty-file-badge">.erd.yaml</span>
+          <p>
+            Documents are plain YAML. Save one file and export a clean PNG
+            whenever you need to share the diagram.
+          </p>
+        </div>
+      </section>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 # ERD Maker Offline
 
-Offline EER diagram editor. No backend, no account, no network calls.
+Offline ERD diagram editor. No backend, no account, no network calls.
 
 ## Run
 
@@ -64,8 +64,8 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Ctrl/Cmd+Z: undo.
 - Delete/Backspace: delete selection.
 - File menu: New, Open, Save, Save As, Download YAML copy.
-- Help menu: instructions, keyboard shortcuts and About with the repository link and technology list.
-- Export menu: PNG of the whole diagram or only the selection, cropped to used bounds.
+- Help menu: instructions, keyboard shortcuts and About with product facts, the technology list and a repository link.
+- Export menu: PNG of the whole diagram or only the selection, cropped to used bounds with a 48 px margin. Selection exports omit editor chrome and connections or labels outside the exported snapshot.
 
 ## Themes
 

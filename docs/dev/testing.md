@@ -76,7 +76,8 @@ npm run smoke:extension-connection
 `npm run smoke` covers:
 
 - boot and title,
-- the welcome card title, repository icon/link and `window.ERDMAKER_REPO_URL`,
+- the welcome card title, three-step quick start, absence of the former illustration and no repository link,
+- the top-bar wordmark without an app icon or repository link,
 - add entity/relationship through the double-click add menu and attribute through the inspector,
 - relationship inspector,
 - connection creation,
@@ -99,10 +100,14 @@ npm run smoke:extension-connection
 
 `npm run smoke:export` covers:
 
-- multi-selection with a relationship connection in the selection,
-- Export → PNG selection,
-- PNG signature and dimensions,
-- no connection-halo pixels in the selection export.
+- an entity selected alone with an attribute and a labelled connection nearby,
+- no edge, label, attribute or selection-colour pixels in that export,
+- a selected entity plus relationship with its role and cardinality,
+- normal node borders and included connection labels,
+- a selected label without its selection border or resize wedge,
+- a selected connection exporting both endpoints,
+- the fixed 48 px export margin,
+- the editor selection surviving every export.
 
 `npm run smoke:export-full` covers:
 
@@ -260,7 +265,8 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:help` covers:
 
 - the Help menu opening the instructions, shortcuts and about tabs,
-- the About tab linking to the repository and using the app icon,
+- the redesigned About tab using the app icon and its GitHub repository link,
+- About product facts, ERD notation and the technology list,
 - Delete being ignored while a modal dialog is open,
 - right-click no longer opening the canvas add menu,
 - double-click on empty canvas opening the add menu.

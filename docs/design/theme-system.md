@@ -251,7 +251,7 @@ stable when switching appearances.
 | **Grayscale** | `grayscale`, `grayscale-dark` | Distinct neutral tonal steps per shape with strong separation | `grain` |
 
 Both scopes ship both families. In the diagram scope the grain is visible on
-the canvas, the EER shapes and the labels; the app themes use the same neutral
+the canvas, the ERD shapes and the labels; the app themes use the same neutral
 palette without adding texture to the chrome. Selected nodes use a slightly
 thicker border, which keeps the pure monochrome pair distinguishable
 without introducing a gray or a colour.
@@ -281,7 +281,7 @@ The toolbar exposes one **Theme** button. The dialog has three tabs:
 - **Custom** — import, export, save, remove and edit user diagram themes.
 
 The **App** and **Diagram** tabs use a searchable gallery of large cards. Every
-card shows a full app-chrome or EER preview plus the theme name and
+card shows a full app-chrome or ERD preview plus the theme name and
 mode/badge. Clicking a card applies it immediately. The **Custom** tab keeps a
 two-pane workbench: a searchable theme library on the left and a live preview
 plus actions/editor on the right.

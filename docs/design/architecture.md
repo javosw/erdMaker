@@ -68,7 +68,7 @@ The store implements a snapshot history directly, without an extra dependency:
 ## Canvas
 
 - React Flow 13 provides infinite coordinates, zoom, pan, selection, connectors, minimap and controls.
-- Custom node components draw EER shapes with inline SVG and theme CSS variables.
+- Custom node components draw ERD shapes with inline SVG and theme CSS variables.
 - Connection borders:
   - Entities, relationships, extensions and attributes show a shape-aware hover/selection halo.
   - Entities, relationships and extensions expose a halo handle with an invisible stroke hit area for connections; attributes keep an invisible edge anchor for their derived parent/child lines and have no connection border.
@@ -97,7 +97,7 @@ Three separate concerns:
 
 1. **Native file** — explicit save/open with the File System Access API, or download/file input fallback.
 2. **Recovery** — debounced `localStorage` snapshot of document + viewport, flushed on unload.
-3. **Export** — PNG of the whole diagram or the selection, cropped to used bounds.
+3. **Export** — PNG of the whole diagram or the selection, cropped to used bounds with a 48 px margin.
 
 There is no remote API, no axios, no session cookie and no server-side codec.
 
@@ -126,5 +126,5 @@ Tauri 2 wraps the same renderer. The Rust side registers the `dialog` and `fs` p
   - dragging and undo,
   - neighbour dragging,
   - source and theme dialogs,
-  - PNG export (whole and selection), including PNG dimensions.
+  - PNG export (whole and selection), including PNG dimensions. Selection exports capture a fixed snapshot rendered without editor chrome and restore the live selection afterwards.
 - The legacy app is not required to run the new app.

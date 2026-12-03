@@ -43,16 +43,26 @@ try {
     throw new Error("Delete removed the selection behind the Help dialog.");
   }
   const aboutLink = page.locator(
-    '.help-about-link[href="https://github.com/javosw/erdMaker"]',
+    '.help-about-repo[href="https://github.com/javosw/erdMaker"]',
   );
   if ((await aboutLink.count()) !== 1 || (await aboutLink.locator("svg").count()) !== 1) {
-    throw new Error("The About tab does not link to the repository with an icon.");
+    throw new Error("The About tab is missing its repository link with a GitHub icon.");
   }
   if (!(await aboutLink.innerText()).includes("github.com/javosw/erdMaker")) {
     throw new Error("The About repository link does not show the URL.");
   }
   if ((await page.locator(".help-about-mark").getAttribute("src")) !== "/icon.svg") {
-    throw new Error("The About tab does not use the app icon.");
+    throw new Error("The About identity is missing its app mark.");
+  }
+  if ((await page.locator(".help-about-fact").count()) !== 3) {
+    throw new Error("The About tab is missing its product facts.");
+  }
+  if ((await page.locator(".help-tech-note").count()) !== 0) {
+    throw new Error("The About technology tagline is still present.");
+  }
+  const aboutText = await page.locator(".help-about").innerText();
+  if (!aboutText.includes("ERD notation") || aboutText.includes("EER notation")) {
+    throw new Error("The About notation copy is not using ERD consistently.");
   }
   await page.keyboard.press("Escape");
   await page.waitForSelector(".help-dialog", { state: "detached" });

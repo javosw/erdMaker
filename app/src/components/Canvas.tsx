@@ -126,8 +126,8 @@ export function Canvas() {
   const openInspector = useUiStore((state) => state.openInspector);
   const closeInspector = useUiStore((state) => state.closeInspector);
   const flashAddedNode = useUiStore((state) => state.flashAddedNode);
-  const exporting = useUiStore((state) => state.exporting);
-  const capturingImage = useUiStore((state) => state.capturingImage);
+  const exportMode = useUiStore((state) => state.exportMode);
+  const exportSelectionIds = useUiStore((state) => state.exportSelectionIds);
   const [canvasMenu, setCanvasMenu] = useState<CanvasMenu | null>(null);
   const [connectionPopup, setConnectionPopup] = useState<{
     connectionId: string;
@@ -137,15 +137,34 @@ export function Canvas() {
   const modifiedClickSelection = useRef<{ nodeId: string; ids: string[] } | null>(null);
 
   const nodeCache = useRef<FlowNodeCache>(new Map());
-  const renderedSelection = exporting ? NO_SELECTION : selectedIds;
-  const renderedConnection = exporting ? null : selectedConnectionId;
+  const exportingSelection = exportMode === "selection";
+  const capturingImage = exportMode !== null;
+  const renderedSelection = exportMode ? NO_SELECTION : selectedIds;
+  const renderedConnection = exportMode ? null : selectedConnectionId;
+  const exportSelectionSet = useMemo(
+    () => (exportingSelection ? new Set(exportSelectionIds) : undefined),
+    [exportSelectionIds, exportingSelection],
+  );
   const nodes = useMemo(
-    () => buildFlowNodes(document, renderedSelection, nodeCache.current),
-    [document, renderedSelection],
+    () =>
+      buildFlowNodes(
+        document,
+        renderedSelection,
+        nodeCache.current,
+        exportSelectionSet,
+      ),
+    [document, exportSelectionSet, renderedSelection],
   );
   const edges = useMemo(
-    () => buildFlowEdges(document, renderedSelection, renderedConnection, capturingImage),
-    [capturingImage, document, renderedConnection, renderedSelection],
+    () =>
+      buildFlowEdges(
+        document,
+        renderedSelection,
+        renderedConnection,
+        capturingImage,
+        exportSelectionSet,
+      ),
+    [capturingImage, document, exportSelectionSet, renderedConnection, renderedSelection],
   );
   const dragContext = useRef<DragContext | null>(null);
 

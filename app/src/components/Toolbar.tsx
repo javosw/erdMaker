@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { useReactFlow } from "@xyflow/react";
 import {
@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
-import { REPOSITORY_URL } from "../lib/appConstants";
 import { SHORTCUT_KEYS, shortcutLabel } from "../lib/shortcuts";
 import { createEmptyDocument, createSampleDocument } from "../domain/document";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
@@ -30,7 +29,8 @@ import {
   sanitizeFileName,
   saveTextFile,
 } from "../lib/fileSystem";
-import { buildFlowNodes } from "../lib/flowMapping";
+import { buildFlowNodes, type EerFlowNode } from "../lib/flowMapping";
+import { parseExtensionChildSelectionId } from "../domain/edgeSelection";
 import { exportDiagramImage } from "../lib/imageExport";
 import { canvasTextureSource } from "../lib/textures";
 import { CommitInput } from "./CommitInput";
@@ -44,6 +44,7 @@ function waitForCanvasPaint(): Promise<void> {
 export function Toolbar() {
   const document = useDiagramStore((state) => state.document);
   const selectedIds = useDiagramStore((state) => state.selectedIds);
+  const selectedConnectionId = useDiagramStore((state) => state.selectedConnectionId);
   const fileName = useDiagramStore((state) => state.fileName);
   const fileDirty = useDiagramStore((state) => state.fileDirty);
   const past = useDiagramStore((state) => state.past);
@@ -53,14 +54,16 @@ export function Toolbar() {
   const markSaved = useDiagramStore((state) => state.markSaved);
   const undo = useDiagramStore((state) => state.undo);
   const redo = useDiagramStore((state) => state.redo);
-  const { fitView, getNodesBounds } = useReactFlow();
+  const { fitView, getNodesBounds, screenToFlowPosition } = useReactFlow();
   const showToast = useUiStore((state) => state.showToast);
   const setSourceOpen = useUiStore((state) => state.setSourceOpen);
   const setThemeOpen = useUiStore((state) => state.setThemeOpen);
   const setHelpView = useUiStore((state) => state.setHelpView);
-  const setCapturingImage = useUiStore((state) => state.setCapturingImage);
-  const setExporting = useUiStore((state) => state.setExporting);
+  const beginExport = useUiStore((state) => state.beginExport);
+  const endExport = useUiStore((state) => state.endExport);
   const fileHandle = useRef<FileHandleLike | null>(null);
+  const exportBusy = useRef(false);
+  const [exportInFlight, setExportInFlight] = useState(false);
 
   useEffect(() => {
     window.document.title = `${document.meta.title} — ERD Maker`;
@@ -158,34 +161,97 @@ export function Toolbar() {
     }
   };
 
+  /**
+   * React Flow measures nodes in flow coordinates, but edge labels and
+   * cardinality glyphs are portaled HTML elements in screen coordinates. Union
+   * both so a fixed export margin also covers labels that sit outside the
+   * selected node boxes.
+   */
+  const measureExportBounds = (nodes: EerFlowNode[]) => {
+    const base = getNodesBounds(nodes);
+    let minX = base.x;
+    let minY = base.y;
+    let maxX = base.x + base.width;
+    let maxY = base.y + base.height;
+
+    const elements = window.document.querySelectorAll<HTMLElement>(
+      ".react-flow__viewport .eer-edge-label, .react-flow__viewport .eer-cardinality, .react-flow__viewport .eer-extension-marker",
+    );
+    for (const element of elements) {
+      if (
+        element.classList.contains("eer-cardinality") &&
+        !element.querySelector("g > *")
+      ) {
+        continue;
+      }
+      const style = window.getComputedStyle(element);
+      if (style.display === "none" || style.visibility === "hidden") continue;
+      const rect = element.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) continue;
+      for (const point of [
+        { x: rect.left, y: rect.top },
+        { x: rect.right, y: rect.top },
+        { x: rect.left, y: rect.bottom },
+        { x: rect.right, y: rect.bottom },
+      ]) {
+        const flow = screenToFlowPosition(point);
+        minX = Math.min(minX, flow.x);
+        minY = Math.min(minY, flow.y);
+        maxX = Math.max(maxX, flow.x);
+        maxY = Math.max(maxY, flow.y);
+      }
+    }
+
+    return { x: minX, y: minY, width: maxX - minX, height: maxY - minY };
+  };
+
   const handleExportImage = async (selectionOnly: boolean) => {
+    if (exportBusy.current) return;
+    exportBusy.current = true;
+    setExportInFlight(true);
+    let exportStarted = false;
     try {
       flushFocusedEditor();
       const state = useDiagramStore.getState();
-      const nodes = buildFlowNodes(state.document, state.selectedIds);
+      const selectionIds = selectionOnly ? [...state.selectedIds] : [];
+      if (selectionOnly && state.selectedConnectionId) {
+        const extensionChild = parseExtensionChildSelectionId(state.selectedConnectionId);
+        if (extensionChild) {
+          selectionIds.push(extensionChild.extensionId, extensionChild.entityId);
+        } else {
+          const connection = state.document.connections.find(
+            (item) => item.id === state.selectedConnectionId,
+          );
+          if (connection) {
+            selectionIds.push(connection.relationshipId, connection.entityId);
+          }
+        }
+      }
+      const uniqueSelectionIds = [...new Set(selectionIds)];
+      const nodes = buildFlowNodes(state.document, uniqueSelectionIds);
       const visibleNodes = selectionOnly ? nodes.filter((node) => node.selected) : nodes;
       if (!visibleNodes.length) {
         throw new Error("Select at least one element before exporting the selection.");
       }
       const theme = state.document.meta.theme;
-      // Whole-diagram exports must not contain interaction chrome: selection
-      // strokes, resize grips or the blue hover rings. The UI flag rebuilds the
-      // flow nodes as unselected without touching the real selection.
-      setCapturingImage(true);
-      if (!selectionOnly) setExporting(true);
+      // Both export modes rebuild the flow nodes as unselected, so selection
+      // strokes and label resize grips never reach the PNG. Selection exports
+      // keep only a snapshot of the selected elements; their edges and labels
+      // are filtered while the snapshot is active.
+      beginExport(selectionOnly ? "selection" : "full", uniqueSelectionIds);
+      exportStarted = true;
       await waitForCanvasPaint();
       try {
         await exportDiagramImage({
-          nodes,
           selectionOnly,
-          bounds: getNodesBounds(visibleNodes),
+          bounds: measureExportBounds(visibleNodes),
           fileName: state.fileName,
           backgroundColor: theme.canvas,
           backgroundTexture: canvasTextureSource(theme),
         });
       } finally {
-        if (!selectionOnly) setExporting(false);
-        setCapturingImage(false);
+        endExport();
+        exportStarted = false;
       }
       showToast(
         selectionOnly ? "Selection exported as PNG." : "Diagram exported as PNG.",
@@ -193,6 +259,10 @@ export function Toolbar() {
       );
     } catch (error) {
       showToast(error instanceof Error ? error.message : "Could not export the image.", "error");
+    } finally {
+      if (exportStarted) endExport();
+      exportBusy.current = false;
+      setExportInFlight(false);
     }
   };
 
@@ -233,16 +303,9 @@ export function Toolbar() {
 
   return (
     <header className="toolbar">
-      <a
-        className="brand"
-        href={REPOSITORY_URL}
-        target="_blank"
-        rel="noreferrer"
-        title="Open the ERD Maker repository"
-      >
-        <img className="brand-mark" src="/icon.svg" alt="" aria-hidden="true" />
+      <div className="brand">
         <span className="brand-name">ERD Maker</span>
-      </a>
+      </div>
 
       <DropdownMenu.Root>
         <DropdownMenu.Trigger asChild>
@@ -330,12 +393,16 @@ export function Toolbar() {
           </DropdownMenu.Trigger>
           <DropdownMenu.Portal>
             <DropdownMenu.Content className="menu-content" sideOffset={6} align="end">
-              <DropdownMenu.Item className="menu-item" onSelect={() => void handleExportImage(false)}>
+              <DropdownMenu.Item
+                className="menu-item"
+                disabled={exportInFlight}
+                onSelect={() => void handleExportImage(false)}
+              >
                 <Image size={15} /> PNG — whole diagram
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 className="menu-item"
-                disabled={!selectedIds.length}
+                disabled={exportInFlight || (!selectedIds.length && !selectedConnectionId)}
                 onSelect={() => void handleExportImage(true)}
               >
                 <Image size={15} /> PNG — selection

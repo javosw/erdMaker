@@ -63,7 +63,6 @@ app/
     │
     ├── lib/
     │   ├── flowMapping.ts    domain → React Flow nodes/edges
-    │   ├── appConstants.ts   shared repository URL and window global
     │   ├── shortcuts.ts      keyboard shortcut labels and groups
     │   ├── fileSystem.ts     open/save/download + File System Access API
     │   ├── imageExport.ts    PNG, crop, selection-only
@@ -75,7 +74,7 @@ app/
         ├── Toolbar.tsx       file, undo/redo, export, theme, help
         ├── Inspector.tsx     floating editor for the selected node
         ├── HelpDialog.tsx    instructions, shortcuts and about
-        ├── GithubIcon.tsx    shared GitHub mark
+        ├── GithubIcon.tsx    GitHub mark for the About repository link
         ├── EmptyState.tsx
         ├── StatusBar.tsx
         ├── Toast.tsx
@@ -103,7 +102,6 @@ app/
 - `lib/flowMapping.ts` is the only bridge between the domain and React Flow.
 - `components/nodes` and `components/edges` are presentation only. They read the domain node from `data.node`.
 - `lib/fileSystem.ts` is the only place that touches files.
-- `lib/appConstants.ts` exposes `REPOSITORY_URL` and mirrors it as the global `window.ERDMAKER_REPO_URL`.
 - `lib/imageExport.ts` is the only place that rasterises the canvas.
 
 ## Adding a new node kind

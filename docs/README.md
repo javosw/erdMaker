@@ -53,4 +53,4 @@ npm test
 - Native YAML document, lossless round-trip.
 - Local files via File System Access API, with download fallback.
 - Open-source, free technologies only.
-- Preserve the legacy EER visual language while modernising the interaction model.
+- Preserve the legacy ERD visual language while modernising the interaction model.
