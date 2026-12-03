@@ -91,7 +91,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-65 | Uniform selection halo width | Done | Connection halos now use `connectionHaloWidth` directly, exactly like node halos. The previous `connectionHaloWidth * 2 + edgeWidth` formula made line halos wider than entity, relationship and attribute halos. |
 | T-66 | Clean selection exports | Done | Selection exports snapshot the selected nodes and render only that snapshot unselected, so selection borders, label resize wedges, and connections/labels outside the snapshot cannot leak into the PNG. Labels are measured into the export bounds, the 48 px margin is enforced, and selected connections export with their endpoints. |
 | T-67 | Focused header and refreshed entry screens | Done | The top bar uses a plain ERD Maker wordmark with no app icon or repository link. The welcome card gets a diagram motif, three quick-start steps and a YAML note; About gets a product hero, three fact cards and the technology stack, also without a repository link. Superseded in part by T-68. |
-| T-68 | ERD terminology and About/welcome refinements | Done | User-facing app copy, metadata and current documentation use ERD consistently. About restores the GitHub repository link, removes the right-aligned "A small, typed stack" tagline and uses ERD terminology. Welcome removes the large diagram illustration and uses a compact text-and-steps card. |
+| T-68 | ERD terminology and About/welcome refinements | Done | User-facing app copy, metadata and current documentation use ERD consistently. About restores the GitHub repository link with source-code context, removes the right-aligned "A small, typed stack" tagline and uses ERD terminology. Welcome removes the large diagram illustration and uses a compact text-and-steps card. |
 
 ### Theme update policy
 
@@ -168,7 +168,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | I-12 | Inspector near viewport edges | Done | Popup height clamps to the available viewport and re-clamps on resize; bottom controls remain reachable. |
 | I-13 | Open the new element inspector | Done | Context-menu creations open immediately; inspector add buttons open the new element after the 240 ms add feedback, matching the legacy editor. |
 | I-14 | Preselect the element name | Done | The inspector focuses the Name field and selects its text, including composite-child attributes; labels select their text. |
-| I-15 | Remove the Source top-bar button | Done | Source remains available from **Export → Diagram source (YAML)**. |
+| I-15 | Remove the Source top-bar button | Done | Source remains available from **File → Diagram source (YAML)**. |
 | I-16 | Remove Duplicate from inspector popups | Done | The button and its `duplicateNode` store action were removed; the legacy editor has no duplicate command. |
 | I-17 | Keep diagram popups above the bottom bar | Done | The inspector and canvas add menu clamp to the top of the status bar, including after resize and dragging. |
 
@@ -191,7 +191,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | ID | Request | Status | Notes |
 |---|---|---|---|
 | E-01 | Export image | Done | PNG via `html-to-image`. |
-| E-02 | Export selected elements only | Done | Export menu item; disabled with no selection. |
+| E-02 | Export selected elements only | Done | File menu item; disabled with no selection. |
 | E-03 | Ignore blank/unused space | Done | Bounds + 48 px padding. |
 | E-04 | Theme-aware image background | Done | Uses the diagram canvas token. |
 | E-05 | Future SVG/PDF/Mermaid/DBML | Pending | Not part of the current build. |
@@ -302,7 +302,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 42. New entities, relationships, attributes and labels start with the legacy `<New>` placeholder.
 43. The add-button confirmation lasts 240 ms, the same as the new-node pulse; when it ends, the new element's inspector opens.
 44. Opening an inspector focuses the name field and selects its text, including a new child of a composite attribute; a new label selects its text.
-45. The top bar has no **Source** button; the source dialog is available from **Export → Diagram source (YAML)**.
+45. The top bar has no **Source** button; the source dialog is available from **File → Diagram source (YAML)**.
 46. Inspector popups have no **Duplicate** button, and the underlying duplicate action is removed.
 47. The inspector and canvas add menu never extend below the top edge of the status bar.
 48. Classic light coloured shape borders are darker tints of their fills with at least 4.5:1 contrast, mirroring the brighter Classic Dark borders.
@@ -343,5 +343,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 83. Selection PNG exports contain only the selected snapshot: no selection borders, label resize grips, or connections and labels outside that snapshot.
 84. Selection exports keep a fixed 48 px margin, include connection labels and cardinality glyphs in their bounds, and support exporting a selected connection with both endpoints.
 85. The top bar shows only the **ERD Maker** wordmark; it contains no app icon and no repository link.
-86. The welcome card contains no repository link or illustration; it presents three quick-start steps and a YAML note. About presents a product hero, three fact cards, the technology stack and a GitHub repository link, with no right-aligned tagline.
+86. The welcome card contains no repository link or illustration; it presents three quick-start steps and a YAML note. About presents a product hero, three fact cards, the technology stack and a GitHub repository link introduced by source-code context, with no right-aligned tagline.
 87. User-facing app copy, metadata and current documentation use **ERD** as the general term; **EER** remains only as a technical term for the extended model.

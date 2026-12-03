@@ -340,6 +340,25 @@ export function Toolbar() {
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleDownloadYaml()}>
               <Download size={15} /> Download YAML copy
             </DropdownMenu.Item>
+            <DropdownMenu.Separator className="menu-separator" />
+            <DropdownMenu.Item
+              className="menu-item"
+              disabled={exportInFlight}
+              onSelect={() => void handleExportImage(false)}
+            >
+              <Image size={15} /> PNG — whole diagram
+            </DropdownMenu.Item>
+            <DropdownMenu.Item
+              className="menu-item"
+              disabled={exportInFlight || (!selectedIds.length && !selectedConnectionId)}
+              onSelect={() => void handleExportImage(true)}
+            >
+              <Image size={15} /> PNG — selection
+            </DropdownMenu.Item>
+            <DropdownMenu.Separator className="menu-separator" />
+            <DropdownMenu.Item className="menu-item" onSelect={() => setSourceOpen(true)}>
+              <Code2 size={15} /> Diagram source (YAML)
+            </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>
@@ -385,35 +404,6 @@ export function Toolbar() {
         >
           <Palette size={16} /> Theme
         </button>
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger asChild>
-            <button type="button" className="toolbar-button">
-              <Image size={16} /> Export
-            </button>
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Portal>
-            <DropdownMenu.Content className="menu-content" sideOffset={6} align="end">
-              <DropdownMenu.Item
-                className="menu-item"
-                disabled={exportInFlight}
-                onSelect={() => void handleExportImage(false)}
-              >
-                <Image size={15} /> PNG — whole diagram
-              </DropdownMenu.Item>
-              <DropdownMenu.Item
-                className="menu-item"
-                disabled={exportInFlight || (!selectedIds.length && !selectedConnectionId)}
-                onSelect={() => void handleExportImage(true)}
-              >
-                <Image size={15} /> PNG — selection
-              </DropdownMenu.Item>
-              <DropdownMenu.Separator className="menu-separator" />
-              <DropdownMenu.Item className="menu-item" onSelect={() => setSourceOpen(true)}>
-                <Code2 size={15} /> Diagram source (YAML)
-              </DropdownMenu.Item>
-            </DropdownMenu.Content>
-          </DropdownMenu.Portal>
-        </DropdownMenu.Root>
         <DropdownMenu.Root>
           <DropdownMenu.Trigger asChild>
             <button

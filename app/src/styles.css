@@ -1569,6 +1569,13 @@ button:disabled {
   font-weight: 600;
 }
 
+.help-about-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-width: 58ch;
+}
+
 .help-about-lede {
   max-width: 52ch;
   margin: 0;
@@ -1645,24 +1652,22 @@ button:disabled {
   font-weight: 600;
 }
 
-.help-about-footer {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  width: 100%;
-  padding-top: 12px;
-  border-top: 1px solid color-mix(in srgb, var(--ui-border) 55%, transparent);
+.help-about-source {
+  margin: 0;
+  color: var(--ui-muted);
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .help-about-repo {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   color: var(--ui-accent);
   font-size: 12px;
   font-weight: 700;
   text-decoration: none;
+  vertical-align: -2px;
 }
 
 .help-about-repo:hover {
@@ -1678,8 +1683,8 @@ button:disabled {
   width: 100%;
   margin: 0;
   color: var(--ui-muted);
-  font-size: 11.5px;
-  line-height: 1.45;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 @media (max-width: 700px) {

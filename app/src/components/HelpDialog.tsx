@@ -127,7 +127,7 @@ function InstructionsContent() {
         <h3>Documents and appearance</h3>
         <ul>
           <li>File saves and opens native <code>.erd.yaml</code> documents.</li>
-          <li>Export produces PNG images or the YAML source.</li>
+          <li>The File menu exports PNG images and opens the YAML source.</li>
           <li>Theme switches app chrome and diagram styling independently.</li>
         </ul>
       </section>
@@ -165,11 +165,30 @@ function AboutContent() {
             </div>
           </div>
         </div>
-        <p className="help-about-lede">
-          A focused place to model entities, relationships and attributes. Work
-          directly on the canvas, keep the document as YAML and export a clean
-          PNG when you need one.
-        </p>
+        <div className="help-about-copy">
+          <p className="help-about-lede">
+            A focused place to model entities, relationships and attributes.
+            Work directly on the canvas, keep the document as YAML and export a
+            clean PNG when you need one.
+          </p>
+          <p className="help-about-note">
+            No account, no backend. Diagrams live in the YAML files you save.
+          </p>
+          <p className="help-about-source">
+            You can find the source code at{" "}
+            <a
+              className="help-about-repo"
+              href={REPOSITORY_URL}
+              target="_blank"
+              rel="noreferrer"
+              title="Open the ERD Maker repository"
+            >
+              <GithubIcon size={14} />
+              github.com/javosw/erdMaker
+            </a>
+            .
+          </p>
+        </div>
       </section>
 
       <div className="help-about-facts">
@@ -198,22 +217,6 @@ function AboutContent() {
           ))}
         </div>
       </section>
-
-      <footer className="help-about-footer">
-        <a
-          className="help-about-repo"
-          href={REPOSITORY_URL}
-          target="_blank"
-          rel="noreferrer"
-          title="Open the ERD Maker repository"
-        >
-          <GithubIcon size={15} />
-          github.com/javosw/erdMaker
-        </a>
-        <p className="help-about-note">
-          No account, no backend. Diagrams live in the YAML files you save.
-        </p>
-      </footer>
     </div>
   );
 }

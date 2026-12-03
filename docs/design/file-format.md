@@ -14,9 +14,9 @@
 |---|---|---|
 | Native document | **Save / Save As / Open** | Persists the complete diagram. Lossless. |
 | Session state | **Workspace / autosave** | Restores the last local session (document + viewport). Not the portable file. |
-| Visual export | **Export → PNG** | Renders an image; optional selection-only export. |
-| Derived code | **Export → Mermaid/DBML** (future) | Generates another language; lossy. |
-| Source view | **Export → Diagram source (YAML)** | Shows/edits the same YAML document. |
+| Visual export | **File → PNG** | Renders an image; optional selection-only export. |
+| Derived code | **File → Mermaid/DBML** (future) | Generates another language; lossy. |
+| Source view | **File → Diagram source (YAML)** | Shows/edits the same YAML document. |
 
 There is no separate “export code” step for saving. The native file **is** code. “Export” is reserved for derived formats.
 
@@ -155,7 +155,7 @@ A file handle is held in memory for the current session. After a reload, **Save*
 
 ## Image export
 
-The Export menu has:
+The File menu includes:
 
 - **PNG — whole diagram.**
 - **PNG — selection** (disabled when no node or connection is selected).

@@ -113,7 +113,7 @@ try {
   if ((await page.getByRole("button", { name: "Source" }).count()) !== 0) {
     throw new Error("The Source button must not be in the top bar.");
   }
-  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("button", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: /Diagram source/ }).click();
   await page.waitForSelector(".source-dialog .cm-content");
   const sourceText = await page.locator(".source-dialog .cm-content").innerText();
@@ -145,7 +145,7 @@ try {
   await page.locator(".theme-dialog button", { hasText: "Done" }).click();
 
   const downloadPromise = page.waitForEvent("download", { timeout: 10000 });
-  await page.getByRole("button", { name: "Export" }).click();
+  await page.getByRole("button", { name: "File", exact: true }).click();
   await page.getByRole("menuitem", { name: /PNG — whole diagram/ }).click();
   const download = await downloadPromise;
   if (!download.suggestedFilename().endsWith(".png")) {

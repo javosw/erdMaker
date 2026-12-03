@@ -84,7 +84,7 @@ npm run smoke:extension-connection
 - multi-selection with Ctrl/Cmd+click,
 - node drag and undo,
 - no Source button in the top bar,
-- the source dialog opening from **Export → Diagram source (YAML)** and containing YAML,
+- the source dialog opening from **File → Diagram source (YAML)** and containing YAML,
 - theme switch to Dark,
 - whole-diagram PNG download,
 - reload and localStorage recovery.
@@ -265,7 +265,7 @@ This test exists because the default light colour scheme hid the React Flow
 `npm run smoke:help` covers:
 
 - the Help menu opening the instructions, shortcuts and about tabs,
-- the redesigned About tab using the app icon and its GitHub repository link,
+- the redesigned About tab using the app icon and its GitHub repository link with source-code context,
 - About product facts, ERD notation and the technology list,
 - Delete being ignored while a modal dialog is open,
 - right-click no longer opening the canvas add menu,

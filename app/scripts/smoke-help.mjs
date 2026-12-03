@@ -51,6 +51,9 @@ try {
   if (!(await aboutLink.innerText()).includes("github.com/javosw/erdMaker")) {
     throw new Error("The About repository link does not show the URL.");
   }
+  if (!(await page.locator(".help-about-source").innerText()).includes("source code")) {
+    throw new Error("The About repository link is missing its source-code context.");
+  }
   if ((await page.locator(".help-about-mark").getAttribute("src")) !== "/icon.svg") {
     throw new Error("The About identity is missing its app mark.");
   }
