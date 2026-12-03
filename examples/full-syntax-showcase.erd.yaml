@@ -1,0 +1,1213 @@
+version: 1
+meta:
+  title: ERD Maker — Full Syntax Showcase
+  description: A large importable ERD covering every node kind, attribute flag, extension state, label
+    mode, connection cardinality, exact value and connection side option.
+  theme:
+    id: classic
+    name: Classic
+    revision: 8
+    canvas: "#ffffff"
+    grid: "#e5e9f0"
+    canvasTexture: none
+    nodeTexture: none
+    textureStrength: 0.14
+    entityFill: "#ffdd91"
+    entityFillAlt: "#ffdd91"
+    entityStroke: "#8a5a00"
+    entityText: "#1f2430"
+    relationshipFill: "#94dfea"
+    relationshipFillAlt: "#94dfea"
+    relationshipStroke: "#155e75"
+    attributeFill: "#ff9b8e"
+    attributeFillAlt: "#ff9b8e"
+    attributeStroke: "#7f1d1d"
+    extensionFill: "#ffffff"
+    extensionFillAlt: "#ffffff"
+    extensionStroke: "#475569"
+    edge: "#252b36"
+    edgeSelected: "#2563eb"
+    labelFill: "#ffffff"
+    labelStroke: "#475569"
+    labelText: "#1f2430"
+    labelResizeFill: "#d62839"
+    labelResizeSize: 16
+    labelScrollbarWidth: 6
+    labelScrollbarThumb: "#94a3b8"
+    labelScrollbarTrack: "#f1f5f9"
+    selection: "#d62839"
+    selectionBoxStroke: "#2563eb"
+    selectionBoxWidth: 2
+    connectionHalo: "#2563eb"
+    accentLine: "#93c5fd"
+    nodeRadius: 0
+    nodeBorderWidth: 2
+    connectionHaloWidth: 4
+    nodePadding: 4
+    labelRadius: 0
+    labelPadding: 6
+    edgeWidth: 2
+    edgeSelectedWidth: 2.5
+    cardinalityScale: 1
+    fontSize: 12
+    fontFamily: '"Inter", "Segoe UI", sans-serif'
+    fontWeight: 600
+nodes:
+  - id: label-title
+    kind: label
+    text: ERD Maker — Full Syntax Showcase
+    width: 420
+    height: 46
+    wrapText: true
+    x: 80
+    y: 20
+  - id: label-guide
+    kind: label
+    text: Regular, weak and associative entities · every attribute flag · specialization, union and
+      undefined extensions · labels · cardinality and side variants.
+    width: 560
+    height: 64
+    wrapText: true
+    x: 540
+    y: 20
+  - id: label-unwrapped
+    kind: label
+    text: |-
+      Unwrapped label — wrapText: false
+      This line keeps a fixed width and scrolls horizontally.
+    width: 360
+    height: 54
+    wrapText: false
+    x: 1140
+    y: 20
+  - id: entity-person
+    kind: entity
+    name: Person
+    entityKind: regular
+    x: 380
+    y: 360
+  - id: entity-student
+    kind: entity
+    name: Student
+    entityKind: regular
+    x: 180
+    y: 540
+  - id: entity-staff
+    kind: entity
+    name: Staff
+    entityKind: regular
+    x: 620
+    y: 540
+  - id: entity-course
+    kind: entity
+    name: Course
+    entityKind: regular
+    x: 960
+    y: 360
+  - id: entity-program
+    kind: entity
+    name: Program
+    entityKind: regular
+    x: 960
+    y: 540
+  - id: relationship-enrols
+    kind: relationship
+    name: Enrols
+    weak: false
+    x: 700
+    y: 350
+  - id: relationship-offers
+    kind: relationship
+    name: Offers
+    weak: false
+    x: 760
+    y: 540
+  - id: extension-specialize
+    kind: extension
+    parentId: entity-person
+    extensionKind: specialize
+    participation: total
+    cardinality: disjoint
+    childIds:
+      - entity-student
+      - entity-staff
+    x: 380
+    y: 700
+  - id: extension-undefined
+    kind: extension
+    parentId: entity-course
+    extensionKind: undefined
+    participation: partial
+    cardinality: disjoint
+    childIds: []
+    x: 1080
+    y: 780
+  - id: attribute-person-id
+    kind: attribute
+    name: personId
+    parentId: entity-person
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 180
+    y: 220
+  - id: attribute-person-name
+    kind: attribute
+    name: name
+    parentId: entity-person
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: true
+      derived: false
+    x: 320
+    y: 220
+  - id: attribute-person-first
+    kind: attribute
+    name: firstName
+    parentId: attribute-person-name
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 280
+    y: 140
+  - id: attribute-person-last
+    kind: attribute
+    name: lastName
+    parentId: attribute-person-name
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 420
+    y: 140
+  - id: attribute-person-email
+    kind: attribute
+    name: email
+    parentId: entity-person
+    flags:
+      unique: true
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 460
+    y: 220
+  - id: attribute-person-birth
+    kind: attribute
+    name: birthDate
+    parentId: entity-person
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 600
+    y: 220
+  - id: attribute-person-nicknames
+    kind: attribute
+    name: nicknames
+    parentId: entity-person
+    flags:
+      unique: false
+      multivalued: true
+      optional: false
+      composite: false
+      derived: false
+    x: 180
+    y: 290
+  - id: attribute-person-age
+    kind: attribute
+    name: age
+    parentId: entity-person
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: true
+    x: 740
+    y: 270
+  - id: attribute-student-id
+    kind: attribute
+    name: studentId
+    parentId: entity-student
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 60
+    y: 620
+  - id: attribute-staff-id
+    kind: attribute
+    name: staffId
+    parentId: entity-staff
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 760
+    y: 620
+  - id: attribute-course-code
+    kind: attribute
+    name: courseCode
+    parentId: entity-course
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 900
+    y: 290
+  - id: attribute-course-credits
+    kind: attribute
+    name: credits
+    parentId: entity-course
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1040
+    y: 290
+  - id: attribute-program-code
+    kind: attribute
+    name: programCode
+    parentId: entity-program
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 900
+    y: 620
+  - id: attribute-enrols-grade
+    kind: attribute
+    name: grade
+    parentId: relationship-enrols
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 620
+    y: 440
+  - id: entity-publisher
+    kind: entity
+    name: Publisher
+    entityKind: regular
+    x: 1240
+    y: 360
+  - id: entity-book
+    kind: entity
+    name: Book
+    entityKind: weak
+    x: 1620
+    y: 360
+  - id: entity-author
+    kind: entity
+    name: Author
+    entityKind: regular
+    x: 1240
+    y: 540
+  - id: entity-category
+    kind: entity
+    name: Category
+    entityKind: regular
+    x: 1620
+    y: 540
+  - id: relationship-publishes
+    kind: relationship
+    name: Publishes
+    weak: true
+    x: 1430
+    y: 350
+  - id: relationship-writes
+    kind: relationship
+    name: Writes
+    weak: false
+    x: 1430
+    y: 540
+  - id: relationship-classifies
+    kind: relationship
+    name: Classifies
+    weak: false
+    x: 1780
+    y: 540
+  - id: attribute-publisher-id
+    kind: attribute
+    name: publisherId
+    parentId: entity-publisher
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1120
+    y: 220
+  - id: attribute-publisher-name
+    kind: attribute
+    name: publisherName
+    parentId: entity-publisher
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1240
+    y: 220
+  - id: attribute-book-isbn
+    kind: attribute
+    name: isbn
+    parentId: entity-book
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1500
+    y: 220
+  - id: attribute-book-title
+    kind: attribute
+    name: title
+    parentId: entity-book
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1620
+    y: 220
+  - id: attribute-book-edition
+    kind: attribute
+    name: edition
+    parentId: entity-book
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 1740
+    y: 220
+  - id: attribute-book-keywords
+    kind: attribute
+    name: keywords
+    parentId: entity-book
+    flags:
+      unique: false
+      multivalued: true
+      optional: false
+      composite: false
+      derived: false
+    x: 1660
+    y: 290
+  - id: attribute-book-price
+    kind: attribute
+    name: price
+    parentId: entity-book
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: true
+    x: 1800
+    y: 290
+  - id: attribute-author-id
+    kind: attribute
+    name: authorId
+    parentId: entity-author
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1120
+    y: 640
+  - id: attribute-author-name
+    kind: attribute
+    name: authorName
+    parentId: entity-author
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1240
+    y: 640
+  - id: attribute-author-bio
+    kind: attribute
+    name: bio
+    parentId: entity-author
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 1360
+    y: 640
+  - id: attribute-category-code
+    kind: attribute
+    name: categoryCode
+    parentId: entity-category
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1500
+    y: 640
+  - id: attribute-category-name
+    kind: attribute
+    name: categoryName
+    parentId: entity-category
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1620
+    y: 640
+  - id: attribute-royalty
+    kind: attribute
+    name: royaltyRate
+    parentId: relationship-writes
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 1360
+    y: 450
+  - id: entity-customer
+    kind: entity
+    name: Customer
+    entityKind: regular
+    x: 220
+    y: 1050
+  - id: entity-order
+    kind: entity
+    name: Order
+    entityKind: regular
+    x: 520
+    y: 1050
+  - id: entity-orderline
+    kind: entity
+    name: OrderLine
+    entityKind: associative
+    x: 860
+    y: 1050
+  - id: entity-product
+    kind: entity
+    name: Product
+    entityKind: regular
+    x: 1180
+    y: 1050
+  - id: relationship-places
+    kind: relationship
+    name: Places
+    weak: false
+    x: 370
+    y: 1200
+  - id: relationship-lists
+    kind: relationship
+    name: Lists
+    weak: false
+    x: 690
+    y: 1200
+  - id: relationship-contains
+    kind: relationship
+    name: Contains
+    weak: false
+    x: 1010
+    y: 1200
+  - id: attribute-customer-id
+    kind: attribute
+    name: customerId
+    parentId: entity-customer
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 100
+    y: 920
+  - id: attribute-customer-email
+    kind: attribute
+    name: email
+    parentId: entity-customer
+    flags:
+      unique: true
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 220
+    y: 920
+  - id: attribute-customer-points
+    kind: attribute
+    name: loyaltyPoints
+    parentId: entity-customer
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: true
+    x: 340
+    y: 920
+  - id: attribute-order-id
+    kind: attribute
+    name: orderId
+    parentId: entity-order
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 460
+    y: 920
+  - id: attribute-order-date
+    kind: attribute
+    name: placedAt
+    parentId: entity-order
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 580
+    y: 920
+  - id: attribute-order-status
+    kind: attribute
+    name: status
+    parentId: entity-order
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 700
+    y: 920
+  - id: attribute-order-total
+    kind: attribute
+    name: orderTotal
+    parentId: entity-order
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: true
+    x: 820
+    y: 920
+  - id: attribute-orderline-quantity
+    kind: attribute
+    name: quantity
+    parentId: entity-orderline
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 760
+    y: 1320
+  - id: attribute-orderline-price
+    kind: attribute
+    name: unitPrice
+    parentId: entity-orderline
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 880
+    y: 1320
+  - id: attribute-orderline-discount
+    kind: attribute
+    name: discount
+    parentId: entity-orderline
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 1000
+    y: 1320
+  - id: attribute-orderline-total
+    kind: attribute
+    name: lineTotal
+    parentId: entity-orderline
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: true
+    x: 880
+    y: 1400
+  - id: attribute-product-id
+    kind: attribute
+    name: productId
+    parentId: entity-product
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1120
+    y: 920
+  - id: attribute-product-name
+    kind: attribute
+    name: productName
+    parentId: entity-product
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1240
+    y: 920
+  - id: attribute-product-price
+    kind: attribute
+    name: price
+    parentId: entity-product
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1120
+    y: 1120
+  - id: attribute-product-tags
+    kind: attribute
+    name: tags
+    parentId: entity-product
+    flags:
+      unique: false
+      multivalued: true
+      optional: false
+      composite: false
+      derived: false
+    x: 1240
+    y: 1120
+  - id: attribute-places-since
+    kind: attribute
+    name: since
+    parentId: relationship-places
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 370
+    y: 1080
+  - id: attribute-lists-sequence
+    kind: attribute
+    name: sequence
+    parentId: relationship-lists
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 690
+    y: 1100
+  - id: entity-supplier
+    kind: entity
+    name: Supplier
+    entityKind: regular
+    x: 1520
+    y: 1050
+  - id: entity-warehouse
+    kind: entity
+    name: Warehouse
+    entityKind: regular
+    x: 1820
+    y: 1050
+  - id: entity-shipment
+    kind: entity
+    name: Shipment
+    entityKind: regular
+    x: 2120
+    y: 1050
+  - id: entity-vehicle
+    kind: entity
+    name: Vehicle
+    entityKind: regular
+    x: 2420
+    y: 1050
+  - id: entity-property
+    kind: entity
+    name: Property
+    entityKind: regular
+    x: 2420
+    y: 1250
+  - id: entity-asset
+    kind: entity
+    name: Asset
+    entityKind: regular
+    x: 2720
+    y: 1050
+  - id: relationship-supplies
+    kind: relationship
+    name: Supplies
+    weak: false
+    x: 1670
+    y: 1200
+  - id: relationship-ships
+    kind: relationship
+    name: Ships
+    weak: false
+    x: 1970
+    y: 1200
+  - id: relationship-delivers
+    kind: relationship
+    name: Delivers
+    weak: false
+    x: 2270
+    y: 1200
+  - id: extension-union
+    kind: extension
+    parentId: entity-asset
+    extensionKind: union
+    participation: partial
+    cardinality: overlap
+    childIds:
+      - entity-vehicle
+      - entity-property
+    x: 2720
+    y: 1200
+  - id: attribute-supplier-id
+    kind: attribute
+    name: supplierId
+    parentId: entity-supplier
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1400
+    y: 920
+  - id: attribute-supplier-name
+    kind: attribute
+    name: supplierName
+    parentId: entity-supplier
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1520
+    y: 920
+  - id: attribute-warehouse-code
+    kind: attribute
+    name: warehouseCode
+    parentId: entity-warehouse
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1700
+    y: 920
+  - id: attribute-warehouse-capacity
+    kind: attribute
+    name: capacity
+    parentId: entity-warehouse
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 1820
+    y: 920
+  - id: attribute-shipment-id
+    kind: attribute
+    name: shipmentId
+    parentId: entity-shipment
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2000
+    y: 920
+  - id: attribute-shipment-date
+    kind: attribute
+    name: shippedAt
+    parentId: entity-shipment
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2120
+    y: 920
+  - id: attribute-vehicle-vin
+    kind: attribute
+    name: vin
+    parentId: entity-vehicle
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2300
+    y: 920
+  - id: attribute-vehicle-type
+    kind: attribute
+    name: vehicleType
+    parentId: entity-vehicle
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2420
+    y: 920
+  - id: attribute-property-id
+    kind: attribute
+    name: propertyId
+    parentId: entity-property
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2300
+    y: 1350
+  - id: attribute-property-address
+    kind: attribute
+    name: address
+    parentId: entity-property
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2420
+    y: 1350
+  - id: attribute-asset-id
+    kind: attribute
+    name: assetId
+    parentId: entity-asset
+    flags:
+      unique: true
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2600
+    y: 920
+  - id: attribute-asset-name
+    kind: attribute
+    name: assetName
+    parentId: entity-asset
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 2720
+    y: 920
+  - id: attribute-ships-weight
+    kind: attribute
+    name: weight
+    parentId: relationship-ships
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 1970
+    y: 1100
+  - id: attribute-delivers-window
+    kind: attribute
+    name: deliveryWindow
+    parentId: relationship-delivers
+    flags:
+      unique: false
+      multivalued: false
+      optional: true
+      composite: false
+      derived: false
+    x: 2270
+    y: 1100
+  - id: attribute-detached
+    kind: attribute
+    name: detachedAttribute
+    parentId: null
+    flags:
+      unique: false
+      multivalued: false
+      optional: false
+      composite: false
+      derived: false
+    x: 120
+    y: 1680
+  - id: extension-detached
+    kind: extension
+    parentId: null
+    extensionKind: undefined
+    participation: partial
+    cardinality: disjoint
+    childIds: []
+    x: 400
+    y: 1680
+  - id: label-syntax
+    kind: label
+    text: "Syntax corner: detached attribute and extension (parentId: null). Attribute flags: unique,
+      multivalued, optional, composite, derived. Extension states: undefined, specialization, union.
+      Connection sides: auto, e, s, w, n."
+    width: 560
+    height: 92
+    wrapText: true
+    x: 600
+    y: 1620
+connections:
+  - id: connection-enrols-person
+    relationshipId: relationship-enrols
+    entityId: entity-person
+    min: one
+    max: many
+    role: student
+    exactMin: ""
+    exactMax: ""
+  - id: connection-enrols-course
+    relationshipId: relationship-enrols
+    entityId: entity-course
+    min: zero
+    max: many
+    role: course
+    exactMin: "0"
+    exactMax: N
+  - id: connection-offers-program
+    relationshipId: relationship-offers
+    entityId: entity-program
+    min: ""
+    max: ""
+    role: ""
+    exactMin: ""
+    exactMax: ""
+    sourceSide: auto
+    targetSide: auto
+  - id: connection-offers-course
+    relationshipId: relationship-offers
+    entityId: entity-course
+    min: one
+    max: one
+    role: course
+    exactMin: "1"
+    exactMax: "1"
+  - id: connection-publishes-publisher
+    relationshipId: relationship-publishes
+    entityId: entity-publisher
+    min: one
+    max: one
+    role: publisher
+    exactMin: ""
+    exactMax: ""
+  - id: connection-publishes-book
+    relationshipId: relationship-publishes
+    entityId: entity-book
+    min: one
+    max: one
+    role: book
+    exactMin: "1"
+    exactMax: "1"
+  - id: connection-writes-author
+    relationshipId: relationship-writes
+    entityId: entity-author
+    min: one
+    max: many
+    role: author
+    exactMin: ""
+    exactMax: ""
+    sourceSide: e
+    targetSide: w
+  - id: connection-writes-book
+    relationshipId: relationship-writes
+    entityId: entity-book
+    min: zero
+    max: many
+    role: book
+    exactMin: "0"
+    exactMax: N
+    sourceSide: s
+    targetSide: n
+  - id: connection-classifies-category
+    relationshipId: relationship-classifies
+    entityId: entity-category
+    min: ""
+    max: many
+    role: ""
+    exactMin: ""
+    exactMax: ""
+    sourceSide: n
+    targetSide: s
+  - id: connection-classifies-book
+    relationshipId: relationship-classifies
+    entityId: entity-book
+    min: one
+    max: one
+    role: book
+    exactMin: ""
+    exactMax: ""
+    sourceSide: w
+    targetSide: e
+  - id: connection-places-customer
+    relationshipId: relationship-places
+    entityId: entity-customer
+    min: one
+    max: many
+    role: customer
+    exactMin: ""
+    exactMax: ""
+  - id: connection-places-order
+    relationshipId: relationship-places
+    entityId: entity-order
+    min: one
+    max: one
+    role: order
+    exactMin: "1"
+    exactMax: "1"
+    sourceSide: e
+    targetSide: w
+  - id: connection-lists-order
+    relationshipId: relationship-lists
+    entityId: entity-order
+    min: one
+    max: many
+    role: order
+    exactMin: ""
+    exactMax: ""
+  - id: connection-lists-orderline
+    relationshipId: relationship-lists
+    entityId: entity-orderline
+    min: one
+    max: one
+    role: line
+    exactMin: ""
+    exactMax: ""
+  - id: connection-contains-orderline
+    relationshipId: relationship-contains
+    entityId: entity-orderline
+    min: zero
+    max: many
+    role: line
+    exactMin: "1"
+    exactMax: N
+  - id: connection-contains-product
+    relationshipId: relationship-contains
+    entityId: entity-product
+    min: one
+    max: many
+    role: product
+    exactMin: ""
+    exactMax: ""
+    sourceSide: s
+    targetSide: n
+  - id: connection-supplies-supplier
+    relationshipId: relationship-supplies
+    entityId: entity-supplier
+    min: one
+    max: many
+    role: supplier
+    exactMin: ""
+    exactMax: ""
+  - id: connection-supplies-warehouse
+    relationshipId: relationship-supplies
+    entityId: entity-warehouse
+    min: zero
+    max: many
+    role: warehouse
+    exactMin: "0"
+    exactMax: N
+  - id: connection-ships-shipment
+    relationshipId: relationship-ships
+    entityId: entity-shipment
+    min: one
+    max: many
+    role: shipment
+    exactMin: ""
+    exactMax: ""
+  - id: connection-ships-warehouse
+    relationshipId: relationship-ships
+    entityId: entity-warehouse
+    min: one
+    max: one
+    role: warehouse
+    exactMin: ""
+    exactMax: ""
+  - id: connection-delivers-shipment
+    relationshipId: relationship-delivers
+    entityId: entity-shipment
+    min: one
+    max: one
+    role: shipment
+    exactMin: ""
+    exactMax: ""
+  - id: connection-delivers-vehicle
+    relationshipId: relationship-delivers
+    entityId: entity-vehicle
+    min: zero
+    max: many
+    role: vehicle
+    exactMin: "0"
+    exactMax: N
+    sourceSide: e
+    targetSide: w

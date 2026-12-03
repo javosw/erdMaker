@@ -7,10 +7,11 @@ cd app
 npm test
 ```
 
-Locations: `src/domain/domain.test.ts` and `src/themes/themes.test.ts`.
+Locations: `src/domain/*.test.ts` and `src/themes/themes.test.ts`.
 
 Covered:
 
+- The full syntax showcase in `examples/full-syntax-showcase.erd.yaml`: every node kind, attribute flag, extension state, label mode, connection cardinality and side option.
 - YAML round-trip of the sample diagram.
 - Empty document round-trip.
 - IDs, positions, flags, extension children and connections.

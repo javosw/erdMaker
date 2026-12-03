@@ -23,5 +23,6 @@ This repository also contains an offline rewrite of the editor in [`app/`](/app)
 
 - Start the app: `cd app && npm install && npm run dev`
 - Linux executable: [`release/linux/`](/release/linux)
+- Full syntax example: [`examples/full-syntax-showcase.erd.yaml`](/examples/full-syntax-showcase.erd.yaml)
 - Documentation: [`docs/`](/docs)
 - Legacy editor reference: [`docs/analysis/editor-visual-logic.md`](/docs/analysis/editor-visual-logic.md)
