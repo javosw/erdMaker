@@ -12,6 +12,7 @@ Locations: `src/domain/*.test.ts` and `src/themes/themes.test.ts`.
 Covered:
 
 - The full syntax showcase in `examples/full-syntax-showcase.erd.yaml`: every node kind, attribute flag, extension state, label mode, connection cardinality and side option.
+- Connection label text/background contrast in every bundled diagram theme.
 - YAML round-trip of the sample diagram.
 - Empty document round-trip.
 - IDs, positions, flags, extension children and connections.
@@ -85,7 +86,7 @@ npm run smoke:extension-connection
 - multi-selection with Ctrl/Cmd+click,
 - node drag and undo,
 - no Source button in the top bar,
-- the source dialog opening from **File → Diagram source (YAML)** and containing YAML,
+- the source dialog opening from **File → Edit YAML source…** and containing YAML,
 - theme switch to Dark,
 - whole-diagram PNG download,
 - reload and localStorage recovery.

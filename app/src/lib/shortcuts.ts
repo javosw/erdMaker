@@ -2,7 +2,6 @@ export const SHORTCUT_KEYS = {
   newDocument: ["Ctrl/Cmd", "N"],
   open: ["Ctrl/Cmd", "O"],
   save: ["Ctrl/Cmd", "S"],
-  saveAs: ["Ctrl/Cmd", "Shift", "S"],
   undo: ["Ctrl/Cmd", "Z"],
   redo: ["Ctrl/Cmd", "Shift", "Z"],
   redoAlternative: ["Ctrl/Cmd", "Y"],
@@ -31,7 +30,6 @@ export const SHORTCUT_GROUPS: ShortcutGroup[] = [
       { keys: SHORTCUT_KEYS.newDocument, label: "New document" },
       { keys: SHORTCUT_KEYS.open, label: "Open YAML" },
       { keys: SHORTCUT_KEYS.save, label: "Save" },
-      { keys: SHORTCUT_KEYS.saveAs, label: "Save as" },
     ],
   },
   {

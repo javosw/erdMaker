@@ -21,9 +21,9 @@ It contains 97 nodes and 22 connections.
 ### Import it
 
 1. Open ERD Maker.
-2. Choose **File → Open…**.
+2. Choose **File → Open diagram…**.
 3. Select `full-syntax-showcase.erd.yaml`.
 
-You can also paste the file contents into **File → Diagram source (YAML)** and apply it.
+You can also paste the file contents into **File → Edit YAML source…** and apply it.
 
 The detached attribute and detached extension near the bottom are intentional: they demonstrate the nullable `parentId` form allowed by the schema.

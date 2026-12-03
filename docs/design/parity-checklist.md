@@ -88,7 +88,7 @@ This checklist compares the legacy editor (`src/`) with the offline rewrite (`ap
 12. Select several nodes; drag; verify all move and edges follow.
 13. `Shift+drag` a relationship; verify direct entities and attributes move.
 14. Undo; verify positions restore in one step.
-15. Open **File → Diagram source (YAML)**; verify YAML; apply; verify canvas.
+15. Open **File → Edit YAML source…**; verify YAML; apply; verify canvas.
 16. Open Theme; verify the App, Diagram and Custom tabs; switch each scope independently. Confirm App and Diagram use description-free card galleries with full previews, then apply the Monochrome and Grayscale light/dark pairs and verify their textures.
 17. Switch app themes; verify the minimap frame, single-colour nodes, background, mask and viewport border follow the app theme and stay legible.
 18. `Ctrl/Cmd+drag` a selection box on the Classic canvas; verify the canvas background never flashes and a plain drag pans.

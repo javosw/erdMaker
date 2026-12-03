@@ -47,7 +47,7 @@ try {
 
   const downloadPromise = page.waitForEvent("download", { timeout: 15000 });
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /PNG — whole diagram/ }).click();
+  await page.getByRole("menuitem", { name: /Export whole diagram as PNG/ }).click();
   const download = await downloadPromise;
   const path = "/tmp/erdmaker-full-export.png";
   await download.saveAs(path);

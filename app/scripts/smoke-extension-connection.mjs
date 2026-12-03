@@ -1,4 +1,19 @@
 import { chromium } from "playwright-core";
+import { seedWorkspace } from "./smoke-helpers.mjs";
+
+const fixture = {
+  version: 1,
+  meta: {
+    title: "Extension fixture",
+    description: "",
+    theme: { id: "classic", name: "Classic", revision: 8 },
+  },
+  nodes: [
+    { id: "entity-1", kind: "entity", name: "Author", entityKind: "regular", x: 240, y: 300 },
+    { id: "entity-2", kind: "entity", name: "Book", entityKind: "regular", x: 800, y: 300 },
+  ],
+  connections: [],
+};
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -29,13 +44,9 @@ const storedExtension = async () =>
   });
 
 try {
+  await seedWorkspace(page, fixture);
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: "networkidle" });
-
-  await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /Load example/ }).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(300);
 
   // Extend Author with Book as its specialization child.
   await page.locator('.react-flow__node[data-id="entity-1"] .eer-entity').dblclick();

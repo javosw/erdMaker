@@ -98,7 +98,6 @@ button:disabled {
   min-width: max-content;
   padding-right: 6px;
   color: inherit;
-  user-select: none;
 }
 
 .brand-name {
@@ -623,8 +622,8 @@ button:disabled {
   max-width: 220px;
   padding: 1px var(--ui-space-xs);
   border-radius: var(--ui-radius);
-  background-color: var(--erd-canvas, #ffffff);
-  color: var(--ui-text);
+  background-color: var(--erd-label-fill, var(--erd-canvas, #ffffff));
+  color: var(--erd-label-text, var(--erd-edge, #1f2430));
   font-size: calc(var(--erd-font-size) - 1.5px);
   font-weight: 600;
   line-height: 1.2;

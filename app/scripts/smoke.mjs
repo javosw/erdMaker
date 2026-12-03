@@ -55,6 +55,12 @@ try {
   if ((await brand.evaluate((element) => element.tagName)) !== "DIV") {
     throw new Error("The top-bar brand is still a link.");
   }
+  await page.locator(".brand-name").click({ clickCount: 3 });
+  const selectedBrand = await page.evaluate(() => window.getSelection()?.toString() ?? "");
+  if (selectedBrand.trim() !== "ERD Maker") {
+    throw new Error("The top-bar wordmark cannot be selected as text.");
+  }
+  await page.evaluate(() => window.getSelection()?.removeAllRanges());
   if ((await page.locator(".brand-mark, .toolbar a[href*='github']").count()) !== 0) {
     throw new Error("The top bar still contains the app icon or a repository link.");
   }
@@ -114,7 +120,23 @@ try {
     throw new Error("The Source button must not be in the top bar.");
   }
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /Diagram source/ }).click();
+  for (const label of [
+    /New diagram/,
+    /Open diagram/,
+    /Save diagram/,
+    /Download YAML copy/,
+    /Export whole diagram as PNG/,
+    /Export selection as PNG/,
+    /Edit YAML source/,
+  ]) {
+    if ((await page.getByRole("menuitem", { name: label }).count()) !== 1) {
+      throw new Error(`The File menu is missing ${label}.`);
+    }
+  }
+  if ((await page.getByRole("menuitem", { name: /Load example|Save as/ }).count()) !== 0) {
+    throw new Error("The File menu still contains a removed item.");
+  }
+  await page.getByRole("menuitem", { name: /Edit YAML source/ }).click();
   await page.waitForSelector(".source-dialog .cm-content");
   const sourceText = await page.locator(".source-dialog .cm-content").innerText();
   if (!sourceText.includes("version: 1")) throw new Error("Source dialog did not show YAML");
@@ -146,7 +168,7 @@ try {
 
   const downloadPromise = page.waitForEvent("download", { timeout: 10000 });
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /PNG — whole diagram/ }).click();
+  await page.getByRole("menuitem", { name: /Export whole diagram as PNG/ }).click();
   const download = await downloadPromise;
   if (!download.suggestedFilename().endsWith(".png")) {
     throw new Error(`Unexpected download: ${download.suggestedFilename()}`);

@@ -78,6 +78,9 @@ text area instead of leaving a gap around the rails. The border and background
 are painted on an inner label surface above the selection halo, so the halo
 sits outside the border exactly like the other shapes.
 
+Connection role labels use the diagram `labelText` on `labelFill`; every
+bundled diagram theme keeps at least 4.5:1 contrast for that pair.
+
 ## Attribute decorations
 
 | Flag | Decoration |

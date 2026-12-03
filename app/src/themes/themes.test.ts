@@ -207,6 +207,12 @@ describe("theme registry", () => {
     expect(getDiagramTheme("office-dark").canvas).not.toBe("#000000");
   });
 
+  it("keeps connection label text readable in every diagram theme", () => {
+    for (const theme of DIAGRAM_THEMES) {
+      expect(contrastRatio(theme.labelText, theme.labelFill)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
   it("keeps Office text readable on every node surface", () => {
     for (const id of DIAGRAM_OFFICE_IDS) {
       const theme = getDiagramTheme(id);

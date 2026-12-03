@@ -1,4 +1,24 @@
 /**
+ * Seeds a workspace before the app boots. This is used by focused smoke tests
+ * that need a known fixture without relying on a removed example menu item.
+ */
+export async function seedWorkspace(page, document, viewport = { x: 0, y: 0, zoom: 1 }) {
+  await page.addInitScript(
+    ({ document, viewport }) => {
+      localStorage.setItem(
+        "erdmaker.offline.workspace.v1",
+        JSON.stringify({
+          document,
+          viewport,
+          fileName: "smoke-fixture.erd.yaml",
+        }),
+      );
+    },
+    { document, viewport },
+  );
+}
+
+/**
  * Adds a node through the canvas add menu. The previous toolbar add buttons
  * are intentionally gone, so every smoke test creates nodes the same way a
  * user does: double-click empty canvas.

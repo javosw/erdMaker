@@ -6,7 +6,6 @@ import {
   CircleHelp,
   Code2,
   Download,
-  FileDown,
   FilePlus2,
   FolderOpen,
   Image,
@@ -20,7 +19,7 @@ import {
 import { useDiagramStore } from "../store/useDiagramStore";
 import { useUiStore } from "../store/useUiStore";
 import { SHORTCUT_KEYS, shortcutLabel } from "../lib/shortcuts";
-import { createEmptyDocument, createSampleDocument } from "../domain/document";
+import { createEmptyDocument } from "../domain/document";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import type { FileHandleLike } from "../lib/fileSystem";
 import {
@@ -85,13 +84,6 @@ export function Toolbar() {
     focusCanvas();
   };
 
-  const handleExample = () => {
-    if (fileDirty && !window.confirm("Replace the current diagram with the example?")) return;
-    newDocument(createSampleDocument(), "library-example.erd.yaml", true);
-    fileHandle.current = null;
-    focusCanvas();
-  };
-
   const handleOpen = async () => {
     try {
       if (fileDirty && !window.confirm("Discard the current unsaved changes?")) return;
@@ -107,15 +99,15 @@ export function Toolbar() {
     }
   };
 
-  const writeFile = async (handle: FileHandleLike | null, forcePicker: boolean) => {
+  const writeFile = async (handle: FileHandleLike | null) => {
     flushFocusedEditor();
     const current = useDiagramStore.getState().document;
     const text = serializeDiagramYaml(current);
     const suggestedName = sanitizeFileName(current.meta.title);
     try {
-      return await saveTextFile(text, suggestedName, forcePicker ? null : handle);
+      return await saveTextFile(text, suggestedName, handle);
     } catch (error) {
-      if (!forcePicker && fileHandle.current) {
+      if (handle) {
         fileHandle.current = null;
         return await saveTextFile(text, suggestedName, null);
       }
@@ -125,19 +117,7 @@ export function Toolbar() {
 
   const handleSave = async () => {
     try {
-      const result = await writeFile(fileHandle.current, false);
-      if (!result) return;
-      fileHandle.current = result.handle;
-      markSaved(result.fileName);
-      showToast(`Saved ${result.fileName}`, "success");
-    } catch (error) {
-      showToast(error instanceof Error ? error.message : "Could not save the file.", "error");
-    }
-  };
-
-  const handleSaveAs = async () => {
-    try {
-      const result = await writeFile(null, true);
+      const result = await writeFile(fileHandle.current);
       if (!result) return;
       fileHandle.current = result.handle;
       markSaved(result.fileName);
@@ -268,13 +248,11 @@ export function Toolbar() {
 
   const actionRef = useRef({
     save: handleSave,
-    saveAs: handleSaveAs,
     open: handleOpen,
     newDocument: handleNew,
   });
   actionRef.current = {
     save: handleSave,
-    saveAs: handleSaveAs,
     open: handleOpen,
     newDocument: handleNew,
   };
@@ -285,8 +263,7 @@ export function Toolbar() {
       const key = event.key.toLowerCase();
       if (key === "s") {
         event.preventDefault();
-        if (event.shiftKey) void actionRef.current.saveAs();
-        else void actionRef.current.save();
+        void actionRef.current.save();
       }
       if (key === "o") {
         event.preventDefault();
@@ -316,26 +293,19 @@ export function Toolbar() {
         <DropdownMenu.Portal>
           <DropdownMenu.Content className="menu-content" sideOffset={6} align="start">
             <DropdownMenu.Item className="menu-item" onSelect={handleNew}>
-              <FilePlus2 size={15} /> New{" "}
+              <FilePlus2 size={15} /> New diagram{" "}
               <span className="menu-shortcut">
                 {shortcutLabel(SHORTCUT_KEYS.newDocument)}
               </span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleOpen()}>
-              <FolderOpen size={15} /> Open…{" "}
+              <FolderOpen size={15} /> Open diagram…{" "}
               <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.open)}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item className="menu-item" onSelect={handleExample}>
-              <FileDown size={15} /> Load example
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="menu-separator" />
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleSave()}>
-              <Save size={15} /> Save{" "}
+              <Save size={15} /> Save diagram{" "}
               <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.save)}</span>
-            </DropdownMenu.Item>
-            <DropdownMenu.Item className="menu-item" onSelect={() => void handleSaveAs()}>
-              <Save size={15} /> Save as…{" "}
-              <span className="menu-shortcut">{shortcutLabel(SHORTCUT_KEYS.saveAs)}</span>
             </DropdownMenu.Item>
             <DropdownMenu.Item className="menu-item" onSelect={() => void handleDownloadYaml()}>
               <Download size={15} /> Download YAML copy
@@ -346,18 +316,18 @@ export function Toolbar() {
               disabled={exportInFlight}
               onSelect={() => void handleExportImage(false)}
             >
-              <Image size={15} /> PNG — whole diagram
+              <Image size={15} /> Export whole diagram as PNG
             </DropdownMenu.Item>
             <DropdownMenu.Item
               className="menu-item"
               disabled={exportInFlight || (!selectedIds.length && !selectedConnectionId)}
               onSelect={() => void handleExportImage(true)}
             >
-              <Image size={15} /> PNG — selection
+              <Image size={15} /> Export selection as PNG
             </DropdownMenu.Item>
             <DropdownMenu.Separator className="menu-separator" />
             <DropdownMenu.Item className="menu-item" onSelect={() => setSourceOpen(true)}>
-              <Code2 size={15} /> Diagram source (YAML)
+              <Code2 size={15} /> Edit YAML source…
             </DropdownMenu.Item>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>

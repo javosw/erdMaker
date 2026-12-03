@@ -171,7 +171,6 @@ parent is fixed; a drag only adds children.
 | `Ctrl/Cmd+N` | New document |
 | `Ctrl/Cmd+O` | Open YAML |
 | `Ctrl/Cmd+S` | Save |
-| `Ctrl/Cmd+Shift+S` | Save as |
 
 File System Access API is used when available. Other browsers fall back to a file input for open and a download for save.
 

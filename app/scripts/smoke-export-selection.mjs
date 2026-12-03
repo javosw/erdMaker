@@ -91,7 +91,7 @@ const exportSelection = async (file) => {
   await page.waitForTimeout(250);
   const downloadPromise = page.waitForEvent("download", { timeout: 15000 });
   await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /PNG — selection/ }).click();
+  await page.getByRole("menuitem", { name: /Export selection as PNG/ }).click();
   const download = await downloadPromise;
   const path = `/tmp/${file}.png`;
   await download.saveAs(path);
@@ -200,7 +200,7 @@ try {
   expectPositive(connectedExport.scan, "entityStroke", "connected export");
   expectPositive(connectedExport.scan, "relationshipStroke", "connected export");
   expectPositive(connectedExport.scan, "relationshipFill", "connected export");
-  expectPositive(connectedExport.scan, "uiText", "connected export");
+  expectZero(connectedExport.scan, "uiText", "connected export");
   expectZero(connectedExport.scan, "attributeFill", "connected export");
   expectZero(connectedExport.scan, "labelStroke", "connected export");
   expectMargins(connectedExport.scan, "connected export");
@@ -247,7 +247,7 @@ try {
   expectPositive(connectionExport.scan, "entityStroke", "connection export");
   expectPositive(connectionExport.scan, "relationshipStroke", "connection export");
   expectPositive(connectionExport.scan, "relationshipFill", "connection export");
-  expectPositive(connectionExport.scan, "uiText", "connection export");
+  expectZero(connectionExport.scan, "uiText", "connection export");
   expectZero(connectionExport.scan, "attributeFill", "connection export");
   expectZero(connectionExport.scan, "labelStroke", "connection export");
   expectMargins(connectionExport.scan, "connection export");

@@ -12,11 +12,11 @@
 
 | Concept | UI name | What it does |
 |---|---|---|
-| Native document | **Save / Save As / Open** | Persists the complete diagram. Lossless. |
+| Native document | **Save diagram / Open diagram** | Persists the complete diagram. Lossless. |
 | Session state | **Workspace / autosave** | Restores the last local session (document + viewport). Not the portable file. |
 | Visual export | **File → PNG** | Renders an image; optional selection-only export. |
 | Derived code | **File → Mermaid/DBML** (future) | Generates another language; lossy. |
-| Source view | **File → Diagram source (YAML)** | Shows/edits the same YAML document. |
+| Source view | **File → Edit YAML source…** | Shows/edits the same YAML document. |
 
 There is no separate “export code” step for saving. The native file **is** code. “Export” is reserved for derived formats.
 
@@ -147,18 +147,18 @@ YAML comments are valid, but the visual editor re-serialises the document and ma
 
 ## Save vs autosave
 
-- **Save / Save As:** writes the native YAML to a user-chosen local file via the File System Access API. In unsupported browsers it falls back to a download.
+- **Save diagram:** writes the native YAML to the current file, or asks for a location the first time. In unsupported browsers it falls back to a download.
 - **Autosave/recovery:** writes the document and viewport to `localStorage` (debounced, plus flush on `beforeunload`/`visibilitychange`). This lets the app reopen the last session without touching the user’s file.
 - **Before unload:** the recovery snapshot is flushed synchronously.
 
-A file handle is held in memory for the current session. After a reload, **Save** falls back to **Save As** because browsers do not expose the previous file handle.
+A file handle is held in memory for the current session. After a reload, **Save diagram** asks for a location again because browsers do not expose the previous file handle.
 
 ## Image export
 
 The File menu includes:
 
-- **PNG — whole diagram.**
-- **PNG — selection** (disabled when no node or connection is selected).
+- **Export whole diagram as PNG.**
+- **Export selection as PNG** (disabled when no node or connection is selected).
 
 Implementation:
 

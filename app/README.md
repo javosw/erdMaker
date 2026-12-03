@@ -63,7 +63,7 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Shift+drag: move a node and its attribute cluster.
 - Ctrl/Cmd+Z: undo.
 - Delete/Backspace: delete selection.
-- File menu: New, Open, Load example, Save, Save As, Download YAML copy, PNG export and Diagram source (YAML).
+- File menu: New diagram, Open diagram, Save diagram, Download YAML copy, Export whole/selection as PNG and Edit YAML source.
 - PNG exports cover the whole diagram or only the selection, cropped to used bounds with a 48 px margin. Selection exports omit editor chrome and connections or labels outside the exported snapshot.
 - Help menu: instructions, keyboard shortcuts and About with product facts, the technology list and a repository link.
 

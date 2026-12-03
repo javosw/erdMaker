@@ -30,7 +30,6 @@ to `Ctrl/Cmd+drag` and the coherent attribute-cluster drag to `Shift+drag`.
 | File | `Ctrl/Cmd+N` | New document. |
 | File | `Ctrl/Cmd+O` | Open a YAML document. |
 | File | `Ctrl/Cmd+S` | Save. |
-| File | `Ctrl/Cmd+Shift+S` | Save as. |
 | History | `Ctrl/Cmd+Z` | Undo. |
 | History | `Ctrl/Cmd+Shift+Z` | Redo. |
 | History | `Ctrl/Cmd+Y` | Redo (alternative). |

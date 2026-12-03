@@ -1,4 +1,41 @@
 import { chromium } from "playwright-core";
+import { seedWorkspace } from "./smoke-helpers.mjs";
+
+const fixture = {
+  version: 1,
+  meta: {
+    title: "Connection fixture",
+    description: "",
+    theme: { id: "classic", name: "Classic", revision: 8 },
+  },
+  nodes: [
+    { id: "entity-1", kind: "entity", name: "Author", entityKind: "regular", x: 220, y: 320 },
+    { id: "entity-2", kind: "entity", name: "Book", entityKind: "regular", x: 820, y: 320 },
+    { id: "relationship-1", kind: "relationship", name: "Writes", weak: false, x: 520, y: 300 },
+  ],
+  connections: [
+    {
+      id: "connection-1",
+      relationshipId: "relationship-1",
+      entityId: "entity-1",
+      min: "one",
+      max: "many",
+      role: "author",
+      exactMin: "",
+      exactMax: "",
+    },
+    {
+      id: "connection-2",
+      relationshipId: "relationship-1",
+      entityId: "entity-2",
+      min: "zero",
+      max: "many",
+      role: "book",
+      exactMin: "",
+      exactMax: "",
+    },
+  ],
+};
 
 const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
@@ -31,12 +68,9 @@ const edgeBox = async (index = 0) => {
 const statusText = () => page.locator(".status-bar").innerText();
 
 try {
+  await seedWorkspace(page, fixture);
   await page.goto(baseUrl, { waitUntil: "networkidle" });
-  await page.evaluate(() => localStorage.clear());
-  await page.reload({ waitUntil: "networkidle" });
-  await page.getByRole("button", { name: "File", exact: true }).click();
-  await page.getByRole("menuitem", { name: /Load example/ }).click();
-  await page.waitForTimeout(500);
+  await page.waitForTimeout(300);
 
   if ((await page.locator(".eer-edge-halo").count()) !== 2) {
     throw new Error("Only deletable relationship lines should expose a halo path.");
