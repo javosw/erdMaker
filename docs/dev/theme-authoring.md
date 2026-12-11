@@ -2,6 +2,24 @@
 
 There are two kinds of themes: **app themes** and **diagram themes**.
 
+## What belongs to each theme
+
+Choose the theme by ownership, not by proximity:
+
+- **Diagram theme:** diagram content (entities, relationships, attributes,
+  extensions, labels, connections, cardinalities and relationship connection
+  labels) and diagram manipulation (canvas background, grid, texture, selection
+  and hover halos, selection box, label resize grip, connection preview and the
+  node-added pulse).
+- **App theme:** editor chrome and navigation (toolbar, File/Help/Theme buttons,
+  status bar, minimap, zoom controls, inspector popup, connection popup, canvas
+  add menu, dialogs and toasts).
+
+Do not use `--ui-*` inside a diagram element or `--erd-*` inside app chrome.
+The minimap is app chrome: it navigates the viewport and never edits diagram
+elements. Popups, menus and modals are app chrome even when they edit a diagram
+element.
+
 ## App theme
 
 Location: `app/src/themes/app/<id>.json`.
@@ -34,6 +52,7 @@ Required shape:
     "uiDangerText": "#ffffff",
     "uiDangerHover": "#b91c1c",
     "uiDangerBorder": "#991b1b",
+    "uiSuccess": "#15803d",
     "uiMinimapBackground": "#ffffff",
     "uiMinimapBorder": "#a9dce8",
     "uiMinimapBorderWidth": 1,
@@ -75,7 +94,8 @@ Keep `uiMinimapNode` and `uiMinimapViewport` at 3:1 contrast or better against
 `smoke:minimap` checks the single node colour, frame tokens and computed colours.
 
 Popup **Delete** buttons use `uiDanger`, `uiDangerText`, `uiDangerHover` and
-`uiDangerBorder`, and are stretched to the popup content width.
+`uiDangerBorder`, and are stretched to the popup content width. Error toasts use
+`uiDanger`; success toasts use `uiSuccess`.
 
 ## Diagram theme
 
@@ -204,6 +224,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 - the Monochrome pair contains only `#000000` and `#ffffff`;
 - the Grayscale pair uses neutral grays and grain textures;
 - every app theme keeps the minimap viewport border at 3:1 contrast;
+- every app theme exposes `uiSuccess` and maps it to `--ui-success`;
 - every bundled theme respects compact metrics;
 - diagram theme file round-trip;
 - invalid themes are rejected;

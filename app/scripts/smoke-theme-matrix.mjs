@@ -96,6 +96,9 @@ try {
     if ((await cssVar("--erd-canvas")) !== "#ffffff") {
       throw new Error(`App theme ${name} changed the diagram theme.`);
     }
+    if (!(await cssVar("--ui-success"))) {
+      throw new Error(`App theme ${name} is missing its success colour.`);
+    }
   }
 
   // Keep the most recent app theme to verify the scopes stay independent.

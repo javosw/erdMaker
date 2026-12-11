@@ -107,6 +107,7 @@ export interface AppTheme {
   uiDangerText: string;
   uiDangerHover: string;
   uiDangerBorder: string;
+  uiSuccess: string;
   uiMinimapBackground: string;
   uiMinimapBorder: string;
   uiMinimapBorderWidth: number;

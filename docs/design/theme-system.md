@@ -11,6 +11,22 @@ The rewrite separates **app themes** from **diagram themes**. Both are compact b
 
 The diagram theme is a **snapshot** inside the document. The app theme is a global preference.
 
+### Scope boundary
+
+Theme ownership follows three layers:
+
+| Layer | Examples | Theme |
+|---|---|---|
+| **Diagram content** | Entities, relationships, attributes, extensions, labels, connection lines, cardinalities, relationship connection labels | Diagram |
+| **Diagram manipulation** | Canvas background, grid, texture, selection and hover halos, selection box, label resize grip, connection preview, node-added pulse | Diagram |
+| **App chrome** | Toolbar, File/Help/Theme buttons, status bar, minimap, zoom controls, inspector popup, connection popup, canvas add menu, dialogs, toasts | App |
+
+The minimap is app chrome: it navigates the viewport and does not edit diagram
+elements, so it uses `uiMinimap*` tokens and never the diagram-theme node fills.
+Popups, menus and modals are app chrome even when they edit a diagram element.
+Relationship connection labels are diagram content because they are painted as
+part of a connection.
+
 ## 2. Files
 
 ```text
@@ -121,7 +137,8 @@ No bundled theme uses large radii or expansive spacing. User themes are validate
 - Text: `uiText`, `uiMuted`.
 - Lines: `uiBorder`, `uiAccentLine`.
 - Accent: `uiAccent`, `uiAccentText`.
-- Danger: `uiDanger`, `uiDangerText`, `uiDangerHover`, `uiDangerBorder`. Popup **Delete** buttons use these tokens and span the popup content width.
+- Danger: `uiDanger`, `uiDangerText`, `uiDangerHover`, `uiDangerBorder`. Popup **Delete** buttons and error toasts use these tokens; popup **Delete** buttons span the popup content width.
+- Success: `uiSuccess` paints the success-toast accent.
 - Minimap: `uiMinimapBackground`, `uiMinimapBorder`, `uiMinimapBorderWidth`, `uiMinimapRadius`, `uiMinimapShadow`, `uiMinimapNode`, `uiMinimapNodeRadius`, `uiMinimapMask`, `uiMinimapViewport`, `uiMinimapViewportWidth`.
 - Metrics: `uiRadius`, `uiBorderWidth`, `uiAccentLineWidth`, `uiToolbarHeight`, `uiControlHeight`, `uiSpaceXs/Sm/Md`, `uiFontSize`, `uiFontFamily`.
 
@@ -153,6 +170,11 @@ colour, the frame tokens and the contrast for the default and Aero dark themes.
 Label scrollbars use `labelScrollbarWidth`, `labelScrollbarThumb` and
 `labelScrollbarTrack`. The label renders fixed square rails with the same width and thumb colour at
 rest and on hover, which avoids layout or cue changes in small labels.
+
+Relationship connection labels use `labelFill`, `labelText`, `labelRadius`,
+horizontal `labelPadding`, `fontFamily` and `fontWeight`, with a
+connection-label font size derived from `fontSize`. Popups, menus and modals that edit diagram content are
+app chrome, not diagram surfaces.
 
 Mapped to `--erd-*` variables by `diagramThemeToCssVars` and consumed by SVG/CSS.
 

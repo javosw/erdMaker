@@ -308,7 +308,7 @@ button:disabled {
   position: relative;
   display: grid;
   place-items: center;
-  color: var(--ui-text);
+  color: var(--erd-label-text);
   font-family: var(--erd-font);
   user-select: none;
 }
@@ -440,7 +440,10 @@ button:disabled {
   position: absolute;
   border: 0;
   border-radius: 0;
-  background: var(--erd-label-scrollbar-thumb, var(--ui-border));
+  background: var(
+    --erd-label-scrollbar-thumb,
+    var(--erd-label-stroke, var(--erd-edge))
+  );
   cursor: default;
 }
 
@@ -620,12 +623,13 @@ button:disabled {
   position: absolute;
   z-index: 4;
   max-width: 220px;
-  padding: 1px var(--ui-space-xs);
-  border-radius: var(--ui-radius);
+  padding: 1px var(--erd-label-padding);
+  border-radius: var(--erd-label-radius);
   background-color: var(--erd-label-fill, var(--erd-canvas, #ffffff));
   color: var(--erd-label-text, var(--erd-edge, #1f2430));
+  font-family: var(--erd-font);
   font-size: calc(var(--erd-font-size) - 1.5px);
-  font-weight: 600;
+  font-weight: var(--erd-font-weight);
   line-height: 1.2;
   text-align: center;
   pointer-events: none;
@@ -1258,7 +1262,7 @@ button:disabled {
   overflow: auto;
   padding: var(--ui-space-md);
   border: var(--ui-border-width) solid var(--ui-border);
-  border-top: 3px solid var(--erd-edge-selected, var(--erd-selection));
+  border-top: 3px solid var(--ui-accent);
   border-radius: var(--ui-radius);
   background: var(--ui-panel);
   color: var(--ui-text);
@@ -1714,14 +1718,15 @@ button:disabled {
 
 .source-error {
   max-height: 150px;
-  margin: 10px 0 0;
-  padding: 10px;
+  margin: var(--ui-space-sm) 0 0;
+  padding: var(--ui-space-sm);
   overflow: auto;
-  border: 1px solid #e7a5ad;
-  border-radius: 9px;
-  background: #fff1f2;
-  color: #8d1b28;
-  font-size: 11px;
+  border: var(--ui-border-width) solid
+    color-mix(in srgb, var(--ui-danger) 45%, var(--ui-border));
+  border-radius: var(--ui-radius);
+  background: color-mix(in srgb, var(--ui-danger) 10%, var(--ui-panel));
+  color: var(--ui-danger);
+  font-size: calc(var(--ui-font-size) - 1px);
   line-height: 1.45;
   white-space: pre-wrap;
 }
@@ -2412,11 +2417,11 @@ button:disabled {
 }
 
 .toast-success {
-  border-left: 4px solid #1c9c63;
+  border-left: 4px solid var(--ui-success);
 }
 
 .toast-error {
-  border-left: 4px solid #c62f3d;
+  border-left: 4px solid var(--ui-danger);
 }
 
 .toast-info {

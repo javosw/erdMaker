@@ -48,7 +48,7 @@ Connected entities, relationships, extension parents and extension children are 
 - Single click does not open the inspector.
 - Clicking empty canvas or the close button closes it.
 - Moving or zooming the canvas repositions the inspector.
-- The inspector is a popup with a solid theme surface, not a sidebar.
+- The inspector is a popup with a solid app-theme surface, not a sidebar.
 - The inspector is clamped above the status bar while moving, opening and resizing, so it never covers the bottom bar.
 - Adding an element confirms in place for the same 240 ms as the new-node pulse, then selects the new element, opens its inspector and preselects its name, matching the legacy editor. For labels, the text is preselected instead.
 - The add button's background becomes the accent colour and its `+` icon becomes a check; the label and button size do not change.
@@ -117,12 +117,14 @@ parent is fixed; a drag only adds children.
   line with `edgeSelected` / `edgeSelectedWidth` and shows
   **1 connection selected** in the status bar. An extension-child selection
   shows **1 extension connection selected**.
-- Double-clicking a relationship connection opens a themed popup with the
+- Relationship labels are diagram content: `labelFill`, `labelText`,
+  horizontal `labelPadding`, `labelRadius`, diagram font family and font weight.
+- Double-clicking a relationship connection opens an app-themed popup with the
   complete connection data: relationship, entity, min, max, role, exact values
   and both side selectors.
-- Double-clicking an extension-child connection opens a themed popup with the
-  parent entity, child entity, type (specialization or union), participation and
-  specialization cardinality.
+- Double-clicking an extension-child connection opens an app-themed popup with
+  the parent entity, child entity, type (specialization or union), participation
+  and specialization cardinality.
 - Both popups have a full-width **Delete connection** button. `Delete` /
   `Backspace` also removes the selected connection.
 - Deleting a relationship connection updates the relationship inspector and the
@@ -189,6 +191,9 @@ The canonical shortcut matrix is [`keyboard-shortcuts.md`](keyboard-shortcuts.md
 - **Diagram** applies a bundled or custom diagram theme to the document.
 - **Custom** imports, exports, saves, removes and edits user diagram themes.
 - App and diagram themes are independent: changing one never changes the other.
+- Theme scope follows `theme-system.md`: diagram content and diagram manipulation
+  use the diagram theme; app chrome, the minimap, zoom controls, popups and
+  modals use the app theme.
 - A newer diagram-theme revision shows a non-blocking update banner.
 - Theme updates are manual; **Keep current** leaves the YAML untouched.
 - Diagram themes also expose the connection-halo colour and width.

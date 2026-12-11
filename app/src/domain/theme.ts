@@ -62,6 +62,7 @@ export function appThemeToCssVars(theme: AppTheme): Record<string, string> {
     "--ui-danger-text": theme.uiDangerText,
     "--ui-danger-hover": theme.uiDangerHover,
     "--ui-danger-border": theme.uiDangerBorder,
+    "--ui-success": theme.uiSuccess,
     "--ui-minimap-background": theme.uiMinimapBackground,
     "--ui-minimap-border": theme.uiMinimapBorder,
     "--ui-minimap-border-width": `${theme.uiMinimapBorderWidth}px`,

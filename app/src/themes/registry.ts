@@ -39,6 +39,7 @@ export const FALLBACK_APP_THEME: AppTheme = {
   uiDangerText: "#ffffff",
   uiDangerHover: "#991b1b",
   uiDangerBorder: "#7f1d1d",
+  uiSuccess: "#15803d",
   uiMinimapBackground: "#ffffff",
   uiMinimapBorder: "#64748b",
   uiMinimapBorderWidth: 1.5,

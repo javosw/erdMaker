@@ -152,6 +152,7 @@ npm run smoke:extension-connection
 - every bundled app theme applying its expected `--ui-background-top`,
 - every bundled diagram theme applying its expected canvas colour and repainting `.react-flow`,
 - every diagram theme exposing a 2 px node border and a 6 px scrollbar width with thumb/track tokens,
+- every app theme exposing `--ui-success`,
 - app and diagram scopes remaining independent for every pair,
 - the sixteen app themes and fourteen diagram themes, including the Office app default and Classic diagram default.
 
@@ -245,7 +246,8 @@ This test exists because the default light colour scheme hid the React Flow
   `edgeSelected` colour,
 - the status bar showing **1 connection selected** and its delete hint,
 - the connection halo appearing on hover and while selected using the diagram theme color and exactly the same computed stroke width as node halos,
-- the popup Delete button inheriting the app danger tokens and spanning the popup,
+- relationship labels using the diagram label padding, radius, font family and font weight,
+- the popup accent using the app accent token, and the popup Delete button inheriting the app danger tokens and spanning the popup,
 - double-clicking the connection without changing zoom,
 - the connection popup showing relationship, entity, min, max, role, exact
   values and both side selectors,

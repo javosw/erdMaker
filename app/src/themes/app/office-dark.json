@@ -42,6 +42,7 @@
     "uiDanger": "#f87171",
     "uiDangerText": "#450a0a",
     "uiDangerHover": "#fca5a5",
-    "uiDangerBorder": "#fecaca"
+    "uiDangerBorder": "#fecaca",
+    "uiSuccess": "#34d399"
   }
 }

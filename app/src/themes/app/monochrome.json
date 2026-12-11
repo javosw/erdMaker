@@ -42,6 +42,7 @@
     "uiDanger": "#000000",
     "uiDangerText": "#ffffff",
     "uiDangerHover": "#000000",
-    "uiDangerBorder": "#000000"
+    "uiDangerBorder": "#000000",
+    "uiSuccess": "#000000"
   }
 }

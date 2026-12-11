@@ -168,6 +168,67 @@ try {
       throw new Error(`Missing connection detail: ${expected}`);
     }
   }
+
+  // Diagram content follows the diagram theme. Relationship labels must use
+  // the diagram label tokens instead of app spacing, radius or typography.
+  const diagramScope = await page.locator(".app").evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      font: style.getPropertyValue("--erd-font").trim(),
+      weight: style.getPropertyValue("--erd-font-weight").trim(),
+      radius: style.getPropertyValue("--erd-label-radius").trim(),
+      padding: style.getPropertyValue("--erd-label-padding").trim(),
+    };
+  });
+  const edgeLabelStyle = await page.locator(".eer-edge-label").first().evaluate((element) => {
+    const style = getComputedStyle(element);
+    return {
+      fontFamily: style.fontFamily,
+      fontWeight: style.fontWeight,
+      borderRadius: style.borderRadius,
+      paddingLeft: style.paddingLeft,
+      paddingRight: style.paddingRight,
+    };
+  });
+  const normalizeFont = (value) =>
+    value.replace(/["']/g, "").replace(/\s+/g, "").toLowerCase();
+  const expectedRadius = `${Number.parseFloat(diagramScope.radius)}px`;
+  const expectedPadding = `${Number.parseFloat(diagramScope.padding)}px`;
+  if (normalizeFont(edgeLabelStyle.fontFamily) !== normalizeFont(diagramScope.font)) {
+    throw new Error("Relationship labels do not use the diagram font family.");
+  }
+  if (edgeLabelStyle.fontWeight !== diagramScope.weight) {
+    throw new Error("Relationship labels do not use the diagram font weight.");
+  }
+  if (edgeLabelStyle.borderRadius !== expectedRadius) {
+    throw new Error("Relationship labels do not use the diagram label radius.");
+  }
+  if (
+    edgeLabelStyle.paddingLeft !== expectedPadding ||
+    edgeLabelStyle.paddingRight !== expectedPadding
+  ) {
+    throw new Error("Relationship labels do not use the diagram label padding.");
+  }
+
+  // Popups are app chrome, so their accent must follow the app theme.
+  const appAccent = await page.evaluate(() => {
+    const app = document.querySelector(".app");
+    const swatch = document.createElement("span");
+    swatch.style.color = getComputedStyle(app).getPropertyValue("--ui-accent").trim();
+    document.body.append(swatch);
+    const color = getComputedStyle(swatch).color;
+    swatch.remove();
+    return color;
+  });
+  const popupAccent = await popup.evaluate(
+    (element) => getComputedStyle(element).borderTopColor,
+  );
+  if (popupAccent !== appAccent) {
+    throw new Error(
+      `Connection popup does not use the app accent: ${popupAccent} !== ${appAccent}`,
+    );
+  }
+
   const popupTop = await popup.evaluate((element) => element.getBoundingClientRect().top);
   const statusTop = await page
     .locator(".status-bar")

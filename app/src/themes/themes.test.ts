@@ -15,7 +15,11 @@ import {
 } from "./schema";
 import { getThemeUpdateStatus } from "./updates";
 import { createEmptyDocument } from "../domain/document";
-import { DIAGRAM_COLOR_FIELDS, selectedNodeBorderWidth } from "../domain/theme";
+import {
+  DIAGRAM_COLOR_FIELDS,
+  appThemeToCssVars,
+  selectedNodeBorderWidth,
+} from "../domain/theme";
 import { parseDiagramYaml, serializeDiagramYaml } from "../domain/schema";
 import { produce } from "immer";
 
@@ -250,6 +254,7 @@ describe("theme registry", () => {
       "uiAccent",
       "uiAccentText",
       "uiAccentLine",
+      "uiSuccess",
       "uiMinimapBackground",
       "uiMinimapMask",
       "uiMinimapViewport",
@@ -303,6 +308,12 @@ describe("theme registry", () => {
     for (const theme of APP_THEMES) {
       expect(contrastRatio(theme.uiDangerText, theme.uiDanger)).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("maps the app success token to the generated CSS variable", () => {
+    const theme = getAppTheme("office");
+    expect(theme.uiSuccess.length).toBeGreaterThan(0);
+    expect(appThemeToCssVars(theme)["--ui-success"]).toBe(theme.uiSuccess);
   });
 
   it("keeps the new theme text readable on every surface", () => {

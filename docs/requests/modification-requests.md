@@ -93,6 +93,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-67 | Focused header and refreshed entry screens | Done | The top bar uses a plain ERD Maker wordmark with no app icon or repository link. The welcome card gets a diagram motif, three quick-start steps and a YAML note; About gets a product hero, three fact cards and the technology stack, also without a repository link. Superseded in part by T-68. |
 | T-68 | ERD terminology and About/welcome refinements | Done | User-facing app copy, metadata and current documentation use ERD consistently. About restores the GitHub repository link with source-code context, removes the right-aligned "A small, typed stack" tagline and uses ERD terminology. Welcome removes the large diagram illustration and uses a compact text-and-steps card. |
 | T-69 | File menu cleanup and connection label contrast | Done | File menu options use action-first names, Save As and Load example are removed, and the remaining shortcuts/docs are aligned. Connection labels now use the diagram `labelText`/`labelFill` tokens so every diagram theme meets 4.5:1 contrast. |
+| T-70 | Theme scope boundary and cross-scope cleanup | Done | Documented the three ownership layers: diagram content and diagram manipulation use the diagram theme; app chrome, minimap, zoom controls, popups and modals use the app theme. Relationship labels now use the diagram label padding, radius, font family and font weight; the connection popup accent uses the app accent; app toasts expose `uiSuccess`/`uiDanger`; and the source-error panel uses app danger tokens in light and dark themes. |
 
 ### Theme update policy
 
@@ -246,6 +247,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-17 | Minimum-zero connections drew a redundant perpendicular bar | Done | The bar is now drawn only for minimum one; minimum zero is a circle. Covered by `smoke:notation` and the cardinality glyph unit tests. |
 | B-18 | A unique attribute under a weak entity looked like a regular unique key | Done | The flow-node data carries `parentWeak`, the attribute paints a dashed underline, and the inspector says **Partially Unique**. Covered by `smoke:notation`. |
 | B-19 | Legacy editing and microcopy gaps | Done | Unchecking **Composite** deletes its child attributes in the same undo entry; **Add Attribute to Parent** creates a sibling; relationship connections only target entities; the inspector and canvas menu use the legacy **Type**, **Identifying**, **New Attribute**, **Extend**, **Add Connection**, **Select an Entity**, **New Entity**, **New Relationship** and **New Label** labels, and new nodes use the legacy `<New>` placeholder. |
+| B-20 | Diagram and app theme tokens were mixed | Done | Relationship labels no longer use app spacing, radius or typography; `.eer-node` no longer inherits app text colour; label scrollbars fall back to diagram tokens; the connection popup uses the app accent; success and error toasts use `uiSuccess`/`uiDanger`; and the source-error panel uses app danger tokens instead of a fixed light palette. |
 
 ## 11. Decisions
 
@@ -348,3 +350,5 @@ This document consolidates every product, UX, technical, theme, packaging and do
 87. User-facing app copy, metadata and current documentation use **ERD** as the general term; **EER** remains only as a technical term for the extended model.
 88. The File menu uses the labels New diagram, Open diagram, Save diagram, Download YAML copy, Export whole diagram as PNG, Export selection as PNG and Edit YAML source; Save As and Load example are absent.
 89. Connection role labels use the diagram-theme `labelText` on `labelFill`; every bundled diagram theme keeps at least 4.5:1 contrast for those labels.
+90. Diagram content and diagram manipulation use diagram tokens; app chrome, minimap, zoom controls, popups and modals use app tokens. Relationship labels follow the diagram label tokens, and the connection popup accent follows the app theme.
+91. Success and error toasts use `uiSuccess`/`uiDanger`, and the source-error panel adapts to light and dark app themes.

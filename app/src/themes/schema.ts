@@ -23,6 +23,7 @@ export const appThemeTokensSchema = z.object({
   uiDangerText: color.default("#ffffff"),
   uiDangerHover: color.default("#991b1b"),
   uiDangerBorder: color.default("#7f1d1d"),
+  uiSuccess: color.default("#15803d"),
   uiMinimapBackground: color,
   uiMinimapBorder: color.default("#64748b"),
   uiMinimapBorderWidth: z.number().min(0.5).max(2).default(1.5),
