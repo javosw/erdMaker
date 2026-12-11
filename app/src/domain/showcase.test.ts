@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import showcaseYaml from "../../../examples/full-syntax-showcase.erd.yaml?raw";
+import showcaseYaml from "../../examples/full-syntax-showcase.erd.yaml?raw";
 import { parseDiagramYaml } from "./schema";
 
 describe("full syntax showcase", () => {

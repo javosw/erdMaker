@@ -1,6 +1,6 @@
 # UX Findings — Legacy Editor
 
-These findings come from a static review of the legacy editor in `src/` and from running the new rewrite’s smoke tests. They are the backlog for future iterations.
+These findings come from a static review of the legacy editor in `app-legacy/src/` and from running the new rewrite’s smoke tests. They are the backlog for future iterations.
 
 ## High impact
 

@@ -175,11 +175,11 @@ Every theme has an integer `revision`. Bump it whenever the visual tokens change
 - Existing diagrams keep their embedded snapshot.
 - A newer library revision produces a manual “Theme update available” banner.
 - The editor never applies it automatically.
-- Tests in `src/themes/themes.test.ts` verify that saving a diagram after a library revision bump preserves the document revision and tokens.
+- Tests in `app/src/themes/themes.test.ts` verify that saving a diagram after a library revision bump preserves the document revision and tokens.
 
 ## Validation
 
-The schema in `src/themes/schema.ts` enforces compact values:
+The schema in `app/src/themes/schema.ts` enforces compact values:
 
 - radii 0–2 px;
 - spacing 2–12 px;
@@ -195,11 +195,11 @@ Invalid files are rejected and listed in the UI error.
 
 ## Adding a bundled theme
 
-1. Add the JSON file to `src/themes/app/` or `src/themes/diagram/`.
+1. Add the JSON file to `app/src/themes/app/` or `app/src/themes/diagram/`.
 2. Run `npm run typecheck` and `npm test`.
 3. Run `npm run dev`.
 4. Open **Theme** and confirm it appears.
-5. Optional: make it the default in `src/themes/registry.ts`.
+5. Optional: make it the default in `app/src/themes/registry.ts`.
 
 No registry code is needed because `import.meta.glob` loads all JSON files.
 
@@ -216,7 +216,7 @@ The diagram YAML stores the full theme snapshot. A separate theme file is a temp
 
 ## Tests
 
-`src/themes/themes.test.ts` checks:
+`app/src/themes/themes.test.ts` checks:
 
 - all bundled app/diagram themes load;
 - the Aero and Aero Flow pairs, the Joy, Pop and Lagoon app pairs, the Office/Monochrome/Grayscale pairs and the Candy/Classic/Corporate/Halogen diagram pairs exist;

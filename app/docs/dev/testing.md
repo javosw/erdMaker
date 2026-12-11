@@ -7,11 +7,11 @@ cd app
 npm test
 ```
 
-Locations: `src/domain/*.test.ts` and `src/themes/themes.test.ts`.
+Locations: `app/src/domain/*.test.ts` and `app/src/themes/themes.test.ts`.
 
 Covered:
 
-- The full syntax showcase in `examples/full-syntax-showcase.erd.yaml`: every node kind, attribute flag, extension state, label mode, connection cardinality and side option.
+- The full syntax showcase in `app/examples/full-syntax-showcase.erd.yaml`: every node kind, attribute flag, extension state, label mode, connection cardinality and side option.
 - Connection label text/background contrast in every bundled diagram theme.
 - YAML round-trip of the sample diagram.
 - Empty document round-trip.
@@ -187,7 +187,7 @@ npm run smoke:extension-connection
 
 This test exists because the default light colour scheme hid the React Flow
 `light-dark()` background overlay. See
-[`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
+[`app-legacy/docs/analysis/dark-mode-canvas.md`](../../../app-legacy/docs/analysis/dark-mode-canvas.md).
 
 `npm run smoke:default-theme` covers:
 
@@ -304,13 +304,13 @@ npm run bench:yaml                 # 100, 500, 1000 and 5000 nodes
 npm run bench:yaml -- 500 5000
 ```
 
-The benchmark is described in `docs/dev/yaml-performance.md`. It measures raw
+The benchmark is described in `app/docs/dev/yaml-performance.md`. It measures raw
 YAML parsing, import, export, formatting and the first visual mapping. Import is
 YAML-bound; use it before and after changes to the codec or `flowMapping`.
 
 ## Manual checks
 
-Use the checklist in `docs/design/parity-checklist.md`.
+Use the checklist in `app/docs/design/parity-checklist.md`.
 
 ## Future automation
 

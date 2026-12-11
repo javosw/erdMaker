@@ -4,10 +4,10 @@ This document describes how the Linux binaries are built and how to reproduce th
 
 ## Artifacts
 
-The current build is in `release/linux/`:
+The current build is in `app/release/linux/`:
 
 ```text
-release/linux/
+app/release/linux/
 ├── erdmaker-offline_0.1.0_amd64.AppImage
 ├── erdmaker-offline_0.1.0_amd64.deb
 ├── erdmaker-offline-0.1.0-1.x86_64.rpm
@@ -18,7 +18,7 @@ release/linux/
 - **.deb** — install with your package manager; it creates a desktop entry.
 - **.rpm** — for RPM distributions.
 
-`release/` is gitignored by design. Publish the files through GitHub Releases or CI.
+`app/release/` is gitignored by design. Publish the files through GitHub Releases or CI.
 
 ## Prerequisites
 
@@ -72,12 +72,12 @@ npm run release -- --targets appimage,deb,rpm
 
 The release script runs the frontend build, invokes the Tauri bundler for the
 selected targets, applies the AppImage fallback when necessary, copies normalized
-artifact names to `release/linux/` and regenerates `SHA256SUMS`.
+artifact names to `app/release/linux/` and regenerates `SHA256SUMS`.
 
 Outputs:
 
 ```text
-release/linux/
+app/release/linux/
 ├── erdmaker-offline_0.1.0_amd64.AppImage
 ├── erdmaker-offline_0.1.0_amd64.deb          (when selected)
 ├── erdmaker-offline-0.1.0-1.x86_64.rpm      (when selected)
@@ -114,7 +114,7 @@ ARCH=x86_64 /tmp/appimagetool --appimage-extract-and-run \
   "ERD Maker_0.1.0_amd64.AppImage"
 ```
 
-Copy the result to `release/linux/` and regenerate `SHA256SUMS`.
+Copy the result to `app/release/linux/` and regenerate `SHA256SUMS`.
 
 ## No-sudo builds
 
@@ -143,8 +143,8 @@ Also make sure the dev `.so` symlinks resolve to the system runtime libraries. T
 ## Test the AppImage
 
 ```bash
-chmod +x release/linux/erdmaker-offline_0.1.0_amd64.AppImage
-./release/linux/erdmaker-offline_0.1.0_amd64.AppImage
+chmod +x app/release/linux/erdmaker-offline_0.1.0_amd64.AppImage
+./app/release/linux/erdmaker-offline_0.1.0_amd64.AppImage
 ```
 
 On this machine the AppImage was launched successfully with `--appimage-extract-and-run` when FUSE was unavailable.

@@ -1,6 +1,6 @@
 # Visual Parity Checklist
 
-This checklist compares the legacy editor (`src/`) with the offline rewrite (`app/`). “Parity” means the ERD notation and the direct-manipulation feel are preserved; some deliberate UX changes are listed separately.
+This checklist compares the legacy editor (`app-legacy/src/`) with the offline rewrite (`app/`). “Parity” means the ERD notation and the direct-manipulation feel are preserved; some deliberate UX changes are listed separately.
 
 ## Notation
 

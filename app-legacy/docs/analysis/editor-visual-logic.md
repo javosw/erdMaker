@@ -1,8 +1,8 @@
 # Legacy Editor — Visual Logic Reference
 
-> **Purpose.** This document describes the behaviour of the **legacy editor** that lives in the repository root (`src/`) at version `2.2.22`. It is a product/UX reference for the offline rewrite in `app/`. It is not an API reference and it is not a description of the new editor.
+> **Purpose.** This document describes the behaviour of the **legacy editor** in `app-legacy/` (`src/`) at version `2.2.22`. It is a product/UX reference for the offline rewrite in `app/`. It is not an API reference and it is not a description of the new editor.
 >
-> **Source of truth.** The legacy code is in `src/components/editor`, `src/actions`, `src/reducers/components.js`, `src/global/constants.js` and `src/global/utils.jsx`. The screenshot below shows the published editor.
+> **Source of truth.** The legacy code is in `app-legacy/src/components/editor`, `app-legacy/src/actions`, `app-legacy/src/reducers/components.js`, `app-legacy/src/global/constants.js` and `app-legacy/src/global/utils.jsx`. The screenshot below shows the published editor.
 
 ![Legacy ERD Maker editor](../../assets/readMe_images/editor.png)
 

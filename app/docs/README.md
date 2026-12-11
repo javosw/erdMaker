@@ -1,16 +1,14 @@
 # ERD Maker Offline — Documentation
 
-This repository contains two things:
-
-1. The **legacy editor** in the repository root (`src/`), kept as a reference.
-2. The **offline rewrite** in `app/`, a React + TypeScript + Vite PWA with no backend.
+This folder documents the offline rewrite in `app/`. The legacy editor lives in
+`app-legacy/` and is kept as a reference.
 
 ## Start here
 
-- **Understanding the old editor:** [`analysis/editor-visual-logic.md`](analysis/editor-visual-logic.md)
-- **Old code structure:** [`analysis/current-architecture.md`](analysis/current-architecture.md)
-- **UX findings:** [`analysis/ux-findings.md`](analysis/ux-findings.md)
-- **Dark-mode canvas bug:** [`analysis/dark-mode-canvas.md`](analysis/dark-mode-canvas.md)
+- **Understanding the old editor:** [`app-legacy/docs/analysis/editor-visual-logic.md`](../../app-legacy/docs/analysis/editor-visual-logic.md)
+- **Old code structure:** [`app-legacy/docs/analysis/current-architecture.md`](../../app-legacy/docs/analysis/current-architecture.md)
+- **UX findings:** [`app-legacy/docs/analysis/ux-findings.md`](../../app-legacy/docs/analysis/ux-findings.md)
+- **Dark-mode canvas bug:** [`app-legacy/docs/analysis/dark-mode-canvas.md`](../../app-legacy/docs/analysis/dark-mode-canvas.md)
 - **New interaction model:** [`design/interaction-spec.md`](design/interaction-spec.md)
 - **Keyboard shortcuts:** [`design/keyboard-shortcuts.md`](design/keyboard-shortcuts.md)
 - **Native YAML format:** [`design/file-format.md`](design/file-format.md)

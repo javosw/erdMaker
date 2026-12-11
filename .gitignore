@@ -1,18 +1,6 @@
-# Build folder
-build
+# Repository-level metadata ignores
+.DS_Store
 
-# Node modules folder
-node_modules
-
-# Environment variables
-.env
-
-# Batch file that starts the development server
-client-start.bat
-
-# File cache that improves linting performance
-.eslintcache
-
-# Packaged native artifacts
-release/
-app/src-tauri/target/
+# Each app keeps its own build and dependency ignores:
+# - app/.gitignore
+# - app-legacy/.gitignore

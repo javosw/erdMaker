@@ -5,7 +5,7 @@
 The rewrite ships as:
 
 - a static PWA in `app/dist/`;
-- Linux native bundles in `release/linux/` built with **Tauri 2**.
+- Linux native bundles in `app/release/linux/` built with **Tauri 2**.
 
 The Tauri source lives in `app/src-tauri/`. See [Linux executable](linux-executable.md) for the exact build, version pins, local-sysroot workaround and AppImage packaging.
 
@@ -53,6 +53,6 @@ Electron is larger but guarantees the same Chromium engine on every platform.
 ## Output policy
 
 - `app/dist/` is the web bundle and is gitignored.
-- `release/` is reserved for packaged native artifacts and is gitignored.
+- `app/release/` is reserved for packaged native artifacts and is gitignored.
 - Publish binaries through GitHub Releases or CI artifacts.
 - Do not commit installers to Git; use checksums and release notes instead.

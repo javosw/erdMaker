@@ -14,11 +14,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | P-01 | Offline local app | Done | PWA plus Tauri desktop shell; no runtime backend. |
 | P-02 | Remove backend and API code | Done | No axios, auth, profile, cloud save or server codec. |
 | P-03 | Modern technology stack | Done | React 18, TypeScript, Vite, React Flow, Zustand, Immer, Zod, CodeMirror, Tauri. |
-| P-04 | Open-source, free technologies only | Done | See `docs/dev/stack.md`. |
-| P-05 | Linux executable | Done | AppImage, deb and rpm in `release/linux/`. |
+| P-04 | Open-source, free technologies only | Done | See `app/docs/dev/stack.md`. |
+| P-05 | Linux executable | Done | AppImage, deb and rpm in `app/release/linux/`. |
 | P-06 | Double-click launch | Done | Use the AppImage; the deb creates a desktop entry. |
-| P-07 | Executable build instructions | Done | `docs/install/linux-executable.md`. |
-| P-08 | Keep the legacy editor as reference | Done | Legacy code remains in the repository root; documented in `docs/analysis/`. |
+| P-07 | Executable build instructions | Done | `app/docs/install/linux-executable.md`. |
+| P-08 | Keep the legacy editor as reference | Done | Legacy code lives in `app-legacy/`; documented in `app-legacy/docs/analysis/`. |
 
 ## 2. Themes and visual system
 
@@ -26,8 +26,8 @@ This document consolidates every product, UX, technical, theme, packaging and do
 |---|---|---|---|
 | T-01 | Themes controlled by CSS | Done | App and diagram tokens map to CSS variables. |
 | T-02 | Separate app theme from diagram theme | Done | App theme in `localStorage`; diagram theme in YAML. |
-| T-03 | Theme files for the whole app | Done | `src/themes/app/*.json`, loaded by `import.meta.glob`. |
-| T-04 | Bundled diagram themes | Done | `src/themes/diagram/*.json`. |
+| T-03 | Theme files for the whole app | Done | `app/src/themes/app/*.json`, loaded by `import.meta.glob`. |
+| T-04 | Bundled diagram themes | Done | `app/src/themes/diagram/*.json`. |
 | T-05 | User can load their own diagram themes | Done | Import `.erd-theme.json` from the Custom tab of the Theme dialog. |
 | T-06 | User can export/remove diagram themes | Done | Export current, save current, remove custom theme. |
 | T-07 | App and diagram themes must be compact | Done | Zod enforces compact radii, spacing, padding and border ranges. |
@@ -63,7 +63,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-37 | Description-free theme cards | Done | Removed every app and diagram card description; cards now show a full live preview, name and mode/badge. |
 | T-38 | Label rail placement and vertical wheel | Done | Scrollbar rails sit against the inner label border, text padding moved inside the scroll area, the halo is centred, and unwrapped multiline labels scroll vertically with the wheel. |
 | T-39 | Slower vertical label wheel | Done | Vertical wheel travel in labels uses 25% of the horizontal reference pace, on both the text and the rail. |
-| T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `docs/dev/yaml-performance.md`. |
+| T-40 | YAML performance benchmark | Done | `npm run bench:yaml` measures import, export, format and visual mapping; results and remaining edge cases are in `app/docs/dev/yaml-performance.md`. |
 | T-41 | Import integrity hardening and visual lookup index | Done | Rejects duplicate connection ids/pairs, duplicate or parent extension children and attribute cycles; `buildFlowNodes`/`buildFlowEdges` use id maps instead of linear searches. |
 | T-42 | Additional theme pairs | Done | App: Pop, Aero Flow (flow chrome texture) and Lagoon light/dark. Diagram: Candy, Corporate and Halogen light/dark, all flat-fill and high contrast where requested. |
 | T-43 | Themeable diagram selection box | Done | `selectionBoxStroke` and `selectionBoxWidth` are diagram-theme tokens; the drag selection box uses them and is tested for contrast against every canvas. |
@@ -76,7 +76,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | T-50 | Welcome card restyle | Done | The initial card keeps its title, description, tip and repository link but gains clearer type hierarchy, a themed tip callout, a divider and a themed repository button. |
 | T-51 | Diagonal app icon | Done | Replaced the app icon with the selected diagonal relationship/entity/attribute icon, regenerated favicon, PWA and Tauri icon sets, and removed rounding from the toolbar mark. |
 | T-52 | Attribute hover halo | Done | Attributes now render the same shape-aware hover halo as entities and relationships while keeping their invisible edge anchor and no connection border. |
-| T-53 | Help menu and shortcut reference | Done | A right-side Help menu opens instructions, a keyboard-shortcut matrix and an About panel with the repository link. Shortcuts are documented in `docs/design/keyboard-shortcuts.md`. |
+| T-53 | Help menu and shortcut reference | Done | A right-side Help menu opens instructions, a keyboard-shortcut matrix and an About panel with the repository link. Shortcuts are documented in `app/docs/design/keyboard-shortcuts.md`. |
 | T-54 | Double-click add menu and shortcut cleanup | Done | Empty-canvas double-click opens the add menu; right-click no longer does. Removed the redundant Ctrl/Cmd+Shift+click and hidden Alt+click multi-select paths, added real Ctrl/Cmd +, - and 0 canvas zoom, guarded Delete behind modals and standardised Ctrl/Cmd labels. |
 | T-55 | Remove the former slogan | Done | User-facing copy now describes ERD Maker as open-source and offline; the former "-first" slogan was removed from the app and documentation. |
 | T-56 | Specialization connection popup | Done | Double-clicking an extension-child line selects it and opens a themed popup with parent entity, child entity, specialization/union type, participation, cardinality and a full-width Delete connection button. Delete/Backspace and undo are supported. |
@@ -203,11 +203,11 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | ID | Request | Status | Notes |
 |---|---|---|---|
 | D-01 | Tauri desktop app | Done | `app/src-tauri`. |
-| D-02 | Linux AppImage | Done | `release/linux/erdmaker-offline_0.1.0_amd64.AppImage`. |
-| D-03 | Linux deb | Done | `release/linux/erdmaker-offline_0.1.0_amd64.deb`. |
-| D-04 | Linux rpm | Done | `release/linux/erdmaker-offline-0.1.0-1.x86_64.rpm`. |
+| D-02 | Linux AppImage | Done | `app/release/linux/erdmaker-offline_0.1.0_amd64.AppImage`. |
+| D-03 | Linux deb | Done | `app/release/linux/erdmaker-offline_0.1.0_amd64.deb`. |
+| D-04 | Linux rpm | Done | `app/release/linux/erdmaker-offline-0.1.0-1.x86_64.rpm`. |
 | D-05 | Native file dialogs | Done | Tauri dialog + fs plugins; renderer detects Tauri. |
-| D-06 | Build without sudo / local sysroot | Done | Documented in `docs/install/linux-executable.md`. |
+| D-06 | Build without sudo / local sysroot | Done | Documented in `app/docs/install/linux-executable.md`. |
 | D-07 | AppImage linuxdeploy workaround | Done | Manual appimagetool packaging documented. |
 | D-08 | Touchpad pinch must zoom only the diagram | Done | WebKitGTK page zoom is disabled and a GTK gesture forwards scale to React Flow; the browser build blocks Ctrl+wheel page zoom. |
 | D-09 | AppImage-only release and development server | Done | `npm run release` selects targets; `npm run release:appimage` builds only AppImage; `npm run dev:server` provides fast preview. |
@@ -216,14 +216,14 @@ This document consolidates every product, UX, technical, theme, packaging and do
 
 | ID | Request | Status | Notes |
 |---|---|---|---|
-| DOC-01 | Document legacy visual logic before changes | Done | `docs/analysis/editor-visual-logic.md`. |
-| DOC-02 | Docs folders `analysis`, `design`, `dev`, `install` | Done | See `docs/README.md`. |
+| DOC-01 | Document legacy visual logic before changes | Done | `app-legacy/docs/analysis/editor-visual-logic.md`. |
+| DOC-02 | Docs folders `design`, `dev`, `install` and `requests` | Done | See `app/docs/README.md`; legacy analysis lives in `app-legacy/docs/analysis/`. |
 | DOC-03 | English documentation | Done | All docs in English. |
-| DOC-04 | Theme authoring instructions | Done | `docs/dev/theme-authoring.md`. |
-| DOC-05 | Linux executable instructions | Done | `docs/install/linux-executable.md`. |
+| DOC-04 | Theme authoring instructions | Done | `app/docs/dev/theme-authoring.md`. |
+| DOC-05 | Linux executable instructions | Done | `app/docs/install/linux-executable.md`. |
 | DOC-06 | This modification-request log | Done | This file. |
 | DOC-07 | Legacy associative-entity description | Done | Corrected from the original `Entity.jsx`: rectangle with an inscribed diamond, not a diamond-only shape. |
-| DOC-08 | App data directory and reset instructions | Done | Documented the Tauri WebKit localStorage path, keys, full reset and selective recovery reset in `docs/install/linux-executable.md`. |
+| DOC-08 | App data directory and reset instructions | Done | Documented the Tauri WebKit localStorage path, keys, full reset and selective recovery reset in `app/docs/install/linux-executable.md`. |
 
 ## 10. Bugs and regressions
 
@@ -242,7 +242,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | B-11 | Whole canvas flashed while box-selecting | Done | Reproduced in WebKitGTK: native text selection painted the canvas. Canvas now uses `user-select: none`. |
 | B-12 | Extension splines were missing | Done | Specialization uses child-line splines; union uses the parent-line spline. |
 | B-13 | Adding an extension closed the inspector | Done | The parent stays selected and the new extension pulses. |
-| B-14 | Diagram canvas stayed black in system dark mode | Done | React Flow's Background SVG defaulted to `light-dark(transparent, #141414)` and covered the theme. The SVG now receives `bgColor={meta.theme.canvas}`; white fallback and embedded-theme reset remain as safeguards. See `docs/analysis/dark-mode-canvas.md`. |
+| B-14 | Diagram canvas stayed black in system dark mode | Done | React Flow's Background SVG defaulted to `light-dark(transparent, #141414)` and covered the theme. The SVG now receives `bgColor={meta.theme.canvas}`; white fallback and embedded-theme reset remain as safeguards. See `app-legacy/docs/analysis/dark-mode-canvas.md`. |
 | B-15 | Whole-diagram PNG contained selection strokes and blue hover halos | Done | A clean export flag rebuilds the flow nodes as unselected without touching the store selection. `html-to-image` deep-clones SVG without descendant CSS, so the halo SVG root is hidden by `.react-flow.exporting .eer-halo-visual`. Covered by `smoke:export-full`. |
 | B-16 | Label resize wedge grew when zooming out and overflowed the label | Done | React Flow counter-scaled the handle to keep a fixed screen size. The label handle now uses `autoScale={false}` so the wedge scales with the label. Covered by the zoom-out check in `smoke:label`. |
 | B-17 | Minimum-zero connections drew a redundant perpendicular bar | Done | The bar is now drawn only for minimum one; minimum zero is a circle. Covered by `smoke:notation` and the cardinality glyph unit tests. |
@@ -333,7 +333,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 69. Attributes show the shape-aware hover halo just like entities and relationships, without becoming connection targets.
 70. The Help menu opens instructions, keyboard shortcuts and About; About links to the public repository. *Superseded by 86.*
 71. Ctrl/Cmd++, Ctrl/Cmd+- and Ctrl/Cmd+0 zoom the canvas; Delete is ignored while a modal dialog is open.
-72. The canonical shortcut matrix lives in `docs/design/keyboard-shortcuts.md` and the visible file/help labels use Ctrl/Cmd consistently.
+72. The canonical shortcut matrix lives in `app/docs/design/keyboard-shortcuts.md` and the visible file/help labels use Ctrl/Cmd consistently.
 73. User-facing copy describes the editor as open-source and offline without the former "-first" slogan.
 74. Double-clicking a specialization/union child connection opens a popup with its parent, child, type, participation and cardinality, and deletes only that extension child with undo support.
 75. Ctrl/Cmd+click is the only multi-select shortcut; Shift+click, Ctrl/Cmd+Shift+click and Alt+click behave as normal clicks.

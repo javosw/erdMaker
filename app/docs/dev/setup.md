@@ -8,7 +8,7 @@
 - Optional: a static file server for the production build.
 - Optional desktop build: Rust toolchain, Tauri CLI, WebKitGTK/GTK development packages.
 
-The legacy app in the repository root requires Node 16 and `node-sass@8`; those constraints do **not** apply to the rewrite in `app/`.
+The legacy app in `app-legacy/` requires Node 16 and `node-sass@8`; those constraints do **not** apply to the rewrite in `app/`.
 
 ## Install
 
@@ -65,7 +65,7 @@ Artifacts:
 - `app/src-tauri/target/release/bundle/rpm/`
 - `app/src-tauri/target/release/bundle/appimage/`
 
-Copies for distribution are in `release/linux/`. See `docs/install/linux-executable.md`.
+Copies for distribution are in `app/release/linux/`. See `app/docs/install/linux-executable.md`.
 
 ## Type checking
 
@@ -134,7 +134,7 @@ app/
 
 ## Editing the legacy app
 
-The legacy app is retained for reference. It is not required to run the rewrite. If you need to run it, use Node 16.18.1 or replace `node-sass` with `sass`; see `docs/analysis/current-architecture.md`.
+The legacy app is retained for reference in `app-legacy/`. It is not required to run the rewrite. If you need to run it, use Node 16.18.1 or replace `node-sass` with `sass`; see `app-legacy/docs/analysis/current-architecture.md`.
 
 ## Useful commands
 

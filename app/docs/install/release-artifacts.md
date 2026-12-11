@@ -11,7 +11,7 @@
 ## Linux native (current)
 
 ```text
-release/
+app/release/
 └── linux/
     ├── erdmaker-offline_0.1.0_amd64.AppImage
     ├── erdmaker-offline_0.1.0_amd64.deb
@@ -23,21 +23,21 @@ Recommended process:
 
 1. Run `npm run build`.
 2. Run `npm run desktop:build`.
-3. Copy bundles from `app/src-tauri/target/release/bundle/` into `release/linux/`.
+3. Copy bundles from `app/src-tauri/target/release/bundle/` into `app/release/linux/`.
 4. Generate `SHA256SUMS`.
 5. Upload to GitHub Releases or a CI artifact store.
-6. Link the release from `docs/install/README.md`.
+6. Link the release from `app/docs/install/README.md`.
 
 ## Versioning
 
-- `package.json` version is the source of truth for the app.
+- `app/package.json` version is the source of truth for the app.
 - Tag releases as `v<version>`.
 - Include the YAML schema version separately (`document.version`) so file migrations are independent from app releases.
 
 ## Do not commit
 
 - `app/dist/`
-- `release/`
+- `app/release/`
 - `app/src-tauri/target/`
 - installers, `.dmg`, `.deb`, `.msi`, `.exe`, `.AppImage`
 - signing keys or certificates

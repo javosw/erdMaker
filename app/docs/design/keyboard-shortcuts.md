@@ -9,7 +9,7 @@ dialog is open.
 ## Explicitly requested shortcuts
 
 These are the shortcuts and gestures that were explicitly requested during the
-rewrite. The request IDs refer to `docs/requests/modification-requests.md`.
+rewrite. The request IDs refer to `app/docs/requests/modification-requests.md`.
 
 | Request | Shortcut or gesture | Action |
 |---|---|---|

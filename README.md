@@ -1,28 +1,31 @@
-# erdMaker
-Welcome to ERD Maker, a web application that... well, helps you make ERDs ([Entity - Relationship Diagram](https://en.wikipedia.org/wiki/Entity%E2%80%93relationship_model)).
+# ERD Maker
 
-Free and open-source, this tool features an editor "armed" with every tool necessary to design an ERD.
+This repository contains two independent applications. They do not share code,
+assets, package managers or build output.
 
-![ERD Maker editor image goes here.](/assets/readMe_images/editor.png "The ERD Maker editor")
+| Folder | Purpose | Status |
+|---|---|---|
+| [`app/`](app/) | Offline rewrite: React + TypeScript + Vite + Tauri | Active |
+| [`app-legacy/`](app-legacy/) | Original Create React App editor, kept as a reference | Legacy |
 
-Additionally, account registration is available, allowing users to save up to 25 diagrams on the cloud and view or work on them from any place and device (even mobile).
+## New app
 
-Diagrams can be exported as .jpg images or as stand-alone files for local storage and then be imported at any time, even by different accounts.
+```bash
+cd app
+npm install
+npm run dev
+```
 
-Feel free to try this application on the [main site](https://erdmaker.com).
+- [App README](app/README.md)
+- [Documentation](app/docs/)
+- [Full syntax example](app/examples/full-syntax-showcase.erd.yaml)
+- [Linux artifacts](app/release/linux/)
 
-Below you can see a sample diagram made with this tool.
+## Legacy app
 
-![MMORPG ERD image goes here.](/assets/readMe_images/MMORPG_img.jpg "MMORPG_ERD")
+`app-legacy/` is kept only as a reference for the visual language and the old
+behaviour. It requires Node 16 and `node-sass@8`; those constraints do not apply
+to the new app.
 
-Thank you for stopping by!
-
-## Offline rewrite
-
-This repository also contains an offline rewrite of the editor in [`app/`](/app), with no backend. It preserves the ERD visual language and adds an infinite canvas, local YAML documents, themes, multi-selection, neighbour dragging and undo/redo.
-
-- Start the app: `cd app && npm install && npm run dev`
-- Linux executable: [`release/linux/`](/release/linux)
-- Full syntax example: [`examples/full-syntax-showcase.erd.yaml`](/examples/full-syntax-showcase.erd.yaml)
-- Documentation: [`docs/`](/docs)
-- Legacy editor reference: [`docs/analysis/editor-visual-logic.md`](/docs/analysis/editor-visual-logic.md)
+- [Legacy README](app-legacy/README.md)
+- [Legacy visual logic](app-legacy/docs/analysis/editor-visual-logic.md)

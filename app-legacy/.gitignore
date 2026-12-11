@@ -1,0 +1,6 @@
+# Legacy Create React App build and dependencies
+build
+node_modules
+.env
+.eslintcache
+client-start.bat

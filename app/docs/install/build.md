@@ -54,7 +54,7 @@ npm run desktop:build          # deb + rpm
 npm run desktop:build:appimage # AppImage
 ```
 
-This produces Tauri bundles in `app/src-tauri/target/release/bundle/`. The Linux artifacts are copied to `release/linux/`. See [Linux executable](linux-executable.md).
+This produces Tauri bundles in `app/src-tauri/target/release/bundle/`. The Linux artifacts are copied to `app/release/linux/`. See [Linux executable](linux-executable.md).
 
 ## Install as a PWA
 

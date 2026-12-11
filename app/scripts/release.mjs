@@ -15,8 +15,7 @@ import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 
 const appRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const repoRoot = resolve(appRoot, "..");
-const releaseDir = join(repoRoot, "release", "linux");
+const releaseDir = join(appRoot, "release", "linux");
 const bundleRoot = join(appRoot, "src-tauri", "target", "release", "bundle");
 const appImageDir = join(bundleRoot, "appimage");
 const appDir = join(appImageDir, "ERD Maker.AppDir");

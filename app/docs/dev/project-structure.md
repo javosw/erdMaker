@@ -9,6 +9,9 @@ app/
 ├── tsconfig.node.json
 ├── vite.config.ts
 ├── vitest.config.ts
+├── docs/                   # documentation for this app
+├── examples/               # full-syntax YAML showcase
+├── release/                # packaged Linux artifacts (gitignored)
 ├── public/
 │   ├── favicon.svg
 │   └── icon.svg
@@ -114,5 +117,5 @@ app/
 6. Add edge mapping if it participates in links.
 7. Add inspector form.
 8. Add theme tokens if it needs new colours.
-9. Update `docs/design/visual-language.md` and the parity checklist.
+9. Update `app/docs/design/visual-language.md` and the parity checklist.
 10. Add a round-trip test and a smoke step.

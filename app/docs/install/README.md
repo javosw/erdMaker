@@ -26,7 +26,7 @@ The app is a static PWA in `app/dist/`. No backend is required.
 
 ## Native installers
 
-A Linux build is available in `release/linux/`:
+A Linux build is available in `app/release/linux/`:
 
 ```text
 erdmaker-offline_0.1.0_amd64.AppImage
@@ -39,7 +39,7 @@ process, including the app data directory and reset/cleanup commands.
 
 ## Documentation map
 
-- `docs/analysis/` — legacy editor reference and UX findings.
-- `docs/design/` — visual language, interactions, file format, architecture, themes, parity.
-- `docs/dev/` — setup, stack and testing.
-- `docs/install/` — build and distribution.
+- `app/docs/design/` — visual language, interactions, file format, architecture, themes, parity.
+- `app/docs/dev/` — setup, stack and testing.
+- `app/docs/install/` — build and distribution.
+- `app-legacy/docs/analysis/` — legacy editor reference and UX findings.

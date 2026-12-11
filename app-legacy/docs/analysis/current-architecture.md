@@ -1,6 +1,6 @@
 # Legacy Architecture (Reference)
 
-> The legacy app lives in the repository root (`src/`) and is the source of the visual logic documented in `editor-visual-logic.md`. The new offline app lives in `app/` and does not import legacy code.
+> The legacy app lives in `app-legacy/` (`src/`) and is the source of the visual logic documented in `editor-visual-logic.md`. The new offline app lives in `app/` and does not import legacy code.
 
 ## Stack
 

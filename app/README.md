@@ -26,7 +26,7 @@ npm run desktop:build          # deb + rpm
 npm run desktop:build:appimage # AppImage
 ```
 
-Linux bundles are generated under `src-tauri/target/release/bundle/` and copied to `../release/linux/`. See `../docs/install/linux-executable.md`.
+Linux bundles are generated under `src-tauri/target/release/bundle/` and copied to `release/linux/`. See `docs/install/linux-executable.md`.
 
 ## Test
 
@@ -49,7 +49,7 @@ npm run smoke:extension-connection
 
 ## Document format
 
-Native documents are `.erd.yaml`. They are lossless, versioned, human-readable and Git-friendly. See `../docs/design/file-format.md`.
+Native documents are `.erd.yaml`. They are lossless, versioned, human-readable and Git-friendly. See `docs/design/file-format.md`.
 
 ## Interaction cheat sheet
 
@@ -81,7 +81,7 @@ Native documents are `.erd.yaml`. They are lossless, versioned, human-readable a
 - Users can import/export diagram themes as `.erd-theme.json`.
 - The diagram YAML embeds its diagram-theme snapshot.
 
-See `../docs/design/theme-system.md` and `../docs/dev/theme-authoring.md`.
+See `docs/design/theme-system.md` and `docs/dev/theme-authoring.md`.
 
 ## Stack
 

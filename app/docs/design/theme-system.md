@@ -201,7 +201,7 @@ The React Flow `Background` SVG must receive `bgColor={document.meta.theme.canva
 Without it, React Flow 13 falls back to
 `--xy-background-color-default: light-dark(transparent, #141414)`, which paints
 `#141414` over the diagram in a dark OS colour scheme. The app theme must never
-be used for this prop. See [`analysis/dark-mode-canvas.md`](../analysis/dark-mode-canvas.md).
+be used for this prop. See [`app-legacy/docs/analysis/dark-mode-canvas.md`](../../../app-legacy/docs/analysis/dark-mode-canvas.md).
 
 The export captures `.react-flow__viewport`, which is inside the background SVG
 but outside the canvas texture layer. `exportDiagramImage` therefore captures
@@ -335,7 +335,7 @@ Node positions never change when a theme is applied. Themes only change visual g
 
 ## 10. Adding a bundled theme
 
-1. Copy an existing JSON file in `src/themes/app` or `src/themes/diagram`.
+1. Copy an existing JSON file in `app/src/themes/app` or `app/src/themes/diagram`.
 2. Change `id`, `name` and tokens.
 3. Keep metrics within the compact ranges.
 4. Run `npm test` to validate the schema.
