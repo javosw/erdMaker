@@ -34,7 +34,8 @@ erdmaker-offline_0.1.0_amd64.deb
 erdmaker-offline-0.1.0-1.x86_64.rpm
 ```
 
-See [Linux executable](linux-executable.md) for the full build and packaging process.
+See [Linux executable](linux-executable.md) for the full build and packaging
+process, including the app data directory and reset/cleanup commands.
 
 ## Documentation map
 

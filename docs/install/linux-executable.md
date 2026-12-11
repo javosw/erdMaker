@@ -149,6 +149,71 @@ chmod +x release/linux/erdmaker-offline_0.1.0_amd64.AppImage
 
 On this machine the AppImage was launched successfully with `--appimage-extract-and-run` when FUSE was unavailable.
 
+## App data and reset
+
+The Linux desktop builds use the Tauri identifier `com.erdmaker.offline`. App
+data lives under the XDG data directory:
+
+```text
+${XDG_DATA_HOME:-$HOME/.local/share}/com.erdmaker.offline/
+```
+
+The relevant files are:
+
+```text
+com.erdmaker.offline/
+├── localstorage/
+│   └── tauri_localhost_0.localstorage   # SQLite localStorage
+├── storage/                             # WebKit origin metadata
+└── mediakeys/                           # WebKit media keys
+```
+
+The localStorage database contains two keys:
+
+- `erdmaker.offline.workspace.v1` — recovery snapshot of the current document and viewport;
+- `erdmaker.themes.v1` — selected app theme and user diagram themes.
+
+Close the app before deleting anything. To reset all desktop app data:
+
+```bash
+APP_ID=com.erdmaker.offline
+rm -rf "${XDG_DATA_HOME:-$HOME/.local/share}/$APP_ID"
+rm -rf "${XDG_CACHE_HOME:-$HOME/.cache}/$APP_ID"
+rm -rf "${XDG_CONFIG_HOME:-$HOME/.config}/$APP_ID"
+```
+
+This does **not** delete saved `.erd.yaml` documents or exported theme files.
+
+To clear only the recovery snapshot while keeping the selected and custom
+themes:
+
+```bash
+python3 - <<'PY'
+import os
+import sqlite3
+
+data_home = os.environ.get("XDG_DATA_HOME", os.path.expanduser("~/.local/share"))
+path = os.path.join(
+    data_home,
+    "com.erdmaker.offline",
+    "localstorage",
+    "tauri_localhost_0.localstorage",
+)
+con = sqlite3.connect(path)
+con.execute("delete from ItemTable where key = 'erdmaker.offline.workspace.v1'")
+con.commit()
+con.close()
+PY
+```
+
+Older development builds may leave WebKit data in `~/.local/share/app` and
+`~/.cache/app`. Those paths are not used by the current bundle, but `app` is a
+generic directory name, so inspect them before deleting them.
+
+The browser/PWA build stores the same localStorage keys in the browser origin
+instead of these directories. Clear the site data for the origin that serves
+the app, for example `http://127.0.0.1:4173`.
+
 ## Touchpad pinch zoom
 
 WebKitGTK handles touchpad pinch as a native page zoom. JavaScript

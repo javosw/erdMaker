@@ -223,6 +223,7 @@ This document consolidates every product, UX, technical, theme, packaging and do
 | DOC-05 | Linux executable instructions | Done | `docs/install/linux-executable.md`. |
 | DOC-06 | This modification-request log | Done | This file. |
 | DOC-07 | Legacy associative-entity description | Done | Corrected from the original `Entity.jsx`: rectangle with an inscribed diamond, not a diamond-only shape. |
+| DOC-08 | App data directory and reset instructions | Done | Documented the Tauri WebKit localStorage path, keys, full reset and selective recovery reset in `docs/install/linux-executable.md`. |
 
 ## 10. Bugs and regressions
 
